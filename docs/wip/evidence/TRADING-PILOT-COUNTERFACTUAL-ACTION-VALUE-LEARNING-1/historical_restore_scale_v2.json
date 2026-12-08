@@ -1,0 +1,188 @@
+{
+  "compact_artifact_sha256": {
+    "historical_restore_parity_summary_v2.json": "1d9576244f1ec31b91904f4cc134ddd63d8f370cc6c2f2938c26b477fa4f0ab9",
+    "historical_restore_parity_v2.parquet": "5b476ef5e21e87a25f6ad66265d899bf02db020d58a035b760d7f5a4f365f7b7",
+    "historical_state_sample_v2.csv": "054b12ed8aea3e4aa0b7160a7462966824fe9cc431f82b417b79e4ce52e1a974",
+    "historical_state_snapshots_v2.parquet": "b3ffeb2f7315ac3e2d4a500daea07cc109dbc3e5b625ebcf4f195f4b6ef3a27d",
+    "portfolio_accounting_parity_v2.json": "16895c41266f3e07a4c6bbd52d370ec96b2ae81342d11fd586a78ffc7b9115da",
+    "snapshot_manifest_v2.json": "cbd72c37f11857936f03c7f4d7a99801a77935781d851eaeab63b0a64714df47"
+  },
+  "runtime_summary": {
+    "accounting_failure_count": 0,
+    "accounting_parity": "PASS",
+    "actual_comparison_count": 10690560,
+    "candidate_counts": {
+      "FLAT": 275,
+      "PRIMARY_LONG": 4782,
+      "PRIMARY_SHORT": 3442
+    },
+    "decisions_processed": 8499,
+    "external_recapitalization_count": 0,
+    "hedged_candidate_count": 0,
+    "hedged_sample_count": 0,
+    "historical_restore_parity": "PASS",
+    "historical_states_tested": 256,
+    "market_rows_processed": 525733,
+    "max_accounting_residual_abs_usdt": 1.1368683772161603e-13,
+    "max_errors": {
+      "equity": 0.0,
+      "fees": 0.0,
+      "free_collateral": 0.0,
+      "funding_costs": 0.0,
+      "futures_equity": 0.0,
+      "hedge_entry": 0.0,
+      "hedge_quantity": 0.0,
+      "hedge_unrealized": 0.0,
+      "initial_equity": 0.0,
+      "primary_entry": 0.0,
+      "primary_quantity": 0.0,
+      "primary_unrealized": 0.0,
+      "risk_baseline_equity": 0.0,
+      "risk_peak_futures_equity": 0.0,
+      "slippage_costs": 0.0,
+      "spot_cash": 0.0,
+      "spot_equity": 0.0,
+      "spot_fees": 0.0,
+      "spot_quantity": 0.0,
+      "used_margin": 0.0
+    },
+    "replay_end": "2020-12-31 23:59:00+00:00",
+    "replay_start": "2020-01-01 00:00:00+00:00",
+    "restore_failure_count": 0,
+    "runtime_seconds": 1421.1091120243073,
+    "sample_counts": {
+      "FLAT": 64,
+      "PRIMARY_LONG": 96,
+      "PRIMARY_SHORT": 96
+    },
+    "sample_selection_spec": {
+      "controller": "SMA_BASELINE",
+      "decision_clock": "1H",
+      "forbidden_selection_inputs": [
+        "future_returns",
+        "branch_outcomes",
+        "terminal_equity",
+        "MFE",
+        "MAE",
+        "liquidation_after_snapshot"
+      ],
+      "horizon_minutes": 1440,
+      "method": "Cap category quotas by available contiguous-window candidate count; redistribute shortages in fixed category order FLAT, PRIMARY_LONG, PRIMARY_SHORT until 256 or exhaustion. Within each category distribute quota over represented months proportional to candidate count using largest remainders, then deterministic round-robin over decision-time strata (age, margin, unrealized sign, drawdown), with timestamp order as tie-breaker.",
+      "selection_inputs": [
+        "category",
+        "calendar_month",
+        "position_age_hours",
+        "margin_utilization",
+        "unrealized_pnl_sign",
+        "risk_cycle_drawdown_fraction"
+      ],
+      "target_category_quotas": {
+        "FLAT": 64,
+        "PRIMARY_LONG": 96,
+        "PRIMARY_SHORT": 96
+      }
+    },
+    "source_hashes": {
+      "funding": "d40566ab8331ef9756d08a6c1ed67f880da02550b226c8e18083f4b9d46e8654",
+      "market": "7ce4044ff159c87251650a98925ee4519dfc06745a9e2810b39e86bcc8f9f3c0"
+    },
+    "workers": 6
+  },
+  "snapshot_manifest": {
+    "accounting": "PASS",
+    "candidate_category_counts": {
+      "FLAT": 275,
+      "PRIMARY_LONG": 4782,
+      "PRIMARY_SHORT": 3442
+    },
+    "files": {
+      "historical_restore_parity_summary_v2.json": {
+        "bytes": 2565,
+        "sha256": "1d9576244f1ec31b91904f4cc134ddd63d8f370cc6c2f2938c26b477fa4f0ab9"
+      },
+      "historical_restore_parity_v2.parquet": {
+        "bytes": 28068,
+        "sha256": "5b476ef5e21e87a25f6ad66265d899bf02db020d58a035b760d7f5a4f365f7b7"
+      },
+      "historical_restore_trace_steps_v2.parquet": {
+        "bytes": 7060856,
+        "sha256": "c5661cb4ceb425b68d04097e3cfcda28bdadfbc71fb07cabfa7973719fbe73a1"
+      },
+      "historical_state_sample_v2.csv": {
+        "bytes": 309590,
+        "sha256": "054b12ed8aea3e4aa0b7160a7462966824fe9cc431f82b417b79e4ce52e1a974"
+      },
+      "historical_state_snapshots_v2.parquet": {
+        "bytes": 71163,
+        "sha256": "b3ffeb2f7315ac3e2d4a500daea07cc109dbc3e5b625ebcf4f195f4b6ef3a27d"
+      },
+      "portfolio_accounting_parity_v2.csv": {
+        "bytes": 57583,
+        "sha256": "f6d91001813b1f38aa7b0c1ad237fb227fdba81ce9d07599f0fd67e100797c49"
+      },
+      "portfolio_accounting_parity_v2.json": {
+        "bytes": 171180,
+        "sha256": "16895c41266f3e07a4c6bbd52d370ec96b2ae81342d11fd586a78ffc7b9115da"
+      }
+    },
+    "parity": "PASS",
+    "row_counts": {
+      "accounting": 256,
+      "parity": 256,
+      "sample": 256,
+      "snapshots": 256
+    },
+    "sample_selection_spec": {
+      "controller": "SMA_BASELINE",
+      "decision_clock": "1H",
+      "forbidden_selection_inputs": [
+        "future_returns",
+        "branch_outcomes",
+        "terminal_equity",
+        "MFE",
+        "MAE",
+        "liquidation_after_snapshot"
+      ],
+      "horizon_minutes": 1440,
+      "method": "Cap category quotas by available contiguous-window candidate count; redistribute shortages in fixed category order FLAT, PRIMARY_LONG, PRIMARY_SHORT until 256 or exhaustion. Within each category distribute quota over represented months proportional to candidate count using largest remainders, then deterministic round-robin over decision-time strata (age, margin, unrealized sign, drawdown), with timestamp order as tie-breaker.",
+      "selection_inputs": [
+        "category",
+        "calendar_month",
+        "position_age_hours",
+        "margin_utilization",
+        "unrealized_pnl_sign",
+        "risk_cycle_drawdown_fraction"
+      ],
+      "target_category_quotas": {
+        "FLAT": 64,
+        "PRIMARY_LONG": 96,
+        "PRIMARY_SHORT": 96
+      }
+    },
+    "sample_sha256": "054b12ed8aea3e4aa0b7160a7462966824fe9cc431f82b417b79e4ce52e1a974",
+    "schema_version": "PORTFOLIO_EXECUTION_STATE_V2",
+    "snapshot_count": 256,
+    "snapshot_sha256": "b3ffeb2f7315ac3e2d4a500daea07cc109dbc3e5b625ebcf4f195f4b6ef3a27d",
+    "source_commit": "65309483ddf65b7103b16718cffeb0f515d8b17e",
+    "source_hashes": {
+      "funding": "d40566ab8331ef9756d08a6c1ed67f880da02550b226c8e18083f4b9d46e8654",
+      "market": "7ce4044ff159c87251650a98925ee4519dfc06745a9e2810b39e86bcc8f9f3c0"
+    },
+    "state_category_counts": {
+      "FLAT": 64,
+      "PRIMARY_LONG": 96,
+      "PRIMARY_SHORT": 96
+    },
+    "time_boundaries": {
+      "end_exclusive": "2021-01-01 00:00:00+00:00",
+      "start": "2020-01-01 00:00:00+00:00"
+    }
+  },
+  "source_head": "65309483ddf65b7103b16718cffeb0f515d8b17e",
+  "stage": "02E-HISTORICAL-RESTORE-PARITY-SCALE",
+  "tests": {
+    "command": "python -m pytest -q phase3_staging/tests/gpu_ai_policy",
+    "failed": 0,
+    "passed": 46
+  }
+}
