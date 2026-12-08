@@ -31,8 +31,7 @@ The preceding hedge-effect audit remains in `REVIEW` at commit
 Previous event-driven Qwen policy remains unchanged in `REVIEW`: 275 calls,
 6 action changes, and negative added value.
 
-**Immediate sequence (user-authorized order; do not activate without acceptance):**  
-`MULTITF-INDICATOR-PARAMETER-SEARCH-1` → `MULTITF-COMPOSITE-SIGNAL-SEARCH-1` → `PROVISIONAL-FUTURES-EXECUTION-SIMULATOR-1`
+**Immediate sequence:** The multi-timeframe indicator search was closed by authority `f232422`; it is historical and must not be reactivated. The composite search and provisional execution simulator are also complete. The current primary WIP is the risk-state and trade-lifecycle repair in REVIEW. New model training requires a separately authorized and registered WIP. S13 is the canonical Linux development/compute host; S7 remains read-only market-data authority; Windows is transport/control only.
 
 ## Current operational audit (non-research, does not replace the primary WIP)
 
@@ -48,8 +47,7 @@ Previous event-driven Qwen policy remains unchanged in `REVIEW`: 275 calls,
 | **NEXT WIP** | `TRADING-PILOT-IMPORT-AND-DATA-INTEGRITY-REPAIR-1` |
 
 This operational audit does not change the research WIP statuses below. The
-existing `MULTITF-INDICATOR-PARAMETER-SEARCH-1` ACTIVE/index inconsistency is
-recorded as TPA-010 for user decision rather than changed in this audit.
+`MULTITF-INDICATOR-PARAMETER-SEARCH-1` is CLOSED under closure authority `f232422`. Earlier ACTIVE/index references are historical documentation drift and do not reopen it.
 
 ## Current operational repair WIP (non-research)
 

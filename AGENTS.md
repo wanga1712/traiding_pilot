@@ -22,3 +22,11 @@ Antigravity, Cursor, and future IDE agents.
   for this completed run. Preserve checkpoints, parts, shards, units, and logs.
 - Shared-host finalization limits are MemoryHigh=10G and MemoryMax=12G; monitor RSS.
   Do not inherit the obsolete compose service's 16G/18G resource override.
+
+## Canonical Linux development
+
+- Canonical S13 Git source is /home/sergey/projects/traiding_pilot; all project development, tests, research computation, CUDA training, and Git operations run on S13 Linux. Windows is transport/control only.
+- S7 at wanga@100.80.226.124 remains read-only market-data authority. Do not modify its data or services.
+- Model training requires a separately authorized and registered research WIP. The dataset-only restriction in the historical dataset WIP does not apply to a new authorized WIP.
+- Do not access locked OOS or 2021 RUN2 data unless a specific WIP explicitly authorizes that access. Preserve frozen models and historical results.
+- Preserve unexplained runtime/source divergence and unrelated local changes. Never reset, clean, force-push, or overwrite another checkout to reconcile source.

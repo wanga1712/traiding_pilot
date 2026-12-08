@@ -1,5 +1,17 @@
 # Current research state V2
 
+> Current authority correction: S13 Git canonical main is
+> db2c223174647a808e7a1fef2dc9830409af80f4 (implementation
+> 21a8cdd40b57ee7bfc31d26489ae6b62e9d1c944). The primary WIP
+> TRADING-PILOT-RISK-STATE-AND-TRADE-LIFECYCLE-REPAIR-1 is in REVIEW; preserve
+> its result and do not auto-close it. The historical dataset-only WIP's
+> training restriction does not prohibit training in a separately authorized
+> and registered research WIP. S13 is the canonical Linux development/compute
+> host, S7 is read-only market-data authority, and Windows is transport/control
+> only. No OOS or locked 2021 RUN2 access is authorized.
+> MULTITF-INDICATOR-PARAMETER-SEARCH-1 is CLOSED under f232422.
+>
+
 The completed composite WIP is closed at commit `a5816ad7a42c131fe8e38d95e96cdecafe5eddb1`.
 The dataset WIP is CLOSED at `201efd1e1b98056d526baced8042a51887c0218e`.
 The probability-model bakeoff is CLOSED at accepted authority
