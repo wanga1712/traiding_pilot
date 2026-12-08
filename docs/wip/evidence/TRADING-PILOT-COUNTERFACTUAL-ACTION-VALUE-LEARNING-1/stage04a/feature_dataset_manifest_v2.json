@@ -1,0 +1,200 @@
+{
+  "input_hashes": {
+    "/var/tmp/traiding_pilot_ui_workspace/capital_growth_experiment_v1/data/ETHUSDT_1m_combined.parquet": "7ce4044ff159c87251650a98925ee4519dfc06745a9e2810b39e86bcc8f9f3c0",
+    "/var/tmp/traiding_pilot_ui_workspace/counterfactual_action_value_v2/feature_causality_registry_v2.parquet": "abda87663dd683fc74c68fce609ab66af37d9631ce48dca08aabc1b2967b1349",
+    "/var/tmp/traiding_pilot_ui_workspace/counterfactual_action_value_v2/historical_state_snapshots_v2.parquet": "b3ffeb2f7315ac3e2d4a500daea07cc109dbc3e5b625ebcf4f195f4b6ef3a27d",
+    "/var/tmp/traiding_pilot_ui_workspace/counterfactual_action_value_v2/hedged_state_snapshots_v2.parquet": "42e8f965a1fe49f1cc6e169c6725521ab36c5fe890a221c9e00cc06ca0e0773e"
+  },
+  "source_path": "/var/tmp/traiding_pilot_ui_workspace/capital_growth_experiment_v1/data/ETHUSDT_1m_combined.parquet",
+  "source_filtered_time_range": [
+    "2020-01-01 00:00:00+00:00",
+    "2021-01-01 00:00:00+00:00"
+  ],
+  "source_filtered_rows": 525734,
+  "source_filtered_sha256": "81b1b4c44f3869e218b630fd2bf946ca39e382f1eac072ec4a6046593038c487",
+  "source_code_commit": "6d5b6d4e5f19930bc532acff219ffaad7a51c3c3",
+  "feature_order": [
+    "open",
+    "high",
+    "low",
+    "close",
+    "volume",
+    "return_1",
+    "return_6",
+    "return_24",
+    "sma_20",
+    "sma_50",
+    "ema_12",
+    "ema_26",
+    "atr_14",
+    "rsi_14",
+    "macd",
+    "macd_signal",
+    "macd_histogram",
+    "realized_vol_24",
+    "realized_vol_72",
+    "volume_sma_20",
+    "4h_open",
+    "4h_high",
+    "4h_low",
+    "4h_close",
+    "4h_volume",
+    "4h_return_1",
+    "4h_return_6",
+    "4h_return_24",
+    "4h_sma_20",
+    "4h_sma_50",
+    "4h_ema_12",
+    "4h_ema_26",
+    "4h_atr_14",
+    "4h_rsi_14",
+    "4h_macd",
+    "4h_macd_signal",
+    "4h_macd_histogram",
+    "4h_realized_vol_24",
+    "4h_realized_vol_72",
+    "4h_volume_sma_20",
+    "1d_open",
+    "1d_high",
+    "1d_low",
+    "1d_close",
+    "1d_volume",
+    "1d_return_1",
+    "1d_return_6",
+    "1d_return_24",
+    "1d_sma_20",
+    "1d_sma_50",
+    "1d_ema_12",
+    "1d_ema_26",
+    "1d_atr_14",
+    "1d_rsi_14",
+    "1d_macd",
+    "1d_macd_signal",
+    "1d_macd_histogram",
+    "1d_realized_vol_24",
+    "1d_realized_vol_72",
+    "1d_volume_sma_20",
+    "spot_exposure_fraction",
+    "futures_equity_fraction",
+    "free_collateral_fraction",
+    "used_margin_fraction",
+    "primary_direction",
+    "primary_notional_fraction",
+    "primary_unrealized_pnl_fraction",
+    "primary_holding_hours",
+    "primary_liquidation_distance",
+    "hedge_present",
+    "hedge_direction",
+    "hedge_notional_fraction",
+    "hedge_unrealized_pnl_fraction",
+    "hedge_holding_hours",
+    "hedge_liquidation_distance",
+    "gross_exposure_fraction",
+    "net_exposure_fraction",
+    "risk_cycle_drawdown",
+    "remaining_risk_budget",
+    "fees_paid_fraction",
+    "funding_paid_fraction"
+  ],
+  "market_rows": 8757,
+  "portfolio_rows": 288,
+  "split": {
+    "train_end": "2020-07-01T00:00:00Z",
+    "validation_end": "2021-01-01T00:00:00Z"
+  },
+  "legacy_frozen_artifacts": {
+    "training_row_index_v2.parquet": {
+      "path": "/var/tmp/traiding_pilot_ui_workspace/artifacts/PROBABILITY-MODEL-TRAINING-DATASET-1/full_v2/training_row_index_v2.parquet",
+      "sha256": "0f812057fa06a174a5818d4ab85325d9883b73bf291abd0fa38ebb308d0fe809",
+      "bytes": 3180573
+    },
+    "training_features_dense_v2.parquet": {
+      "path": "/var/tmp/traiding_pilot_ui_workspace/artifacts/PROBABILITY-MODEL-TRAINING-DATASET-1/full_v2/training_features_dense_v2.parquet",
+      "sha256": "d94691750a700968008f782fcb2968481a477cafdfe28311f7cf084831c87e76",
+      "bytes": 17369969
+    },
+    "training_atomic_feature_columns_v2.json": {
+      "path": "/var/tmp/traiding_pilot_ui_workspace/artifacts/PROBABILITY-MODEL-TRAINING-DATASET-1/full_v2/training_atomic_feature_columns_v2.json",
+      "sha256": "c9484396f7eed5a7e67509f162a24e50cabbfa8494f2ffa8fdcd0eeefbf70eeb",
+      "bytes": 22271
+    },
+    "training_atomic_feature_matrix_v2.npz": {
+      "path": "/var/tmp/traiding_pilot_ui_workspace/artifacts/PROBABILITY-MODEL-TRAINING-DATASET-1/full_v2/training_atomic_feature_matrix_v2.npz",
+      "sha256": "105c4424049f255b015633c50992fc33201ac823c7cf17a9630d449d5a8eddfe",
+      "bytes": 1397742
+    },
+    "training_composite_feature_columns_v2.json": {
+      "path": "/var/tmp/traiding_pilot_ui_workspace/artifacts/PROBABILITY-MODEL-TRAINING-DATASET-1/full_v2/training_composite_feature_columns_v2.json",
+      "sha256": "79ee6a0839889a1c176f1fb18b93e9d12a02e671dd676f1160e8818c621c71bc",
+      "bytes": 320631
+    },
+    "training_composite_feature_matrix_v2.npz": {
+      "path": "/var/tmp/traiding_pilot_ui_workspace/artifacts/PROBABILITY-MODEL-TRAINING-DATASET-1/full_v2/training_composite_feature_matrix_v2.npz",
+      "sha256": "4f4edd1096253e139ac87f6e284d68304c58441a8a17f497ba72ee61dfa61bbe",
+      "bytes": 16736619
+    },
+    "model_training_dataset_manifest_v2.json": {
+      "path": "/var/tmp/traiding_pilot_ui_workspace/artifacts/PROBABILITY-MODEL-TRAINING-DATASET-1/full_v2/model_training_dataset_manifest_v2.json",
+      "sha256": "42a72d070ab8cc7f8aee8af4bf91ce7cacd0d60d9ee08e5d44b363ffebe75079",
+      "bytes": 5004
+    },
+    "training_atomic_feature_matrix_manifest_v2.json": {
+      "path": "/var/tmp/traiding_pilot_ui_workspace/artifacts/PROBABILITY-MODEL-TRAINING-DATASET-1/full_v2/training_atomic_feature_matrix_manifest_v2.json",
+      "sha256": "603f37e208afefbee4fbbd3cd7c55b7bf1cc1f20bc92bafe5a71e300175e9973",
+      "bytes": 295
+    },
+    "training_composite_feature_matrix_manifest_v2.json": {
+      "path": "/var/tmp/traiding_pilot_ui_workspace/artifacts/PROBABILITY-MODEL-TRAINING-DATASET-1/full_v2/training_composite_feature_matrix_manifest_v2.json",
+      "sha256": "0e558c9c3a73c13e9e642e02fb47888bb76229b9f23e91bf9872b865a353085f",
+      "bytes": 297
+    }
+  },
+  "artifacts": {
+    "market_features_v2.parquet": {
+      "sha256": "cc68666228b0222eb615ce509fd560295195a3cc7c059641d2fa5c089338499a",
+      "bytes": 2303930
+    },
+    "market_feature_row_index_v2.parquet": {
+      "sha256": "b0dee729904b5f4ec297f7c7fe73832dd5247d48cdcaecb2f495fc92f81b67fc",
+      "bytes": 203628
+    },
+    "portfolio_features_sample_v2.parquet": {
+      "sha256": "dcd249e72a03754b3a5e269d8f9b7f097fff50898b780c38e9cdbd5ea25cf3ec",
+      "bytes": 65428
+    },
+    "verified_feature_allowlist_v2.json": {
+      "sha256": "a9886a23c28444718f4571e87ef971962fd447405cbb50cb188bfbbb8b0e6d5a",
+      "bytes": 3648
+    },
+    "feature_causality_registry_expanded_v2.parquet": {
+      "sha256": "ec4f530eb5fddd32ec2d6da323e967c9d728c9afb87639f52f32b941a4f9b336",
+      "bytes": 123623
+    },
+    "excluded_features_expanded_v2.csv": {
+      "sha256": "149b02004d943e06170c55bde35762f0d64d4abfd1c795b20f9b9efc3091187e",
+      "bytes": 870038
+    },
+    "feature_family_coverage_v2.csv": {
+      "sha256": "aa4442a04f3e1e2de5c967fd01b1ba6ffe18ed64060ab4d373b977df76783cf9",
+      "bytes": 384
+    },
+    "feature_prefix_invariance_expanded_v2.json": {
+      "sha256": "7c95ffe039265c2aa521ed670ede9d705b0cf1d2217afcdeb48fd1ae78bae173",
+      "bytes": 7186
+    },
+    "feature_quality_audit_v2.json": {
+      "sha256": "b3a8b45ac42828e3f30a1817927de2cdec2de6ff66e8d59e787e5ad1e332f601",
+      "bytes": 21342
+    },
+    "feature_dataset_integrity_v2.json": {
+      "sha256": "59faffd956f37fd1e2d232694420b117e38454fb94a2e6bfd9160a4a1b6653dd",
+      "bytes": 1083
+    },
+    "state_model_features_sample_v2.parquet": {
+      "sha256": "2368b863fb19f02066e686981c1670255db063979762c8a3666741f81f9a25ad",
+      "bytes": 191984
+    }
+  },
+  "runtime_seconds": 43.79101204872131,
+  "peak_rss_kib": 671256
+}

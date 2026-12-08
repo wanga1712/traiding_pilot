@@ -1,0 +1,664 @@
+{
+  "quality_rules": {
+    "minimum_train_finite_coverage": 0.8,
+    "exclude_train_constant": true,
+    "exclude_exact_duplicate": true
+  },
+  "train_rows": 4348,
+  "features": {
+    "open": {
+      "train_non_null_coverage": 1.0,
+      "train_finite_coverage": 1.0,
+      "constant_on_train": false,
+      "sparse_fraction": 0.0,
+      "min": 95.73,
+      "max": 286.51
+    },
+    "high": {
+      "train_non_null_coverage": 1.0,
+      "train_finite_coverage": 1.0,
+      "constant_on_train": false,
+      "sparse_fraction": 0.0,
+      "min": 105.74,
+      "max": 323.0
+    },
+    "low": {
+      "train_non_null_coverage": 1.0,
+      "train_finite_coverage": 1.0,
+      "constant_on_train": false,
+      "sparse_fraction": 0.0,
+      "min": 84.23,
+      "max": 284.82
+    },
+    "close": {
+      "train_non_null_coverage": 1.0,
+      "train_finite_coverage": 1.0,
+      "constant_on_train": false,
+      "sparse_fraction": 0.0,
+      "min": 95.73,
+      "max": 286.51
+    },
+    "volume": {
+      "train_non_null_coverage": 1.0,
+      "train_finite_coverage": 1.0,
+      "constant_on_train": false,
+      "sparse_fraction": 0.0,
+      "min": 1979.17975,
+      "max": 463034.3297
+    },
+    "return_1": {
+      "train_non_null_coverage": 0.999770009199632,
+      "train_finite_coverage": 0.999770009199632,
+      "constant_on_train": false,
+      "sparse_fraction": 0.004599816007359705,
+      "min": -0.21695197337137417,
+      "max": 0.15742191580486775
+    },
+    "return_6": {
+      "train_non_null_coverage": 0.9986200551977921,
+      "train_finite_coverage": 0.9986200551977921,
+      "constant_on_train": false,
+      "sparse_fraction": 0.0034498620055197792,
+      "min": -0.30830924855491326,
+      "max": 0.3287370730178627
+    },
+    "return_24": {
+      "train_non_null_coverage": 0.9944802207911684,
+      "train_finite_coverage": 0.9944802207911684,
+      "constant_on_train": false,
+      "sparse_fraction": 0.007359705611775529,
+      "min": -0.48321096955301235,
+      "max": 0.3892196803509871
+    },
+    "sma_20": {
+      "train_non_null_coverage": 0.9956301747930083,
+      "train_finite_coverage": 0.9956301747930083,
+      "constant_on_train": false,
+      "sparse_fraction": 0.0043698252069917206,
+      "min": 109.99849999999999,
+      "max": 282.73
+    },
+    "sma_50": {
+      "train_non_null_coverage": 0.9887304507819688,
+      "train_finite_coverage": 0.9887304507819688,
+      "constant_on_train": false,
+      "sparse_fraction": 0.011269549218031279,
+      "min": 113.931,
+      "max": 275.5836
+    },
+    "ema_12": {
+      "train_non_null_coverage": 0.9974701011959521,
+      "train_finite_coverage": 0.9974701011959521,
+      "constant_on_train": false,
+      "sparse_fraction": 0.002529898804047838,
+      "min": 110.62225720243272,
+      "max": 282.2882025809558
+    },
+    "ema_26": {
+      "train_non_null_coverage": 0.9942502299908004,
+      "train_finite_coverage": 0.9942502299908004,
+      "constant_on_train": false,
+      "sparse_fraction": 0.005749770009199632,
+      "min": 113.1962636665871,
+      "max": 280.0474956705155
+    },
+    "atr_14": {
+      "train_non_null_coverage": 0.9967801287948482,
+      "train_finite_coverage": 0.9967801287948482,
+      "constant_on_train": false,
+      "sparse_fraction": 0.003219871205151794,
+      "min": 0.7149999999999993,
+      "max": 31.291428571428565
+    },
+    "rsi_14": {
+      "train_non_null_coverage": 0.9967801287948482,
+      "train_finite_coverage": 0.9967801287948482,
+      "constant_on_train": false,
+      "sparse_fraction": 0.003219871205151794,
+      "min": 3.7549407114625097,
+      "max": 96.67755991285397
+    },
+    "macd": {
+      "train_non_null_coverage": 0.9942502299908004,
+      "train_finite_coverage": 0.9942502299908004,
+      "constant_on_train": false,
+      "sparse_fraction": 0.005749770009199632,
+      "min": -18.53714837540042,
+      "max": 8.508689625897944
+    },
+    "macd_signal": {
+      "train_non_null_coverage": 0.9924103035878565,
+      "train_finite_coverage": 0.9924103035878565,
+      "constant_on_train": false,
+      "sparse_fraction": 0.007589696412143515,
+      "min": -16.32283593736693,
+      "max": 7.957661543652627
+    },
+    "macd_histogram": {
+      "train_non_null_coverage": 0.9924103035878565,
+      "train_finite_coverage": 0.9924103035878565,
+      "constant_on_train": false,
+      "sparse_fraction": 0.007589696412143515,
+      "min": -5.167710532067275,
+      "max": 3.8939887173664225
+    },
+    "realized_vol_24": {
+      "train_non_null_coverage": 0.9944802207911684,
+      "train_finite_coverage": 0.9944802207911684,
+      "constant_on_train": false,
+      "sparse_fraction": 0.005519779208831647,
+      "min": 0.008972476208176284,
+      "max": 0.4103497755746471
+    },
+    "realized_vol_72": {
+      "train_non_null_coverage": 0.983440662373505,
+      "train_finite_coverage": 0.983440662373505,
+      "constant_on_train": false,
+      "sparse_fraction": 0.01655933762649494,
+      "min": 0.023301893491307894,
+      "max": 0.43365613586922286
+    },
+    "volume_sma_20": {
+      "train_non_null_coverage": 0.9956301747930083,
+      "train_finite_coverage": 0.9956301747930083,
+      "constant_on_train": false,
+      "sparse_fraction": 0.0043698252069917206,
+      "min": 5345.7583025,
+      "max": 246006.63021200002
+    },
+    "4h_open": {
+      "train_non_null_coverage": 0.9993100275988961,
+      "train_finite_coverage": 0.9993100275988961,
+      "constant_on_train": false,
+      "sparse_fraction": 0.0006899724011039559,
+      "min": 103.91,
+      "max": 285.4
+    },
+    "4h_high": {
+      "train_non_null_coverage": 0.9993100275988961,
+      "train_finite_coverage": 0.9993100275988961,
+      "constant_on_train": false,
+      "sparse_fraction": 0.0006899724011039559,
+      "min": 111.73,
+      "max": 323.0
+    },
+    "4h_low": {
+      "train_non_null_coverage": 0.9993100275988961,
+      "train_finite_coverage": 0.9993100275988961,
+      "constant_on_train": false,
+      "sparse_fraction": 0.0006899724011039559,
+      "min": 84.23,
+      "max": 281.31
+    },
+    "4h_close": {
+      "train_non_null_coverage": 0.9993100275988961,
+      "train_finite_coverage": 0.9993100275988961,
+      "constant_on_train": false,
+      "sparse_fraction": 0.0006899724011039559,
+      "min": 103.91,
+      "max": 285.4
+    },
+    "4h_volume": {
+      "train_non_null_coverage": 0.9993100275988961,
+      "train_finite_coverage": 0.9993100275988961,
+      "constant_on_train": false,
+      "sparse_fraction": 0.0006899724011039559,
+      "min": 13657.56476,
+      "max": 1409602.23684
+    },
+    "4h_return_1": {
+      "train_non_null_coverage": 0.9983900643974241,
+      "train_finite_coverage": 0.9983900643974241,
+      "constant_on_train": false,
+      "sparse_fraction": 0.0052897884084636615,
+      "min": -0.2289739884393064,
+      "max": 0.16783806578577454
+    },
+    "4h_return_6": {
+      "train_non_null_coverage": 0.9937902483900644,
+      "train_finite_coverage": 0.9937902483900644,
+      "constant_on_train": false,
+      "sparse_fraction": 0.008739650413983441,
+      "min": -0.45223551152404906,
+      "max": 0.25695811076750075
+    },
+    "4h_return_24": {
+      "train_non_null_coverage": 0.9772309107635695,
+      "train_finite_coverage": 0.9772309107635695,
+      "constant_on_train": false,
+      "sparse_fraction": 0.02276908923643054,
+      "min": -0.46522000601383184,
+      "max": 0.40255990761235694
+    },
+    "4h_sma_20": {
+      "train_non_null_coverage": 0.9818307267709292,
+      "train_finite_coverage": 0.9818307267709292,
+      "constant_on_train": false,
+      "sparse_fraction": 0.01816927322907084,
+      "min": 114.95149999999998,
+      "max": 272.27049999999997
+    },
+    "4h_sma_50": {
+      "train_non_null_coverage": 0.954231830726771,
+      "train_finite_coverage": 0.954231830726771,
+      "constant_on_train": false,
+      "sparse_fraction": 0.04576816927322907,
+      "min": 123.40540000000001,
+      "max": 266.7716
+    },
+    "4h_ema_12": {
+      "train_non_null_coverage": 0.9891904323827047,
+      "train_finite_coverage": 0.9891904323827047,
+      "constant_on_train": false,
+      "sparse_fraction": 0.010809567617295308,
+      "min": 115.73208512777408,
+      "max": 274.75177205775293
+    },
+    "4h_ema_26": {
+      "train_non_null_coverage": 0.9763109475620975,
+      "train_finite_coverage": 0.9763109475620975,
+      "constant_on_train": false,
+      "sparse_fraction": 0.023689052437902484,
+      "min": 120.8520143832269,
+      "max": 267.94351170535776
+    },
+    "4h_atr_14": {
+      "train_non_null_coverage": 0.9864305427782889,
+      "train_finite_coverage": 0.9864305427782889,
+      "constant_on_train": false,
+      "sparse_fraction": 0.013569457221711132,
+      "min": 2.0250000000000057,
+      "max": 35.958571428571425
+    },
+    "4h_rsi_14": {
+      "train_non_null_coverage": 0.9864305427782889,
+      "train_finite_coverage": 0.9864305427782889,
+      "constant_on_train": false,
+      "sparse_fraction": 0.013569457221711132,
+      "min": 12.054794520547901,
+      "max": 98.4251968503937
+    },
+    "4h_macd": {
+      "train_non_null_coverage": 0.9763109475620975,
+      "train_finite_coverage": 0.9763109475620975,
+      "constant_on_train": false,
+      "sparse_fraction": 0.023689052437902484,
+      "min": -23.74883514884661,
+      "max": 12.985611669714359
+    },
+    "4h_macd_signal": {
+      "train_non_null_coverage": 0.968951241950322,
+      "train_finite_coverage": 0.968951241950322,
+      "constant_on_train": false,
+      "sparse_fraction": 0.031048758049678014,
+      "min": -20.70792187881888,
+      "max": 12.032490879867376
+    },
+    "4h_macd_histogram": {
+      "train_non_null_coverage": 0.968951241950322,
+      "train_finite_coverage": 0.968951241950322,
+      "constant_on_train": false,
+      "sparse_fraction": 0.031048758049678014,
+      "min": -7.646902317151223,
+      "max": 3.969995588432159
+    },
+    "4h_realized_vol_24": {
+      "train_non_null_coverage": 0.9772309107635695,
+      "train_finite_coverage": 0.9772309107635695,
+      "constant_on_train": false,
+      "sparse_fraction": 0.02276908923643054,
+      "min": 0.02869903770771981,
+      "max": 0.384124099052918
+    },
+    "4h_realized_vol_72": {
+      "train_non_null_coverage": 0.9330726770929163,
+      "train_finite_coverage": 0.9330726770929163,
+      "constant_on_train": false,
+      "sparse_fraction": 0.06692732290708371,
+      "min": 0.07260435803278122,
+      "max": 0.45439442424387144
+    },
+    "4h_volume_sma_20": {
+      "train_non_null_coverage": 0.9818307267709292,
+      "train_finite_coverage": 0.9818307267709292,
+      "constant_on_train": false,
+      "sparse_fraction": 0.01816927322907084,
+      "min": 40899.275565,
+      "max": 515178.8303595
+    },
+    "1d_open": {
+      "train_non_null_coverage": 0.9947102115915364,
+      "train_finite_coverage": 0.9947102115915364,
+      "constant_on_train": false,
+      "sparse_fraction": 0.0052897884084636615,
+      "min": 106.97,
+      "max": 285.4
+    },
+    "1d_high": {
+      "train_non_null_coverage": 0.9947102115915364,
+      "train_finite_coverage": 0.9947102115915364,
+      "constant_on_train": false,
+      "sparse_fraction": 0.0052897884084636615,
+      "min": 118.59,
+      "max": 323.0
+    },
+    "1d_low": {
+      "train_non_null_coverage": 0.9947102115915364,
+      "train_finite_coverage": 0.9947102115915364,
+      "constant_on_train": false,
+      "sparse_fraction": 0.0052897884084636615,
+      "min": 84.23,
+      "max": 262.41
+    },
+    "1d_close": {
+      "train_non_null_coverage": 0.9947102115915364,
+      "train_finite_coverage": 0.9947102115915364,
+      "constant_on_train": false,
+      "sparse_fraction": 0.0052897884084636615,
+      "min": 106.71,
+      "max": 285.4
+    },
+    "1d_volume": {
+      "train_non_null_coverage": 0.9947102115915364,
+      "train_finite_coverage": 0.9947102115915364,
+      "constant_on_train": false,
+      "sparse_fraction": 0.0052897884084636615,
+      "min": 144770.52197,
+      "max": 4663239.92861
+    },
+    "1d_return_1": {
+      "train_non_null_coverage": 0.9891904323827047,
+      "train_finite_coverage": 0.9891904323827047,
+      "constant_on_train": false,
+      "sparse_fraction": 0.021619135234590615,
+      "min": -0.45223551152404906,
+      "max": 0.25695811076750075
+    },
+    "1d_return_6": {
+      "train_non_null_coverage": 0.9615915363385464,
+      "train_finite_coverage": 0.9615915363385464,
+      "constant_on_train": false,
+      "sparse_fraction": 0.04875804967801288,
+      "min": -0.5643422879072426,
+      "max": 0.3044585987261148
+    },
+    "1d_return_24": {
+      "train_non_null_coverage": 0.8569457221711132,
+      "train_finite_coverage": 0.8569457221711132,
+      "constant_on_train": false,
+      "sparse_fraction": 0.14305427782888686,
+      "min": -0.5974422815753735,
+      "max": 0.7399003873824017
+    },
+    "1d_sma_20": {
+      "train_non_null_coverage": 0.8845446182152714,
+      "train_finite_coverage": 0.8845446182152714,
+      "constant_on_train": false,
+      "sparse_fraction": 0.11545538178472861,
+      "min": 127.85799999999999,
+      "max": 252.6625
+    },
+    "1d_sma_50": {
+      "train_non_null_coverage": 0.7097516099356026,
+      "train_finite_coverage": 0.7097516099356026,
+      "constant_on_train": false,
+      "sparse_fraction": 0.2902483900643974,
+      "min": 153.56300000000002,
+      "max": 223.5094
+    },
+    "1d_ema_12": {
+      "train_non_null_coverage": 0.9339926402943882,
+      "train_finite_coverage": 0.9339926402943882,
+      "constant_on_train": false,
+      "sparse_fraction": 0.06600735970561178,
+      "min": 134.0231755000548,
+      "max": 259.5705562368985
+    },
+    "1d_ema_26": {
+      "train_non_null_coverage": 0.8514259429622815,
+      "train_finite_coverage": 0.8514259429622815,
+      "constant_on_train": false,
+      "sparse_fraction": 0.1485740570377185,
+      "min": 147.16881455281893,
+      "max": 237.20540332323338
+    },
+    "1d_atr_14": {
+      "train_non_null_coverage": 0.9174333026678932,
+      "train_finite_coverage": 0.9174333026678932,
+      "constant_on_train": false,
+      "sparse_fraction": 0.08256669733210671,
+      "min": 8.38785714285714,
+      "max": 41.707142857142856
+    },
+    "1d_rsi_14": {
+      "train_non_null_coverage": 0.9174333026678932,
+      "train_finite_coverage": 0.9174333026678932,
+      "constant_on_train": false,
+      "sparse_fraction": 0.08256669733210671,
+      "min": 21.155830753353982,
+      "max": 94.30010604453872
+    },
+    "1d_macd": {
+      "train_non_null_coverage": 0.8514259429622815,
+      "train_finite_coverage": 0.8514259429622815,
+      "constant_on_train": false,
+      "sparse_fraction": 0.1485740570377185,
+      "min": -30.83621792832679,
+      "max": 28.633303604514253
+    },
+    "1d_macd_signal": {
+      "train_non_null_coverage": 0.8072677092916284,
+      "train_finite_coverage": 0.8072677092916284,
+      "constant_on_train": false,
+      "sparse_fraction": 0.19273229070837167,
+      "min": -25.137214479130133,
+      "max": 25.318041914279274
+    },
+    "1d_macd_histogram": {
+      "train_non_null_coverage": 0.8072677092916284,
+      "train_finite_coverage": 0.8072677092916284,
+      "constant_on_train": false,
+      "sparse_fraction": 0.19273229070837167,
+      "min": -13.612574574668706,
+      "max": 7.89961793400148
+    },
+    "1d_realized_vol_24": {
+      "train_non_null_coverage": 0.8569457221711132,
+      "train_finite_coverage": 0.8569457221711132,
+      "constant_on_train": false,
+      "sparse_fraction": 0.14305427782888686,
+      "min": 0.12366459379560382,
+      "max": 0.6230788310816064
+    },
+    "1d_realized_vol_72": {
+      "train_non_null_coverage": 0.577966881324747,
+      "train_finite_coverage": 0.577966881324747,
+      "constant_on_train": false,
+      "sparse_fraction": 0.422033118675253,
+      "min": 0.33364524064541357,
+      "max": 0.7376065530882912
+    },
+    "1d_volume_sma_20": {
+      "train_non_null_coverage": 0.8845446182152714,
+      "train_finite_coverage": 0.8845446182152714,
+      "constant_on_train": false,
+      "sparse_fraction": 0.11545538178472861,
+      "min": 408297.763938,
+      "max": 1638695.7095655
+    }
+  },
+  "portfolio_train_rows": 161,
+  "portfolio_features": {
+    "spot_exposure_fraction": {
+      "train_non_null_coverage": 1.0,
+      "train_finite_coverage": 1.0,
+      "constant_on_train": false,
+      "sparse_fraction": 0.0,
+      "min": 0.5339868779331192,
+      "max": 0.7707098539902044
+    },
+    "futures_equity_fraction": {
+      "train_non_null_coverage": 1.0,
+      "train_finite_coverage": 1.0,
+      "constant_on_train": false,
+      "sparse_fraction": 0.0,
+      "min": 0.22929014600979553,
+      "max": 0.46601312206688095
+    },
+    "free_collateral_fraction": {
+      "train_non_null_coverage": 1.0,
+      "train_finite_coverage": 1.0,
+      "constant_on_train": false,
+      "sparse_fraction": 0.0,
+      "min": 0.16378050513418183,
+      "max": 0.46091793795319425
+    },
+    "used_margin_fraction": {
+      "train_non_null_coverage": 1.0,
+      "train_finite_coverage": 1.0,
+      "constant_on_train": false,
+      "sparse_fraction": 0.2111801242236025,
+      "min": 0.0,
+      "max": 0.0692916708563424
+    },
+    "primary_direction": {
+      "train_non_null_coverage": 1.0,
+      "train_finite_coverage": 1.0,
+      "constant_on_train": false,
+      "sparse_fraction": 0.2111801242236025,
+      "min": -1.0,
+      "max": 1.0
+    },
+    "primary_notional_fraction": {
+      "train_non_null_coverage": 1.0,
+      "train_finite_coverage": 1.0,
+      "constant_on_train": false,
+      "sparse_fraction": 0.2111801242236025,
+      "min": 0.0,
+      "max": 0.33777318385357163
+    },
+    "primary_unrealized_pnl_fraction": {
+      "train_non_null_coverage": 1.0,
+      "train_finite_coverage": 1.0,
+      "constant_on_train": false,
+      "sparse_fraction": 0.2111801242236025,
+      "min": -0.010066315371663487,
+      "max": 0.03699299644964803
+    },
+    "primary_holding_hours": {
+      "train_non_null_coverage": 1.0,
+      "train_finite_coverage": 1.0,
+      "constant_on_train": false,
+      "sparse_fraction": 0.2111801242236025,
+      "min": 0.0,
+      "max": 140.0
+    },
+    "primary_liquidation_distance": {
+      "train_non_null_coverage": 1.0,
+      "train_finite_coverage": 1.0,
+      "constant_on_train": false,
+      "sparse_fraction": 0.2111801242236025,
+      "min": 0.0,
+      "max": 0.21140069232414116
+    },
+    "hedge_present": {
+      "train_non_null_coverage": 1.0,
+      "train_finite_coverage": 1.0,
+      "constant_on_train": false,
+      "sparse_fraction": 0.8012422360248447,
+      "min": 0.0,
+      "max": 1.0
+    },
+    "hedge_direction": {
+      "train_non_null_coverage": 1.0,
+      "train_finite_coverage": 1.0,
+      "constant_on_train": false,
+      "sparse_fraction": 0.8012422360248447,
+      "min": -1.0,
+      "max": 1.0
+    },
+    "hedge_notional_fraction": {
+      "train_non_null_coverage": 1.0,
+      "train_finite_coverage": 1.0,
+      "constant_on_train": false,
+      "sparse_fraction": 0.8012422360248447,
+      "min": 0.0,
+      "max": 0.3418713980472494
+    },
+    "hedge_unrealized_pnl_fraction": {
+      "train_non_null_coverage": 1.0,
+      "train_finite_coverage": 1.0,
+      "constant_on_train": false,
+      "sparse_fraction": 0.8012422360248447,
+      "min": -0.004586956234462565,
+      "max": 0.0077368624122802
+    },
+    "hedge_holding_hours": {
+      "train_non_null_coverage": 1.0,
+      "train_finite_coverage": 1.0,
+      "constant_on_train": false,
+      "sparse_fraction": 0.8012422360248447,
+      "min": 0.0,
+      "max": 1.0
+    },
+    "hedge_liquidation_distance": {
+      "train_non_null_coverage": 1.0,
+      "train_finite_coverage": 1.0,
+      "constant_on_train": false,
+      "sparse_fraction": 0.8012422360248447,
+      "min": 0.0,
+      "max": 0.1257965732890655
+    },
+    "gross_exposure_fraction": {
+      "train_non_null_coverage": 1.0,
+      "train_finite_coverage": 1.0,
+      "constant_on_train": false,
+      "sparse_fraction": 0.0,
+      "min": 0.5390820620468058,
+      "max": 1.4385761628799016
+    },
+    "net_exposure_fraction": {
+      "train_non_null_coverage": 1.0,
+      "train_finite_coverage": 1.0,
+      "constant_on_train": false,
+      "sparse_fraction": 0.0,
+      "min": 0.23119250852108908,
+      "max": 1.1016818581675512
+    },
+    "risk_cycle_drawdown": {
+      "train_non_null_coverage": 1.0,
+      "train_finite_coverage": 1.0,
+      "constant_on_train": false,
+      "sparse_fraction": 0.22981366459627328,
+      "min": 0.0,
+      "max": 0.029237394899836934
+    },
+    "remaining_risk_budget": {
+      "train_non_null_coverage": 1.0,
+      "train_finite_coverage": 1.0,
+      "constant_on_train": false,
+      "sparse_fraction": 0.0,
+      "min": 0.02076260510016307,
+      "max": 0.05
+    },
+    "fees_paid_fraction": {
+      "train_non_null_coverage": 1.0,
+      "train_finite_coverage": 1.0,
+      "constant_on_train": false,
+      "sparse_fraction": 0.0,
+      "min": 0.0002966542439105544,
+      "max": 0.0174890903269016
+    },
+    "funding_paid_fraction": {
+      "train_non_null_coverage": 1.0,
+      "train_finite_coverage": 1.0,
+      "constant_on_train": false,
+      "sparse_fraction": 0.10559006211180125,
+      "min": -2.265468295070969e-05,
+      "max": 0.004986774108219591
+    }
+  },
+  "constant_columns": [],
+  "duplicate_columns": [],
+  "validation_used_for_selection": false
+}

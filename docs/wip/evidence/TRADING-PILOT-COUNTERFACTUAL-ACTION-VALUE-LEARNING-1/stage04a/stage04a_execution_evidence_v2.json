@@ -1,0 +1,167 @@
+{
+  "duplicate_state_feature_keys": 0,
+  "frozen_source_hash_verification": {
+    "excluded_features_expanded_v2.csv": {
+      "actual_sha256": "149b02004d943e06170c55bde35762f0d64d4abfd1c795b20f9b9efc3091187e",
+      "bytes": 870038,
+      "expected_sha256": "149b02004d943e06170c55bde35762f0d64d4abfd1c795b20f9b9efc3091187e",
+      "pass": true
+    },
+    "feature_causality_registry_expanded_v2.parquet": {
+      "actual_sha256": "ec4f530eb5fddd32ec2d6da323e967c9d728c9afb87639f52f32b941a4f9b336",
+      "bytes": 123623,
+      "expected_sha256": "ec4f530eb5fddd32ec2d6da323e967c9d728c9afb87639f52f32b941a4f9b336",
+      "pass": true
+    },
+    "feature_dataset_integrity_v2.json": {
+      "actual_sha256": "59faffd956f37fd1e2d232694420b117e38454fb94a2e6bfd9160a4a1b6653dd",
+      "bytes": 1083,
+      "expected_sha256": "59faffd956f37fd1e2d232694420b117e38454fb94a2e6bfd9160a4a1b6653dd",
+      "pass": true
+    },
+    "feature_family_coverage_v2.csv": {
+      "actual_sha256": "aa4442a04f3e1e2de5c967fd01b1ba6ffe18ed64060ab4d373b977df76783cf9",
+      "bytes": 384,
+      "expected_sha256": "aa4442a04f3e1e2de5c967fd01b1ba6ffe18ed64060ab4d373b977df76783cf9",
+      "pass": true
+    },
+    "feature_prefix_invariance_expanded_v2.json": {
+      "actual_sha256": "7c95ffe039265c2aa521ed670ede9d705b0cf1d2217afcdeb48fd1ae78bae173",
+      "bytes": 7186,
+      "expected_sha256": "7c95ffe039265c2aa521ed670ede9d705b0cf1d2217afcdeb48fd1ae78bae173",
+      "pass": true
+    },
+    "feature_quality_audit_v2.json": {
+      "actual_sha256": "b3a8b45ac42828e3f30a1817927de2cdec2de6ff66e8d59e787e5ad1e332f601",
+      "bytes": 21342,
+      "expected_sha256": "b3a8b45ac42828e3f30a1817927de2cdec2de6ff66e8d59e787e5ad1e332f601",
+      "pass": true
+    },
+    "market_feature_row_index_v2.parquet": {
+      "actual_sha256": "b0dee729904b5f4ec297f7c7fe73832dd5247d48cdcaecb2f495fc92f81b67fc",
+      "bytes": 203628,
+      "expected_sha256": "b0dee729904b5f4ec297f7c7fe73832dd5247d48cdcaecb2f495fc92f81b67fc",
+      "pass": true
+    },
+    "market_features_v2.parquet": {
+      "actual_sha256": "cc68666228b0222eb615ce509fd560295195a3cc7c059641d2fa5c089338499a",
+      "bytes": 2303930,
+      "expected_sha256": "cc68666228b0222eb615ce509fd560295195a3cc7c059641d2fa5c089338499a",
+      "pass": true
+    },
+    "model_training_dataset_manifest_v2.json": {
+      "actual_sha256": "42a72d070ab8cc7f8aee8af4bf91ce7cacd0d60d9ee08e5d44b363ffebe75079",
+      "bytes": 5004,
+      "expected_sha256": "42a72d070ab8cc7f8aee8af4bf91ce7cacd0d60d9ee08e5d44b363ffebe75079",
+      "pass": true
+    },
+    "portfolio_features_sample_v2.parquet": {
+      "actual_sha256": "dcd249e72a03754b3a5e269d8f9b7f097fff50898b780c38e9cdbd5ea25cf3ec",
+      "bytes": 65428,
+      "expected_sha256": "dcd249e72a03754b3a5e269d8f9b7f097fff50898b780c38e9cdbd5ea25cf3ec",
+      "pass": true
+    },
+    "state_model_features_sample_v2.parquet": {
+      "actual_sha256": "2368b863fb19f02066e686981c1670255db063979762c8a3666741f81f9a25ad",
+      "bytes": 191984,
+      "expected_sha256": "2368b863fb19f02066e686981c1670255db063979762c8a3666741f81f9a25ad",
+      "pass": true
+    },
+    "training_atomic_feature_columns_v2.json": {
+      "actual_sha256": "c9484396f7eed5a7e67509f162a24e50cabbfa8494f2ffa8fdcd0eeefbf70eeb",
+      "bytes": 22271,
+      "expected_sha256": "c9484396f7eed5a7e67509f162a24e50cabbfa8494f2ffa8fdcd0eeefbf70eeb",
+      "pass": true
+    },
+    "training_atomic_feature_matrix_manifest_v2.json": {
+      "actual_sha256": "603f37e208afefbee4fbbd3cd7c55b7bf1cc1f20bc92bafe5a71e300175e9973",
+      "bytes": 295,
+      "expected_sha256": "603f37e208afefbee4fbbd3cd7c55b7bf1cc1f20bc92bafe5a71e300175e9973",
+      "pass": true
+    },
+    "training_atomic_feature_matrix_v2.npz": {
+      "actual_sha256": "105c4424049f255b015633c50992fc33201ac823c7cf17a9630d449d5a8eddfe",
+      "bytes": 1397742,
+      "expected_sha256": "105c4424049f255b015633c50992fc33201ac823c7cf17a9630d449d5a8eddfe",
+      "pass": true
+    },
+    "training_composite_feature_columns_v2.json": {
+      "actual_sha256": "79ee6a0839889a1c176f1fb18b93e9d12a02e671dd676f1160e8818c621c71bc",
+      "bytes": 320631,
+      "expected_sha256": "79ee6a0839889a1c176f1fb18b93e9d12a02e671dd676f1160e8818c621c71bc",
+      "pass": true
+    },
+    "training_composite_feature_matrix_manifest_v2.json": {
+      "actual_sha256": "0e558c9c3a73c13e9e642e02fb47888bb76229b9f23e91bf9872b865a353085f",
+      "bytes": 297,
+      "expected_sha256": "0e558c9c3a73c13e9e642e02fb47888bb76229b9f23e91bf9872b865a353085f",
+      "pass": true
+    },
+    "training_composite_feature_matrix_v2.npz": {
+      "actual_sha256": "4f4edd1096253e139ac87f6e284d68304c58441a8a17f497ba72ee61dfa61bbe",
+      "bytes": 16736619,
+      "expected_sha256": "4f4edd1096253e139ac87f6e284d68304c58441a8a17f497ba72ee61dfa61bbe",
+      "pass": true
+    },
+    "training_features_dense_v2.parquet": {
+      "actual_sha256": "d94691750a700968008f782fcb2968481a477cafdfe28311f7cf084831c87e76",
+      "bytes": 17369969,
+      "expected_sha256": "d94691750a700968008f782fcb2968481a477cafdfe28311f7cf084831c87e76",
+      "pass": true
+    },
+    "training_row_index_v2.parquet": {
+      "actual_sha256": "0f812057fa06a174a5818d4ab85325d9883b73bf291abd0fa38ebb308d0fe809",
+      "bytes": 3180573,
+      "expected_sha256": "0f812057fa06a174a5818d4ab85325d9883b73bf291abd0fa38ebb308d0fe809",
+      "pass": true
+    },
+    "verified_feature_allowlist_v2.json": {
+      "actual_sha256": "a9886a23c28444718f4571e87ef971962fd447405cbb50cb188bfbbb8b0e6d5a",
+      "bytes": 3648,
+      "expected_sha256": "a9886a23c28444718f4571e87ef971962fd447405cbb50cb188bfbbb8b0e6d5a",
+      "pass": true
+    }
+  },
+  "future_feature_availability_count": 0,
+  "future_mutation_failures": 0,
+  "legacy_candidate_verdict_counts": {
+    "EXCLUDED_FORWARD_MEASUREMENT": 36,
+    "EXCLUDED_INVALID_SOURCE": 3,
+    "EXCLUDED_UNVERIFIED": 6242,
+    "VERIFIED_CAUSAL": 20
+  },
+  "live_trading": "NO",
+  "market_rows": 8757,
+  "model_features_intersect_targets": 0,
+  "model_training_count": 0,
+  "oos_access_count": 0,
+  "peak_rss_kib": 671256,
+  "portfolio_sample_rows": 288,
+  "prefix_invariance_failures": 0,
+  "prefix_test_count": 43,
+  "quality_gate_all_features_coverage_at_least_0_8": false,
+  "quality_gate_note": "Reported as a diagnostic only; causal features with legitimate warmup/missing values were retained and no validation outcomes were used for feature exclusion.",
+  "quality_rule_minimum_train_finite_coverage": 0.8,
+  "run2_2021_access_count": 0,
+  "runtime_seconds": 43.79101204872131,
+  "sample_state_join": "PASS",
+  "source_commit": "6d5b6d4e5f19930bc532acff219ffaad7a51c3c3",
+  "stage": "04A-CAUSAL-FEATURE-DATASET",
+  "state_market_join_status_counts": {
+    "MARKET_DATA_GAP": 1,
+    "MATCHED": 287
+  },
+  "tests": {
+    "existing_baseline_tests_passed": 59,
+    "new_stage_tests_passed": 5,
+    "result": "PASS",
+    "total_tests_passed": 64
+  },
+  "total_model_features": 81,
+  "train_market_rows": 4348,
+  "unclassified_features": 0,
+  "validation_market_rows": 4409,
+  "verified_additional_market_features": 40,
+  "verified_legacy_features": 20,
+  "verified_portfolio_features": 21
+}

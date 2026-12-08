@@ -1,0 +1,34 @@
+{
+  "market_rows": 8757,
+  "portfolio_sample_rows": 288,
+  "train_market_rows": 4348,
+  "validation_market_rows": 4409,
+  "sample_state_join": "PASS",
+  "state_market_join_method": "backward_asof_on_available_at; stale gaps retained with NaN market values",
+  "state_market_max_staleness_hours": 1,
+  "state_market_join_status_counts": {
+    "MATCHED": 287,
+    "MARKET_DATA_GAP": 1
+  },
+  "duplicate_state_feature_keys": 0,
+  "future_feature_availability_count": 0,
+  "model_features_intersect_targets": 0,
+  "intersecting_features": [],
+  "prefix_invariance_failures": 0,
+  "future_mutation_failures": 0,
+  "all_retained_features_finite_coverage_at_least_0_8": false,
+  "legacy_verified_features": 20,
+  "additional_verified_market_features": 40,
+  "verified_portfolio_features": 21,
+  "unclassified_legacy_candidates": 0,
+  "legacy_candidate_verdict_counts": {
+    "EXCLUDED_UNVERIFIED": 6242,
+    "EXCLUDED_FORWARD_MEASUREMENT": 36,
+    "VERIFIED_CAUSAL": 20,
+    "EXCLUDED_INVALID_SOURCE": 3
+  },
+  "input_state_origins": {
+    "NaN": 256,
+    "SIMULATED_HEDGE_BRANCH": 32
+  }
+}
