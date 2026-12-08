@@ -1,0 +1,118 @@
+{
+  "checkpoint_resume": {
+    "duplicate_branch_count": 0,
+    "initial_completed": 2,
+    "pass": true,
+    "requested_branches": 6,
+    "resumed_total": 6,
+    "unique_branches": 6
+  },
+  "frozen_boundary": {
+    "boundary_excluded_states": 0,
+    "embargo_hours": 24,
+    "gap_policy": "exclude incomplete/gapped windows; no price substitution or synthetic bars",
+    "horizon_hours": 24,
+    "purge_hours": 168,
+    "reason": "The frozen Stage 03 manifest records all 256 original snapshots as eligible; the frozen 24-hour measurement windows were selected/purged before outcome generation, so no additional state was excluded at Stage 03.",
+    "spec_sha256": "8e7f081226e63fd1ea37d7bfd78da6ed48ff40d83ac40c57ea7ae9bfc335304b",
+    "split_window_purge_applied": true
+  },
+  "hedge_parity": {
+    "accounting_failures": 0,
+    "accounting_status": "PASS",
+    "actual_event_comparisons": 5345280,
+    "branches": 128,
+    "parity_failures": 0,
+    "parity_status": "PASS",
+    "provenance": "SIMULATED_HEDGE_BRANCH",
+    "snapshot_mutations": 0,
+    "states": 32
+  },
+  "parallel_benchmark": {
+    "branches": 90,
+    "category_counts": {
+      "FLAT": 6,
+      "HEDGED": 6,
+      "PRIMARY_LONG": 6,
+      "PRIMARY_SHORT": 6
+    },
+    "economic_equivalence": true,
+    "input_hash": "448d472dbdfd180fbe7acfff6fa4c72049d4edbd00880b30a8cc731a8df1ca59",
+    "selected_speedup": 1.5726411482958977,
+    "selected_worker_count": 2,
+    "states": 24,
+    "workers": {
+      "1": {
+        "aggregate_process_rss_peak_bytes": 657682432,
+        "branches_per_second": 2.0216918599758675,
+        "economic_sha256": "ff72b48eaf7aa2bad7100c573b0f024e0e3ea61b98337173d360bb929e9f6632",
+        "host_cpu_busy_fraction": 0.252209459653579,
+        "output_rows": 90,
+        "peak_cgroup_memory_bytes": null,
+        "runtime_seconds": 44.51716989208944
+      },
+      "2": {
+        "aggregate_process_rss_peak_bytes": 1834008576,
+        "branches_per_second": 3.179395808172918,
+        "economic_sha256": "ff72b48eaf7aa2bad7100c573b0f024e0e3ea61b98337173d360bb929e9f6632",
+        "host_cpu_busy_fraction": 0.29846401862946204,
+        "output_rows": 90,
+        "peak_cgroup_memory_bytes": null,
+        "runtime_seconds": 28.307265100069344
+      },
+      "4": {
+        "aggregate_process_rss_peak_bytes": 3011543040,
+        "branches_per_second": 2.641092305569006,
+        "economic_sha256": "ff72b48eaf7aa2bad7100c573b0f024e0e3ea61b98337173d360bb929e9f6632",
+        "host_cpu_busy_fraction": 0.3035548456580383,
+        "output_rows": 90,
+        "peak_cgroup_memory_bytes": null,
+        "runtime_seconds": 34.07680973899551
+      },
+      "6": {
+        "aggregate_process_rss_peak_bytes": 4191027200,
+        "branches_per_second": 2.299262962348226,
+        "economic_sha256": "ff72b48eaf7aa2bad7100c573b0f024e0e3ea61b98337173d360bb929e9f6632",
+        "host_cpu_busy_fraction": 0.3506451086070659,
+        "output_rows": 90,
+        "peak_cgroup_memory_bytes": null,
+        "runtime_seconds": 39.14297819510102
+      }
+    }
+  },
+  "runtime_artifacts": [
+    {
+      "bytes": 223104,
+      "path": "/var/tmp/traiding_pilot_ui_workspace/counterfactual_action_value_v2/hedge_branch_parity_v2.json",
+      "sha256": "660d7d4ae2071364758a5e58cc16d77ddfb457e0df49a246b0074e066bb3f173"
+    },
+    {
+      "bytes": 13857,
+      "path": "/var/tmp/traiding_pilot_ui_workspace/counterfactual_action_value_v2/parallel_benchmark_v2.json",
+      "sha256": "e1f9cdce4440ae3ebd0dedd1a08c134e7ce5a0697c728d0a49be498d89e96260"
+    },
+    {
+      "bytes": 4272,
+      "path": "/var/tmp/traiding_pilot_ui_workspace/counterfactual_action_value_v2/parallel_execution_manifest_v2.json",
+      "sha256": "9decbc415cb62b76c7cf9b2cfc80f0c2d8a0449e667226686293ecde43794603"
+    },
+    {
+      "bytes": 148,
+      "path": "/var/tmp/traiding_pilot_ui_workspace/counterfactual_action_value_v2/checkpoint_resume_test_v2.json",
+      "sha256": "bf983eb4a898aa5ed276ea73c385e9ba62ad2274bd021714defd6d78b54d0916"
+    }
+  ],
+  "safety": {
+    "live_trading": "NO",
+    "model_training_count": 0,
+    "oos_access_count": 0,
+    "run2_2021_access_count": 0
+  },
+  "source_commit_before_commit": "a744454ccd275392d15d0292be5270ce5bf9bc53",
+  "stage": "03B-HEDGE-PARITY-AND-PARALLEL-EXECUTION",
+  "test_run": {
+    "command": "PYTHONPATH=phase3_staging:. /var/tmp/traiding_pilot_ui_workspace/.venv_bakeoff/bin/python -m pytest -q phase3_staging/tests/gpu_ai_policy",
+    "failed": 0,
+    "passed": 59
+  }
+}

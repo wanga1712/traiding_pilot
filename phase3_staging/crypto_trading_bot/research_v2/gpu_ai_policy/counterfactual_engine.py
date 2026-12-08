@@ -74,7 +74,7 @@ def execute_action_branch(snapshot, decision_context, market_events, action, *, 
     first_orders = traces[0].get('orders', [])
     status, executed_action = candidate_execution_status(action, first_orders)
     outcome = derive_branch_outcome(snapshot, initial_marks, traces[-1], traces, account, requested, executed_action, status, terminal_reason)
-    return {"traces": traces, "account": account, "outcome": outcome, "snapshot_hash_unchanged": True, "actual_comparison_count": len(traces)}
+    return {"traces": traces, "account": account, "execution_context": context, "outcome": outcome, "snapshot_hash_unchanged": True, "actual_comparison_count": len(traces)}
 
 def action_feasibility_for_snapshot(snapshot, context, event):
     prefixes = {k: [None] * snapshot["output_journal"][k] for k in snapshot["output_journal"]}
