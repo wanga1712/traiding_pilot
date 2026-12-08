@@ -1,0 +1,106 @@
+{
+  "accounting": {
+    "accounting_component_count": 6,
+    "accounting_residual_usdt": 0.0,
+    "execution_costs": 0.01700594708960992,
+    "futures_market_pnl": -1.1271910007219883,
+    "gross_market_pnl": 1.9134171984805357,
+    "initial_equity": 98.75172308981729,
+    "isolated_margin_adjustments": 0.0,
+    "signed_funding_cashflow": 0.0008016453515387793,
+    "spot_market_pnl": 3.040608199202524,
+    "status": "PASS",
+    "terminal_equity": 100.64893598655975
+  },
+  "actual_comparison_count": 18720,
+  "continuation_hours": 24,
+  "first_difference": null,
+  "independent_account_instances": true,
+  "input_period_utc": [
+    "2020-01-01T00:00:00Z",
+    "2021-01-01T00:00:00Z"
+  ],
+  "input_sha256": {
+    "/var/tmp/traiding_pilot_ui_workspace/capital_growth_experiment_v1/data/ETHUSDT_1m_combined.parquet": "7ce4044ff159c87251650a98925ee4519dfc06745a9e2810b39e86bcc8f9f3c0",
+    "/var/tmp/traiding_pilot_ui_workspace/capital_growth_experiment_v1/data/funding_ETHUSDT.parquet": "d40566ab8331ef9756d08a6c1ed67f880da02550b226c8e18083f4b9d46e8654"
+  },
+  "max_errors": {
+    "equity": 0.0,
+    "fees": 0.0,
+    "free_collateral": 0.0,
+    "funding_costs": 0.0,
+    "hedge_entry": 0.0,
+    "hedge_quantity": 0.0,
+    "primary_entry": 0.0,
+    "primary_quantity": 0.0,
+    "risk_baseline_equity": 0.0,
+    "risk_peak_futures_equity": 0.0,
+    "slippage_costs": 0.0,
+    "spot_fees": 0.0,
+    "used_margin": 0.0
+  },
+  "parity_status": "PASS",
+  "reference_final_equity": 100.64893598655975,
+  "reference_initial_equity": 98.75172308981729,
+  "reference_orders": [
+    {
+      "action": "EXIT",
+      "cycle_id": 1,
+      "fee": 0.010728269249609922,
+      "quantity": 0.1601870374074815,
+      "role": "PRIMARY",
+      "time": "2020-01-03T18:00:00+00:00"
+    },
+    {
+      "action": "OPEN",
+      "cycle_id": 2,
+      "fee": 0.006277677839999999,
+      "quantity": 0.09408518296340732,
+      "role": "PRIMARY",
+      "time": "2020-01-03T19:00:00+00:00"
+    }
+  ],
+  "restored_final_equity": 100.64893598655975,
+  "restored_initial_equity": 98.75172308981729,
+  "restored_orders": [
+    {
+      "action": "EXIT",
+      "cycle_id": 1,
+      "fee": 0.010728269249609922,
+      "quantity": 0.1601870374074815,
+      "role": "PRIMARY",
+      "time": "2020-01-03T18:00:00+00:00"
+    },
+    {
+      "action": "OPEN",
+      "cycle_id": 2,
+      "fee": 0.006277677839999999,
+      "quantity": 0.09408518296340732,
+      "role": "PRIMARY",
+      "time": "2020-01-03T19:00:00+00:00"
+    }
+  ],
+  "snapshot_timestamp": "2020-01-03T03:00:00+00:00",
+  "source_commit_before_stage": "d1af0b15a8ae4b50898c7fb9a9b7fdaab6d5e6c3",
+  "source_module": "phase3_staging/crypto_trading_bot/research_v2/gpu_ai_policy/single_historical_proof.py",
+  "source_module_sha256": "59e78c81d4c7129ce32422c97f679aa22488119a95dfd5a91d8d8809d0a6dc03",
+  "stage": "02D-SINGLE-HISTORICAL-RESTORE-PROOF",
+  "state_id": "sma2020-003059",
+  "step_count": 1440,
+  "test_command": "PYTHONPATH=phase3_staging /var/tmp/traiding_pilot_ui_workspace/.venv_bakeoff/bin/python -m pytest -q phase3_staging/tests/gpu_ai_policy",
+  "test_result": "46 passed in 1.42s",
+  "test_status": "PASS",
+  "trace_artifacts": {
+    "single_historical_reference_trace_v2.parquet": {
+      "bytes": 76867,
+      "path": "/var/tmp/traiding_pilot_ui_workspace/counterfactual_action_value_v2/single_historical_reference_trace_v2.parquet",
+      "sha256": "046cd6d01a160138bbd26e5a679f1ca20b1bd612b5ec1a8cbbb69de6d389c33c"
+    },
+    "single_historical_restored_trace_v2.parquet": {
+      "bytes": 76867,
+      "path": "/var/tmp/traiding_pilot_ui_workspace/counterfactual_action_value_v2/single_historical_restored_trace_v2.parquet",
+      "sha256": "046cd6d01a160138bbd26e5a679f1ca20b1bd612b5ec1a8cbbb69de6d389c33c"
+    }
+  },
+  "wip": "TRADING-PILOT-COUNTERFACTUAL-ACTION-VALUE-LEARNING-1"
+}
