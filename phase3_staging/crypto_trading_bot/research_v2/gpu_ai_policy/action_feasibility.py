@@ -10,8 +10,12 @@ ACTIONS_BY_STATE = {
     "HEDGE_ONLY": ("HOLD", "EXIT", "CLOSE_HEDGE"),
 }
 
-def enumerate_action_feasibility(account, context, event, *, min_notional=5.0):
-    """Return all state-appropriate actions with decision-time feasibility."""
+def enumerate_action_feasibility(account, context, event=None, *, min_notional=5.0):
+    """Return feasibility from the causal decision-time account and context.
+
+    ``event`` is retained for call compatibility but deliberately ignored: its
+    execution-bar liquidity and prices are future outcomes, not feasibility inputs.
+    """
     primary, hedge = account.futures.primary, account.futures.hedge
     if primary is None:
         category = "HEDGE_ONLY" if hedge is not None else "FLAT"
@@ -22,9 +26,7 @@ def enumerate_action_feasibility(account, context, event, *, min_notional=5.0):
     actions = ACTIONS_BY_STATE[category]
     forced = context.get("mandatory_risk_exit")
     rows = []
-    mark = float(event["futures_open"])
-    spot = float(event["spot_open"])
-    volume = float(event["volume"])
+    mark = float(context["futures_mark"])
     for action in actions:
         feasible, reason = True, None
         if forced and action not in ("EXIT", "HOLD"):
@@ -34,10 +36,9 @@ def enumerate_action_feasibility(account, context, event, *, min_notional=5.0):
                 feasible, reason = False, "INSUFFICIENT_COLLATERAL"
             else:
                 sized, report = account._risk_sized_margin(1 if action == "OPEN_LONG" else -1, account.futures.free_collateral, mark)
-                capacity = min(1000.0, max(0.0, volume) * mark * 0.001)
                 if not report.get("passes", False) or sized <= 0:
                     feasible, reason = False, "RISK_BUDGET"
-                elif min(sized * 10.0, capacity) < min_notional:
+                elif sized * 10.0 < min_notional:
                     feasible, reason = False, "MINIMUM_NOTIONAL_OR_LIQUIDITY"
         elif action == "OPEN_HEDGE":
             if primary is None:
@@ -49,10 +50,9 @@ def enumerate_action_feasibility(account, context, event, *, min_notional=5.0):
             else:
                 desired = min(20.0, primary.margin, account.futures.free_collateral)
                 sized, report = account._risk_sized_margin(-primary.side, desired, mark)
-                capacity = min(1000.0, max(0.0, volume) * mark * 0.001)
                 if not report.get("passes", False) or sized <= 0:
                     feasible, reason = False, "RISK_BUDGET"
-                elif min(sized * 10.0, capacity) < min_notional:
+                elif sized * 10.0 < min_notional:
                     feasible, reason = False, "MINIMUM_NOTIONAL_OR_LIQUIDITY"
         elif action == "REDUCE_POSITION" and primary is None:
             feasible, reason = False, "NO_PRIMARY"
