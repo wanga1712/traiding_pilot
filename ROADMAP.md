@@ -15,23 +15,18 @@ Template: [`docs/wip/WIP_TEMPLATE.md`](docs/wip/WIP_TEMPLATE.md)
 
 | Field | Value |
 |---|---|
-| **WIP** | `TRADING-PILOT-RISK-STATE-AND-TRADE-LIFECYCLE-REPAIR-1` |
-| **STATUS** | REVIEW |
-| **PHASE** | Repair and regression complete |
-| **MODE** | Diagnose -> repair -> test -> historical regression -> review |
-| **BASE COMMIT** | `071fd1df98298940d4d7d05e93850fc500552bbd` |
-| **GIT COMMIT** | `21a8cdd40b57ee7bfc31d26489ae6b62e9d1c944` |
-| **REPORT** | [`docs/wip/TRADING-PILOT-RISK-STATE-AND-TRADE-LIFECYCLE-REPAIR-1.md`](docs/wip/TRADING-PILOT-RISK-STATE-AND-TRADE-LIFECYCLE-REPAIR-1.md) |
+| **WIP** | TRADING-PILOT-COUNTERFACTUAL-ACTION-VALUE-LEARNING-1 |
+| **STATUS** | ACTIVE |
+| **PHASE** | Frozen specification and source/data preflight |
+| **MODE** | Causal counterfactual action-value dataset + GPU learning |
+| **BASE COMMIT** | d77443f55cd4dbd2ad5fdf4d0f6d75c9cc686615 |
+| **WORKTREE** | /home/sergey/projects/traiding_pilot_counterfactual_action_value_v2 |
+| **REPORT** | [docs/wip/TRADING-PILOT-COUNTERFACTUAL-ACTION-VALUE-LEARNING-1.md](docs/wip/TRADING-PILOT-COUNTERFACTUAL-ACTION-VALUE-LEARNING-1.md) |
+| **DATA WINDOW** | 2020 DEVELOPMENT only; 2021/RUN2 and OOS locked |
 | **LIVE TRADING** | DISABLED |
-| **RESULT** | 5 defects fixed; stale risk exits 3594→76; lifecycle integrity PASS; liquidations 4→18 |
 
-The preceding hedge-effect audit remains in `REVIEW` at commit
-`071fd1df98298940d4d7d05e93850fc500552bbd` and must not be closed automatically.
-
-Previous event-driven Qwen policy remains unchanged in `REVIEW`: 275 calls,
-6 action changes, and negative added value.
-
-**Immediate sequence:** The multi-timeframe indicator search was closed by authority `f232422`; it is historical and must not be reactivated. The composite search and provisional execution simulator are also complete. The current primary WIP is the risk-state and trade-lifecycle repair in REVIEW. New model training requires a separately authorized and registered WIP. S13 is the canonical Linux development/compute host; S7 remains read-only market-data authority; Windows is transport/control only.
+The risk-state and trade-lifecycle repair remains in REVIEW. Earlier REVIEW
+WIPs remain unchanged and are not closed by this registration.
 
 ## Current operational audit (non-research, does not replace the primary WIP)
 

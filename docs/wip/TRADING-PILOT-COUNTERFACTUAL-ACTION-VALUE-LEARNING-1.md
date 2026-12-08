@@ -1,0 +1,114 @@
+# TRADING-PILOT-COUNTERFACTUAL-ACTION-VALUE-LEARNING-1
+
+STATUS=ACTIVE
+MODE=CAUSAL-ACTION-DATASET-GPU-LEARNING-V2
+HOST=S13
+BASE_COMMIT=d77443f55cd4dbd2ad5fdf4d0f6d75c9cc686615
+LIVE_TRADING=NO
+OOS_ACCESS=NO
+RUN2_2021_ACCESS=NO
+
+## Frozen objective
+
+Learn state-conditional expected incremental action value from isolated,
+causal counterfactual portfolio branches. This is a new V2 value-learning
+system, not the V1 best-action classifier. ENTRY and POSITION_MANAGEMENT
+are separately modeled. Hard risk vetoes remain authoritative.
+
+## Frozen data and split
+
+Use the existing one-hour decision clock and causal feature registry after
+verifying every feature's availability timestamp. Permitted timestamps are
+2020-01-01 through 2020-12-31 only. TRAIN is decision_at in
+[2020-01-01, 2020-07-01); DEVELOPMENT_VALIDATION is in
+[2020-07-01, 2021-01-01). No 2021 rows, outcomes, RUN2 locks, or OOS are
+opened. Purge full forward target windows at the split and embargo 24 hours.
+Maximum measured horizon is 168 hours; primary learning horizon is 24 hours.
+72h and 168h are diagnostics only. No target window may cross the permitted
+2020 boundary or split boundary.
+
+## State and action contract
+
+Each state carries state_id, decision_at, available_at, causal market and
+portfolio features, equities/margin, primary and hedge state, holding times,
+liquidation distance, cycle drawdown, remaining risk, costs, averaging count,
+and cycle_id. States come from existing permitted policy trajectories and
+predeclared feasible portfolio scenarios. Synthetic states are labeled;
+historical prices are never synthesized.
+
+Feasible actions: FLAT={SKIP, OPEN_LONG, OPEN_SHORT}; PRIMARY={HOLD, EXIT,
+REDUCE_POSITION, OPEN_HEDGE}; PRIMARY+HEDGE={HOLD, EXIT, REDUCE_POSITION,
+CLOSE_HEDGE}. Reduce closes 50% of primary quantity subject to execution
+constraints. EXIT closes the complete futures thesis including hedge; Spot
+is untouched unless frozen portfolio rules require otherwise. Averaging is
+retained only in historical baseline states and prohibited in policy branches.
+Every state/action row records feasibility and an explicit infeasibility
+reason; infeasible branches are never executed.
+
+## Counterfactual contract
+
+Clone identical portfolio/risk state for each feasible action. Execute at the
+next causally available minute timestamp using the repaired execution
+simulator and identical future minute path. Preserve fees, slippage, funding,
+margin, mark-price liquidation, risk limits, order constraints, and cycle
+isolation. After the first action use one frozen continuation: no new entries,
+no averaging, no discretionary hedge changes, mandatory Risk Engine
+protections remain active. At each 24/72/168h measurement endpoint close
+remaining exposure for measurement. These endpoints do not mandate policy
+holding periods. Compute gross/net PnL, costs, MAE/MFE, drawdown, minimum
+equity, liquidation/risk flags, terminal reason, timestamps, and value bps.
+Action value is 10000*(terminal_total_equity-initial_total_equity)/initial;
+ENTRY incremental reference is same-state SKIP, MANAGEMENT reference is
+same-state HOLD. Do not add post-hoc risk penalties.
+
+## Frozen learning and validation
+
+Train two new CatBoostRegressor models from scratch, one ENTRY and one
+POSITION_MANAGEMENT, with action as an explicit feature and 24h incremental
+value as target. GPU is mandatory: task_type=GPU, devices=0; no CPU fallback.
+Use state-balanced weights; split/sample by state_id; fit preprocessing only
+on TRAIN. Frozen bounded parameters: iterations=800, depth=6,
+learning_rate=0.03, l2_leaf_reg=5, loss_function=RMSE, random_seed=20261208,
+verbose=100. No hyperparameter search or post-validation parameter changes.
+Run models sequentially. Freeze feature order, dataset/model hashes, params,
+seed, logs, and GPU utilization evidence.
+
+Validation compares TRAIN action-mean baseline, existing V1, and deterministic
+SKIP/HOLD reference. Report MAE, RMSE, same-state ranking accuracy, top-action
+realized utility, oracle regret, SKIP quality, action coverage, and liquidation
+rate separately for ENTRY and MANAGEMENT. A model must beat its declared
+baseline before policy simulation. No policy simulation on failure.
+
+If both predictive gates pass, freeze policy to highest predicted feasible
+incremental value versus SKIP/HOLD; choose SKIP/HOLD if no positive value.
+Mandatory Risk Engine veto remains active. No fixed 24h exit. On DEVELOPMENT
+only compare SPOT_ONLY_MATCHED_EXPOSURE, CATBOOST_V1, and V2 with 100 USDT,
+10x isolated, allocations 60/40 and 40/60, no recapitalization, no leverage
+optimization, and separate Spot/primary/hedge PnL, costs, liquidations,
+drawdown, trades, holding time, churn, and final equity.
+
+## Acceptance gates and artifacts
+
+Before full computation, pass independent deterministic simulator scenarios
+for accounting parity, branch isolation, and action feasibility. Dataset gates:
+causal state/feature availability, branch isolation, accounting parity,
+feasibility, no future features, target-boundary purge, and zero OOS access.
+Report true feasible/positive/negative/selected counts per action without
+balancing or fabricating observations. Unsupported actions stay unsupported.
+
+Large runtime outputs live under
+/var/tmp/traiding_pilot_ui_workspace/counterfactual_action_value_v2/:
+research_spec_v2.json, runtime_preflight_v2.json, input_manifest_v2.json,
+states_v2.parquet, state_action_outcomes_v2.parquet, action_coverage_v2.csv,
+dataset_integrity_v2.json, entry_action_value_v2.cbm,
+management_action_value_v2.cbm, model_manifest_v2.json,
+training_metrics_v2.json, validation_metrics_v2.json,
+gpu_training_log_v2.log. Policy artifacts are allowed only after the stated
+gate. Commit code, tests, frozen specification, and compact evidence; never
+commit or overwrite existing frozen datasets/models.
+
+## Prohibitions
+
+No 2021 RUN2/OOS access, Qwen, live trading, S7 mutation, service modification,
+external recapitalization, model/result overwrite, or force push. S13 Linux is
+the sole development/compute host; Windows is transport/control only.
