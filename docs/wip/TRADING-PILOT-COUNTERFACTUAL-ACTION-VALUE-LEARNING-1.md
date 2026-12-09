@@ -142,5 +142,16 @@ this sample's exchange-side protection equivalence, not strategy profitability o
 policy quality. The source supplies combined volume, used as an available-quantity
 proxy because futures-specific volume was not present.
 
-Stage 04D has not started. OOS/RUN2-2021 access, model training, external
+## Stage 04D — dynamic trade-plan management
+
+**Status: ACTIVE.** Scope is causal event-driven management of Stage 04C protected
+positions. The frozen verification specification is
+`docs/research/dynamic_management_spec_v3.json`; it preserves the 81 verified
+features, defines 27 additional position-management state fields, six management
+actions, event thresholds, candidate-level verification parameters, and event
+ordering before any Stage 04D historical outcomes are generated. Execution is
+restricted to 2020 DEVELOPMENT. No model training, real exchange calls, or live
+trading is permitted. Evidence and final acceptance results will be appended here.
+
+OOS/RUN2-2021 access, model training, external
 recapitalization, real exchange API requests, and live trading remain zero/disabled.

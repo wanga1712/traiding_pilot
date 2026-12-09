@@ -1,0 +1,17 @@
+{
+  "schema_version": "dynamic_management_spec_v3",
+  "stage": "04D-DYNAMIC-TRADE-PLAN-MANAGEMENT",
+  "status": "FROZEN_BEFORE_HISTORICAL_OUTCOMES",
+  "data_scope": {"development_only": true, "start_inclusive": "2020-01-01", "end_exclusive": "2021-01-01", "oos_access": false, "run2_2021_access": false},
+  "preserved_model_features": 81,
+  "management_features": ["entry_price","current_futures_price","current_mark_price","initial_stop_loss","current_stop_loss","initial_take_profit","current_take_profit","distance_to_stop_loss","distance_to_take_profit","distance_to_stop_loss_atr","distance_to_take_profit_atr","initial_planned_loss","remaining_planned_loss","current_unrealized_pnl","current_unrealized_pnl_fraction","realized_position_pnl","holding_duration","maximum_favorable_excursion_so_far","maximum_adverse_excursion_so_far","profit_giveback_so_far","current_reward_to_risk_ratio","stop_loss_update_count","take_profit_update_count","position_reduction_count","time_since_last_management_decision","protection_status","connectivity_status"],
+  "actions": ["HOLD","EXIT_MARKET","REDUCE_25_PERCENT","REDUCE_50_PERCENT","TIGHTEN_SL","ADJUST_TP"],
+  "event_thresholds_verification_only": {"stop_loss_approach_atr": 0.5, "take_profit_approach_atr": 0.5, "material_movement_atr": 1.0, "volatility_change_fraction": 0.25, "minimum_discretionary_interval_minutes": 15, "event_cooldown_minutes": 15},
+  "candidate_levels_verification_only": {"atr_trailing_long_multiplier": 1.5, "atr_trailing_short_multiplier": 1.5, "breakeven_cost_buffer_per_side_fraction": 0.001, "tp_candidate_distances_atr": [1.0, 2.0, 3.0]},
+  "initial_protection_verification_only": {"sl_distance_atr": 1.0, "tp_distance_atr": 2.0},
+  "event_ordering": ["accepted_exchange_orders_and_fills","funding_and_liquidation","update_observed_state_from_completed_market_data","mandatory_risk_conditions","discretionary_event_detection","enumerate_candidates","risk_validate_selected_action","submit_at_next_permissible_causal_execution_opportunity"],
+  "causality": {"decision_features_use_only_information_available_at_decision_at": true, "execution_success_or_future_liquidity_not_used_for_feasibility": true, "current_bar_future_high_low_close_or_uncompleted_volume_not_used": true, "intrabar_ambiguity_convention": "inherit_stage04c_contract"},
+  "risk_and_exchange_invariants": {"no_size_increase": true, "no_reversal": true, "reduce_only": true, "existing_confirmed_protection_remains_active_until_safe_replacement": true, "mandatory_risk_bypasses_discretionary_cooldown": true, "disconnected_or_unreconciled_modifications_rejected": true},
+  "counterfactual": {"baseline_action": "HOLD", "branching": "immutable_snapshot_then_independent_restore_per_feasible_action", "continue_same_permitted_market_path": true},
+  "prohibited": ["model_training","parameter_optimization","2021_RUN2","OOS","real_exchange_requests","live_trading","Stage04E_or_later"]
+}
