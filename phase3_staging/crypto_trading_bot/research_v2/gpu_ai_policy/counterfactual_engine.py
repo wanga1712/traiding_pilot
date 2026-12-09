@@ -18,7 +18,7 @@ def candidate_execution_status(action, first_execution_orders):
         return 'REJECTED', None
     return 'NO_FILL', None
 
-def execute_action_branch(snapshot, decision_context, market_events, action, *, require_complete=True):
+def execute_action_branch(snapshot, decision_context, market_events, action, *, require_complete=True, horizon_hours=24):
     """Restore a distinct account and execute action plus frozen continuation."""
     if not market_events:
         raise ValueError("empty measurement window")
@@ -65,8 +65,11 @@ def execute_action_branch(snapshot, decision_context, market_events, action, *, 
         if trace.get("forced_reason") == "LIQUIDATION_EVENT":
             # liquidator already closed exposure under canonical simulator rules.
             pending_mandatory = False
-    if require_complete and len(traces) != HORIZON_MINUTES:
-        raise ValueError(f"incomplete 24-hour window: {len(traces)}")
+    expected_minutes = int(horizon_hours) * 60
+    if int(horizon_hours) not in (24, 72, 168):
+        raise ValueError("horizon_hours must be 24, 72, or 168")
+    if require_complete and len(traces) != expected_minutes:
+        raise ValueError(f"incomplete {horizon_hours}-hour window: {len(traces)}")
     if execution_state_sha256(snapshot) != original_hash:
         raise AssertionError("original snapshot mutated by branch")
     # Candidate execution status is determined only by the first permissible

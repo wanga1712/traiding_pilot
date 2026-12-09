@@ -16,7 +16,7 @@ def _job_key(job):
         raise ValueError(f"job missing deterministic key fields: {sorted(missing)}")
     return (str(job["state_id"]), str(job["action"]), int(job["horizon"]))
 
-def run_jobs(jobs, worker, *, workers=1, checkpoint_path, input_hash, max_new_jobs=None):
+def run_jobs(jobs, worker, *, workers=1, checkpoint_path, input_hash, max_new_jobs=None, progress_path=None):
     """Run unique jobs, checkpoint only in parent, and return key-sorted records.
 
     Checkpoint metadata binds reuse to both the full frozen spec and input hashes.
@@ -45,6 +45,13 @@ def run_jobs(jobs, worker, *, workers=1, checkpoint_path, input_hash, max_new_jo
         meta_path.write_text(_canonical(metadata) + "\n")
         path.touch()
     completed = {}
+    def write_progress():
+        if progress_path is not None:
+            pp = Path(progress_path)
+            pp.parent.mkdir(parents=True, exist_ok=True)
+            tmp = pp.with_suffix(pp.suffix + ".tmp")
+            tmp.write_text(_canonical({"total_jobs": len(keyed), "completed_jobs": len(completed), "progress_fraction": (len(completed) / len(keyed) if keyed else 1.0)}))
+            os.replace(tmp, pp)
     for line_no, line in enumerate(path.read_text().splitlines(), 1):
         if not line.strip():
             continue
@@ -55,6 +62,7 @@ def run_jobs(jobs, worker, *, workers=1, checkpoint_path, input_hash, max_new_jo
         if key in completed:
             raise ValueError(f"duplicate checkpoint branch: {key}")
         completed[key] = row
+    write_progress()
     remaining = [keyed[k] for k in sorted(keyed) if k not in completed]
     if max_new_jobs is not None:
         remaining = remaining[:max(0, int(max_new_jobs))]
@@ -67,6 +75,7 @@ def run_jobs(jobs, worker, *, workers=1, checkpoint_path, input_hash, max_new_jo
             with path.open("a") as out:
                 out.write(_canonical(row) + "\n")
             completed[_job_key(job)] = row
+            write_progress()
     elif remaining:
         # Linux S13 uses fork: inherited market arrays stay shared and read-only.
         ctx = get_context("fork")
@@ -81,6 +90,8 @@ def run_jobs(jobs, worker, *, workers=1, checkpoint_path, input_hash, max_new_jo
                 with path.open("a") as out:
                     out.write(_canonical(row) + "\n")
                 completed[_job_key(job)] = row
+                write_progress()
+    write_progress()
     return [completed[k] for k in sorted(completed)]
 
 def deterministic_merge(*result_sets):

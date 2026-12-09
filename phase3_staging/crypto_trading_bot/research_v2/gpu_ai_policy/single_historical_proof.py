@@ -26,6 +26,9 @@ def _choose(account, context, event):
     else: action='SKIP'
     return action
 
+def _context(e,i,spot_fraction=.60):
+    return {'pending_action':'SKIP','pending_action_reason':'SMA_BASELINE','pending_decision_at':None,'pending_decision_price':None,'pending_trace_index':None,'decision_index':int(i),'current_market_timestamp':pd.Timestamp(e['decision_at']),'last_funding_timestamp':pd.Timestamp(e['open_time']),'market_cursor':int(i),'spot_mark':float(e['spot_close']),'futures_mark':float(e['mark_close']),'execution_phase':'PRE_DECISION','execution_config':{'fee':TAKER_FEE_PER_SIDE,'slippage':SLIPPAGE_PER_SIDE,'leverage':10.0,'spot_fraction':float(spot_fraction),'spot_mode':'HOLD'},'controller_state':{'controller_id':'SMA_BASELINE','fast':20,'slow':50},'mandatory_risk_exit':None,'event_monitor_state':None}
+
 def _advance(account, context, event, action):
     t=pd.Timestamp(event['open_time']); decision=pd.Timestamp(event['decision_at'])
     orders=[]
@@ -102,7 +105,7 @@ def run_single_historical_restore_proof(market_path=MARKET,funding_path=FUNDING,
     if capture is None: raise RuntimeError('no genuine primary state with complete 24h window in permitted 2020 data')
     original,ctx0,event0,idx0,pretrace=capture
     # Snapshot complete live state at the pre-decision boundary, preserving journal prefixes.
-    ctx0.update({'pending_action':'SKIP','pending_action_reason':'SMA_BASELINE','pending_decision_at':None,'pending_decision_price':None,'pending_trace_index':None,'decision_index':idx0,'current_market_timestamp':pd.Timestamp(event0['decision_at']),'last_funding_timestamp':pd.Timestamp(event0['open_time']),'market_cursor':idx0,'spot_mark':float(event0['spot_close']),'futures_mark':float(event0['mark_close']),'execution_phase':'PRE_DECISION','execution_config':{'fee':TAKER_FEE_PER_SIDE,'slippage':SLIPPAGE_PER_SIDE,'leverage':10.0,'spot_fraction':.60,'spot_mode':'HOLD'},'controller_state':{'controller_id':'SMA_BASELINE','fast':20,'slow':50},'mandatory_risk_exit':None,'event_monitor_state':None})
+    ctx0.update({'pending_action':'SKIP','pending_action_reason':'SMA_BASELINE','pending_decision_at':None,'pending_decision_price':None,'pending_trace_index':None,'decision_index':idx0,'current_market_timestamp':pd.Timestamp(event0['decision_at']),'last_funding_timestamp':pd.Timestamp(event0['open_time']),'market_cursor':idx0,'spot_mark':float(event0['spot_close']),'futures_mark':float(event0['mark_close']),'execution_phase':'PRE_DECISION','execution_config':{'fee':TAKER_FEE_PER_SIDE,'slippage':SLIPPAGE_PER_SIDE,'leverage':10.0,'spot_fraction':float(spot_fraction),'spot_mode':'HOLD'},'controller_state':{'controller_id':'SMA_BASELINE','fast':20,'slow':50},'mandatory_risk_exit':None,'event_monitor_state':None})
     snap=capture_execution_state(original,ctx0); payload=serialize_execution_state(snap)
     prefixes={k:copy.deepcopy(getattr(original,k)) for k in JOURNAL_FIELDS}
     restored,ctxr=restore_execution_state(deserialize_execution_state(payload),journal_prefixes=prefixes)

@@ -66,8 +66,8 @@ def _load(market_path=MARKET, funding_path=FUNDING):
         contiguous[idx]=((csum[idx+HORIZON_MINUTES+1]-csum[idx+1])==0) & ((pd.to_datetime(f.decision_at.iloc[idx+HORIZON_MINUTES],utc=True).astype('int64').to_numpy()<DEVELOPMENT_END.value))
     return f,funding,contiguous
 
-def _new_account(first):
-    a=PolicyAccount(.60,'HOLD')
+def _new_account(first, spot_fraction=.60):
+    a=PolicyAccount(float(spot_fraction),'HOLD')
     spent=a.spot.buy_to_target(float(first.spot_open),a.spot.cash,fee_rate=TAKER_FEE_PER_SIDE,slippage=SLIPPAGE_PER_SIDE)
     a.spot_slippage+=spent*SLIPPAGE_PER_SIDE; a.spot_trade_count+=int(spent>0)
     return a
@@ -76,8 +76,8 @@ def _event(row,i,funding):
     e=row._asdict(); e['_cursor']=int(i); e['funding_rate']=funding.get(pd.Timestamp(e['open_time']))
     return e
 
-def _context(e,i):
-    return {'pending_action':'SKIP','pending_action_reason':'SMA_BASELINE','pending_decision_at':None,'pending_decision_price':None,'pending_trace_index':None,'decision_index':int(i),'current_market_timestamp':pd.Timestamp(e['decision_at']),'last_funding_timestamp':pd.Timestamp(e['open_time']),'market_cursor':int(i),'spot_mark':float(e['spot_close']),'futures_mark':float(e['mark_close']),'execution_phase':'PRE_DECISION','execution_config':{'fee':TAKER_FEE_PER_SIDE,'slippage':SLIPPAGE_PER_SIDE,'leverage':10.0,'spot_fraction':.60,'spot_mode':'HOLD'},'controller_state':{'controller_id':'SMA_BASELINE','fast':20,'slow':50},'mandatory_risk_exit':None,'event_monitor_state':None}
+def _context(e,i,spot_fraction=.60):
+    return {'pending_action':'SKIP','pending_action_reason':'SMA_BASELINE','pending_decision_at':None,'pending_decision_price':None,'pending_trace_index':None,'decision_index':int(i),'current_market_timestamp':pd.Timestamp(e['decision_at']),'last_funding_timestamp':pd.Timestamp(e['open_time']),'market_cursor':int(i),'spot_mark':float(e['spot_close']),'futures_mark':float(e['mark_close']),'execution_phase':'PRE_DECISION','execution_config':{'fee':TAKER_FEE_PER_SIDE,'slippage':SLIPPAGE_PER_SIDE,'leverage':10.0,'spot_fraction':float(spot_fraction),'spot_mode':'HOLD'},'controller_state':{'controller_id':'SMA_BASELINE','fast':20,'slow':50},'mandatory_risk_exit':None,'event_monitor_state':None}
 
 def _state_row(a,e,i,contiguous):
     p=a.futures.primary; h=a.futures.hedge; dt=pd.Timestamp(e['decision_at'])
