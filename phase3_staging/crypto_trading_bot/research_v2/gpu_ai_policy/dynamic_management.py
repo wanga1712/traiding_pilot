@@ -1,0 +1,186 @@
+from __future__ import annotations
+
+from copy import deepcopy
+from dataclasses import dataclass, field
+from hashlib import sha256
+import json
+import math
+from typing import Any, Mapping
+
+import pandas as pd
+
+from .protective_orders import Connectivity, ExchangeSimulator, OrderStatus
+from .feature_causality import feature_record
+
+ACTIONS = ("HOLD", "EXIT_MARKET", "REDUCE_25_PERCENT", "REDUCE_50_PERCENT", "TIGHTEN_SL", "ADJUST_TP")
+EVENTS = ("SCHEDULED_HOURLY_REVIEW", "STOP_LOSS_APPROACH", "TAKE_PROFIT_APPROACH", "VOLATILITY_CHANGE", "PROFIT_GIVEBACK", "MATERIAL_PRICE_MOVEMENT", "POSITION_STATE_CHANGED", "PROTECTION_STATE_CHANGED", "CONNECTIVITY_RESTORED")
+FEATURES = ("entry_price", "current_futures_price", "current_mark_price", "initial_stop_loss", "current_stop_loss", "initial_take_profit", "current_take_profit", "distance_to_stop_loss", "distance_to_take_profit", "distance_to_stop_loss_atr", "distance_to_take_profit_atr", "initial_planned_loss", "remaining_planned_loss", "current_unrealized_pnl", "current_unrealized_pnl_fraction", "realized_position_pnl", "holding_duration", "maximum_favorable_excursion_so_far", "maximum_adverse_excursion_so_far", "profit_giveback_so_far", "current_reward_to_risk_ratio", "stop_loss_update_count", "take_profit_update_count", "position_reduction_count", "time_since_last_management_decision", "protection_status", "connectivity_status")
+
+def build_management_feature_registry() -> pd.DataFrame:
+    """Registry for decision-time management state, separate from V2's 81 model inputs."""
+    rows = [feature_record(
+        name,
+        feature_family="TRADE_PLAN_MANAGEMENT",
+        source_file="dynamic_management.py",
+        source_function="DynamicManagementController.features",
+        source_timeframe="event_time",
+        availability_rule="position, accepted protective orders, and completed market observations available_at <= decision_at",
+        confirmation_delay="0; event data must be complete through decision_at",
+        demonstrated=True,
+    ) for name in FEATURES]
+    return pd.DataFrame(rows)
+
+
+@dataclass
+class ManagementState:
+    last_event_by_type: dict[str, str] = field(default_factory=dict)
+    seen_event_ids: set[str] = field(default_factory=set)
+    last_decision_at: str | None = None
+    last_evaluation_price: float | None = None
+    reference_atr: float | None = None
+    max_favorable: float = 0.0
+    max_adverse: float = 0.0
+    max_unrealized_pnl: float = 0.0
+    stop_updates: int = 0
+    tp_updates: int = 0
+    reductions: int = 0
+    realized_pnl: float = 0.0
+    original_quantity: float = 0.0
+    generated_events: list[dict[str, Any]] = field(default_factory=list)
+    suppressed_events: list[dict[str, Any]] = field(default_factory=list)
+    decisions: list[dict[str, Any]] = field(default_factory=list)
+
+    def snapshot(self) -> dict[str, Any]:
+        return {"schema_version":"DYNAMIC_MANAGEMENT_STATE_V3", **{k:deepcopy(v) for k,v in vars(self).items()}}
+    @classmethod
+    def restore(cls, snap: Mapping[str, Any]) -> "ManagementState":
+        if snap.get("schema_version") != "DYNAMIC_MANAGEMENT_STATE_V3": raise ValueError("unsupported management state")
+        allowed={"schema_version", *cls.__dataclass_fields__.keys()}
+        if set(snap)!=allowed: raise ValueError("management state schema mismatch")
+        d={k:deepcopy(v) for k,v in snap.items() if k!="schema_version"}
+        d["seen_event_ids"]=set(d["seen_event_ids"])
+        return cls(**d)
+
+@dataclass(frozen=True)
+class ManagementAction:
+    action: str
+    candidate_stop_loss: float | None = None
+    candidate_take_profit: float | None = None
+
+class DynamicManagementController:
+    """Decision-causal management controller; exchange order processing stays in Stage04C."""
+    def __init__(self, exchange: ExchangeSimulator, state: ManagementState | None = None):
+        self.exchange=exchange; self.state=state or ManagementState()
+        if exchange.position is not None and not self.state.original_quantity: self.state.original_quantity=exchange.position.quantity
+
+    def _orders(self):
+        active=[o for o in self.exchange.exchange_orders.values() if o.order_status==OrderStatus.ACCEPTED.value and o.position_id==self.exchange.position_id]
+        return next((o for o in active if o.order_type=="STOP_LOSS"),None), next((o for o in active if o.order_type=="TAKE_PROFIT"),None)
+
+    def features(self, *, at, futures_price: float, mark_price: float, atr: float) -> dict[str, Any]:
+        p=self.exchange.position; plan=self.exchange.trade_plan
+        if p is None or plan is None: raise ValueError("management features require an open planned position")
+        if atr<=0 or not all(math.isfinite(x) for x in (futures_price,mark_price,atr)): raise ValueError("stale or invalid price/ATR")
+        sl,tp=self._orders()
+        if sl is None or tp is None: prot=self.exchange.protection_confirmation_state
+        else: prot="CONFIRMED"
+        side=p.side; entry=float(p.average_entry); qty=float(p.quantity)
+        unreal=float(p.unrealized(futures_price)); stop=math.nan if sl is None else float(sl.trigger_price); target=math.nan if tp is None else float(tp.trigger_price)
+        favorable=max(0.0,(futures_price-entry)*side); adverse=max(0.0,(entry-futures_price)*side)
+        self.state.max_favorable=max(self.state.max_favorable,favorable); self.state.max_adverse=max(self.state.max_adverse,adverse); self.state.max_unrealized_pnl=max(self.state.max_unrealized_pnl,unreal)
+        held=max(0.0,(pd.Timestamp(at)-pd.Timestamp(p.entry_time)).total_seconds()/3600)
+        last_decision=None if self.state.last_decision_at is None else pd.Timestamp(self.state.last_decision_at)
+        since=math.inf if last_decision is None else max(0.0,(pd.Timestamp(at)-last_decision).total_seconds()/60)
+        remain_loss=0.0 if math.isnan(stop) else max(0.0,abs(entry-stop)*qty+entry*qty*2*0.001-unreal)
+        initial_risk=max(1e-12,abs(entry-float(plan.initial_stop_loss))*float(self.state.original_quantity or qty))
+        return {"entry_price":entry,"current_futures_price":float(futures_price),"current_mark_price":float(mark_price),"initial_stop_loss":float(plan.initial_stop_loss),"current_stop_loss":stop,"initial_take_profit":float(plan.initial_take_profit),"current_take_profit":target,"distance_to_stop_loss":abs(futures_price-stop),"distance_to_take_profit":abs(target-futures_price),"distance_to_stop_loss_atr":abs(futures_price-stop)/atr,"distance_to_take_profit_atr":abs(target-futures_price)/atr,"initial_planned_loss":initial_risk,"remaining_planned_loss":remain_loss,"current_unrealized_pnl":unreal,"current_unrealized_pnl_fraction":unreal/max(1e-12,entry*qty),"realized_position_pnl":self.state.realized_pnl,"holding_duration":held,"maximum_favorable_excursion_so_far":self.state.max_favorable,"maximum_adverse_excursion_so_far":self.state.max_adverse,"profit_giveback_so_far":max(0.0,self.state.max_unrealized_pnl-unreal),"current_reward_to_risk_ratio":unreal/max(1e-12,remain_loss),"stop_loss_update_count":self.state.stop_updates,"take_profit_update_count":self.state.tp_updates,"position_reduction_count":self.state.reductions,"time_since_last_management_decision":since,"protection_status":prot,"connectivity_status":self.exchange.connectivity.value}
+
+    def detect_events(self, *, at, futures_price: float, mark_price: float, atr: float, scheduled=False, position_state_changed=False, protection_state_changed=False, connectivity_restored=False) -> list[dict[str, Any]]:
+        f=self.features(at=at,futures_price=futures_price,mark_price=mark_price,atr=atr); generated=[]
+        def add(kind, detail=None):
+            ts=pd.Timestamp(at).isoformat(); raw=f"{ts}|{kind}|{detail or ''}"; eid=sha256(raw.encode()).hexdigest()[:24]
+            if eid not in self.state.seen_event_ids:
+                e={"event_id":eid,"event":kind,"at":ts,"detail":detail}; self.state.generated_events.append(e); generated.append(e)
+            else: self.state.suppressed_events.append({"event_id":eid,"event":kind,"reason":"DUPLICATE"})
+        if scheduled: add("SCHEDULED_HOURLY_REVIEW")
+        if f["distance_to_stop_loss_atr"]<=0.5: add("STOP_LOSS_APPROACH")
+        if f["distance_to_take_profit_atr"]<=0.5: add("TAKE_PROFIT_APPROACH")
+        if self.state.reference_atr and abs(atr/self.state.reference_atr-1)>=0.25: add("VOLATILITY_CHANGE")
+        if self.state.last_evaluation_price and abs(futures_price-self.state.last_evaluation_price)>=atr: add("MATERIAL_PRICE_MOVEMENT")
+        if f["profit_giveback_so_far"]>0: add("PROFIT_GIVEBACK")
+        if position_state_changed: add("POSITION_STATE_CHANGED")
+        if protection_state_changed: add("PROTECTION_STATE_CHANGED")
+        if connectivity_restored: add("CONNECTIVITY_RESTORED")
+        for e in generated: self.state.seen_event_ids.add(e["event_id"]); self.state.last_event_by_type[e["event"]]=e["event_id"]
+        self.state.last_evaluation_price=float(futures_price); self.state.reference_atr=float(atr) if self.state.reference_atr is None else self.state.reference_atr
+        return self.accept_events(generated, at=at)
+
+    def accept_events(self, events: list[dict[str, Any]], *, at, mandatory=False) -> list[dict[str, Any]]:
+        accepted=[]; now=pd.Timestamp(at); last=None if self.state.last_decision_at is None else pd.Timestamp(self.state.last_decision_at)
+        for e in events:
+            if self.exchange.position is None: self.state.suppressed_events.append({**e,"reason":"POSITION_CLOSED"}); continue
+            if not self.exchange.model_enabled or self.exchange.connectivity!=Connectivity.CONNECTED or self.exchange.position_reconciliation_state!="RECONCILED": self.state.suppressed_events.append({**e,"reason":"CLIENT_UNAVAILABLE"}); continue
+            if not mandatory and last is not None and (now-last).total_seconds()<900: self.state.suppressed_events.append({**e,"reason":"COOLDOWN"}); continue
+            accepted.append(e)
+        return accepted
+
+    def enumerate_actions(self, *, at, futures_price: float, mark_price: float, atr: float, market_data_at=None, event_triggered=False) -> list[dict[str, Any]]:
+        if not event_triggered: return [{"action":"HOLD","feasible":True,"reason":"BASELINE"}]
+        p=self.exchange.position
+        if p is None: return [{"action":a,"feasible":False,"reason":"NO_OPEN_POSITION"} for a in ACTIONS]
+        if market_data_at is not None and pd.Timestamp(at)-pd.Timestamp(market_data_at)>pd.Timedelta(minutes=2): return [{"action":a,"feasible":False,"reason":"STALE_MARKET_DATA"} for a in ACTIONS]
+        unavailable=self.exchange.connectivity!=Connectivity.CONNECTED or self.exchange.position_reconciliation_state!="RECONCILED"
+        if not self.exchange.model_enabled: unavailable=True
+        if not self.exchange.protected: unavailable=True
+        if futures_price<=0 or mark_price<=0 or atr<=0: unavailable=True
+        rows=[{"action":"HOLD","feasible":True,"reason":"BASELINE"}]
+        if unavailable:
+            return rows + [{"action":a,"feasible":False,"reason":"PROTECTION_OR_CLIENT_STATE_UNAVAILABLE"} for a in ACTIONS[1:]]
+        for a in ACTIONS[1:]:
+            feasible=not unavailable; reason="FEASIBLE" if feasible else "PROTECTION_OR_CLIENT_STATE_UNAVAILABLE"; params={}
+            if a in {"REDUCE_25_PERCENT","REDUCE_50_PERCENT"} and p.quantity<=0: feasible=False; reason="NO_REMAINING_QUANTITY"
+            if a=="TIGHTEN_SL":
+                sl,_=self._orders(); side=p.side
+                breakeven=p.average_entry*(1+(1 if side>0 else -1)*0.002)
+                trail=(mark_price-1.5*atr) if side>0 else (mark_price+1.5*atr)
+                candidate=max(sl.trigger_price,breakeven,trail) if side>0 else min(sl.trigger_price,breakeven,trail)
+                valid=candidate<mark_price if side>0 else candidate>mark_price
+                risk=abs(p.average_entry-candidate)*p.quantity+p.average_entry*p.quantity*0.002
+                feasible=feasible and valid and risk<=self.exchange.trade_plan.maximum_planned_loss_usdt+1e-10; reason="FEASIBLE" if feasible else "INVALID_SIDE_OR_RISK"; params["candidate_stop_loss"]=candidate
+            if a=="ADJUST_TP":
+                _,tp=self._orders(); candidate=(p.average_entry+(1 if p.side>0 else -1)*2*atr)
+                if (p.side>0 and candidate<=mark_price) or (p.side<0 and candidate>=mark_price): candidate=(p.average_entry+(1 if p.side>0 else -1)*3*atr)
+                feasible=feasible and ((candidate>mark_price) if p.side>0 else (candidate<mark_price)); reason="FEASIBLE" if feasible else "TP_ALREADY_TRIGGERED_OR_INVALID"; params["candidate_take_profit"]=candidate
+            rows.append({"action":a,"feasible":feasible,"reason":reason,**params})
+        return rows
+
+    def apply(self, action: str, *, at, futures_price: float, liquidity_quantity: float | None=None, candidate_stop_loss: float | None=None, candidate_take_profit: float | None=None, market_data_at=None) -> dict[str, Any]:
+        if action not in ACTIONS: raise ValueError("unsupported management action")
+        if action!="HOLD":
+            if self.exchange.position is None: raise ValueError("position is closed")
+            if self.exchange.connectivity!=Connectivity.CONNECTED or self.exchange.position_reconciliation_state!="RECONCILED": raise ConnectionError("management submission unavailable")
+            if not self.exchange.protected: raise RuntimeError("protection is not confirmed")
+            if market_data_at is not None and pd.Timestamp(at)-pd.Timestamp(market_data_at)>pd.Timedelta(minutes=2): raise ValueError("stale market data")
+        before=0.0 if self.exchange.position is None else self.exchange.position.quantity; trades=[]
+        if action=="EXIT_MARKET" or action in {"REDUCE_25_PERCENT","REDUCE_50_PERCENT"}:
+            p=self.exchange.position; fraction=1.0 if action=="EXIT_MARKET" else (0.25 if action=="REDUCE_25_PERCENT" else 0.5)
+            requested=p.quantity*fraction; avail=requested if liquidity_quantity is None else max(0.0,min(requested,float(liquidity_quantity)))
+            if avail>0:
+                trade=self.exchange.account.futures.reduce_position("PRIMARY",time=pd.Timestamp(at),price=float(futures_price),fraction=avail/p.quantity,slippage=0.0005,fee_rate=0.0004,reason=f"MANAGEMENT_{action}"); self.exchange.account.trades.append(trade); self.exchange._event(at,"MANAGEMENT_REDUCTION_FILLED",action=action,quantity=trade["quantity"],execution_price=trade["exit_fill"]); trades.append(trade)
+                if self.exchange.position is None: self.exchange._cancel_siblings(at)
+                else: self.exchange._resize_orders(at)
+                self.state.realized_pnl+=float(trade["net_pnl"]); self.state.reductions+=int(action!="EXIT_MARKET")
+        elif action=="TIGHTEN_SL":
+            if candidate_stop_loss is None: raise ValueError("candidate_stop_loss required")
+            ok=self.exchange.update_protection("TIGHTEN_SL",at=at,price=float(candidate_stop_loss)); self.state.stop_updates+=int(ok)
+        elif action=="ADJUST_TP":
+            if candidate_take_profit is None: raise ValueError("candidate_take_profit required")
+            ok=self.exchange.update_protection("UPDATE_TP",at=at,price=float(candidate_take_profit)); self.state.tp_updates+=int(ok)
+        self.state.last_decision_at=pd.Timestamp(at).isoformat(); rec={"at":self.state.last_decision_at,"action":action,"quantity_before":before,"quantity_after":0.0 if self.exchange.position is None else self.exchange.position.quantity,"trades":trades,"executed":bool(trades) or action in {"HOLD","TIGHTEN_SL","ADJUST_TP"}}; self.state.decisions.append(rec); return rec
+
+    def execution_snapshot(self) -> dict[str, Any]:
+        return {"schema_version":"DYNAMIC_MANAGEMENT_EXECUTION_SNAPSHOT_V3","exchange_snapshot":self.exchange.execution_snapshot(),"management_state":self.state.snapshot()}
+    @classmethod
+    def restore_snapshot(cls, snapshot: Mapping[str,Any]) -> "DynamicManagementController":
+        if snapshot.get("schema_version")!="DYNAMIC_MANAGEMENT_EXECUTION_SNAPSHOT_V3": raise ValueError("unsupported dynamic management snapshot")
+        return cls(ExchangeSimulator.restore_snapshot(None,snapshot["exchange_snapshot"]),ManagementState.restore(snapshot["management_state"]))

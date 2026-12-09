@@ -20,16 +20,22 @@ BASE_FEATURES = ("open", "high", "low", "close", "volume", "return_1", "return_6
 
 def _forward_semantics(name: str) -> bool:
     n = name.casefold().replace(" ", "_")
+    # Observed position-relative extrema accumulated only through decision_at.
+    # Future-window MFE/MAE fields remain excluded by the normal rule below.
+    if n.endswith(("maximum_favorable_excursion_so_far", "maximum_adverse_excursion_so_far")):
+        return False
     return any(term in n for term in FORWARD_TERMS)
 
 
 def feature_record(feature_id: str, *, feature_family: str = "UNKNOWN", source_file: str = "", source_function: str = "", source_timeframe: str = "", availability_rule: str = "", confirmation_delay: str = "", displacement: int = 0, demonstrated: bool = False) -> dict:
-    if _forward_semantics(feature_id):
+    if feature_family == "TRADE_PLAN_MANAGEMENT" and demonstrated and not _forward_semantics(feature_id):
+        verdict, reason = "VERIFIED_CAUSAL", "decision-time portfolio and accepted-order state"
+    elif _forward_semantics(feature_id):
         verdict, reason = "EXCLUDED_FORWARD_MEASUREMENT", "semantic forward/target field"
     elif feature_id in IDENTIFIERS:
         verdict, reason = "EXCLUDED_INVALID_SOURCE", "identifier or timestamp, not a model feature"
-    elif demonstrated and feature_id in BASE_FEATURES:
-        verdict, reason = "VERIFIED_CAUSAL", "computed from closed bars available at decision time"
+    elif demonstrated and (feature_id in BASE_FEATURES or feature_id.startswith("management::")):
+        verdict, reason = "VERIFIED_CAUSAL", "computed from closed bars or decision-time portfolio state"
     else:
         verdict, reason = "EXCLUDED_UNVERIFIED", "source availability semantics not established for V2"
     if verdict not in VERDICTS:
