@@ -45,7 +45,7 @@ def derive_branch_outcome(initial_snapshot, initial_marks, terminal_trace, branc
     from .historical_restore_scale import _accounting
     start = initial_snapshot["account_state"]
     initial_equity = initial_total_equity_from_snapshot(initial_snapshot, initial_marks)
-    accounting = _accounting(initial_snapshot, branch_traces, initial_equity, initial_marks["mark"], initial_marks["spot"])
+    accounting = _accounting(initial_snapshot, branch_traces, initial_equity, initial_marks["mark"], initial_marks["spot"], expected_minutes=len(branch_traces))
     terminal_equity = float(terminal_trace["equity"])
     return {"initial_total_equity": initial_equity, "terminal_total_equity": terminal_equity,
         "initial_spot_equity": float(start["spot"]["cash"]) + float(start["spot"]["eth"]) * float(initial_marks["spot"]),

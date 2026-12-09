@@ -226,11 +226,12 @@ def _compare(ref,res):
 def _upnl(account,mark):
     return sum(0.0 if p is None else p.unrealized(float(mark)) for p in (account.futures.primary,account.futures.hedge))
 
-def _accounting(snapshot,reftraces,initial_equity,initial_mark,initial_spot):
+def _accounting(snapshot,reftraces,initial_equity,initial_mark,initial_spot,*,expected_minutes=HORIZON_MINUTES):
     start=snapshot['account_state']; start_fut=start['futures']; start_spot=start['spot']
     start_positions=[start_fut.get('primary'),start_fut.get('hedge')]
     initial_upnl=sum(0.0 if p is None else float(p['side'])*(float(initial_mark)-float(p['average_entry']))*float(p['quantity']) for p in start_positions)
-    if len(reftraces)!=HORIZON_MINUTES: raise ValueError('accounting requires complete actual reference trace')
+    # Counterfactual branches support 24H, 72H and 168H. Keep accounting arithmetic unchanged.
+    if expected_minutes not in (1440,4320,10080) or len(reftraces)!=expected_minutes: raise ValueError('accounting requires complete actual reference trace for supported horizon')
     terminal=reftraces[-1]
     final_upnl=float(terminal['primary_unrealized'])+float(terminal['hedge_unrealized'])
     closed=[td for row in reftraces for td in row['journal_delta']['trades']]
