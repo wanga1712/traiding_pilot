@@ -1,0 +1,361 @@
+from __future__ import annotations
+
+from dataclasses import asdict, dataclass, field
+from enum import StrEnum
+from hashlib import sha256
+from typing import Any, Mapping
+import json
+import math
+import pandas as pd
+
+from .backtest import PolicyAccount
+from .config import TAKER_FEE_PER_SIDE, SLIPPAGE_PER_SIDE
+from .portfolio_snapshot import capture_execution_state, restore_execution_state
+
+class Connectivity(StrEnum):
+    CONNECTED = "CONNECTED"
+    DISCONNECTED = "DISCONNECTED"
+    RECONNECTING = "RECONNECTING"
+    RECONCILING = "RECONCILING"
+
+class OrderStatus(StrEnum):
+    PENDING_SUBMISSION = "PENDING_SUBMISSION"
+    SUBMITTED = "SUBMITTED"
+    ACCEPTED = "ACCEPTED"
+    REJECTED = "REJECTED"
+    TRIGGERED = "TRIGGERED"
+    PARTIALLY_FILLED = "PARTIALLY_FILLED"
+    FILLED = "FILLED"
+    CANCELLED = "CANCELLED"
+    UNKNOWN = "UNKNOWN"
+
+@dataclass(frozen=True)
+class TradePlan:
+    plan_id: str
+    decision_at: str
+    available_at: str
+    direction: str
+    entry_order_type: str
+    entry_price: float | None
+    requested_quantity: float
+    initial_stop_loss: float | None
+    initial_take_profit: float | None
+    maximum_planned_loss_usdt: float
+    maximum_planned_loss_fraction: float
+    trigger_price_type: str
+    plan_expiration_at: str
+    risk_validation_status: str
+    schema_version: str = "trade_plan.v3"
+
+    def validate(self) -> None:
+        if self.direction not in {"LONG", "SHORT", "WAIT"}:
+            raise ValueError("unsupported direction")
+        if self.direction == "WAIT":
+            if self.requested_quantity != 0:
+                raise ValueError("WAIT plan cannot request a position")
+            return
+        if self.risk_validation_status != "APPROVED":
+            raise ValueError("trade plan must pass risk validation before submission")
+        if not math.isfinite(self.maximum_planned_loss_usdt) or self.maximum_planned_loss_usdt <= 0:
+            raise ValueError("maximum planned loss must be positive and finite")
+        if not math.isfinite(self.maximum_planned_loss_fraction) or not 0 < self.maximum_planned_loss_fraction <= 1:
+            raise ValueError("maximum planned loss fraction must be in (0, 1]")
+        if pd.Timestamp(self.available_at) < pd.Timestamp(self.decision_at) or pd.Timestamp(self.plan_expiration_at) < pd.Timestamp(self.available_at):
+            raise ValueError("invalid decision, availability, or expiration ordering")
+        if self.entry_price is None or self.initial_stop_loss is None or self.initial_take_profit is None:
+            raise ValueError("entry and both protection levels are required")
+        if min(self.entry_price, self.initial_stop_loss, self.initial_take_profit, self.requested_quantity) <= 0:
+            raise ValueError("prices and quantity must be positive")
+        ordered = self.initial_stop_loss < self.entry_price < self.initial_take_profit if self.direction == "LONG" else self.initial_take_profit < self.entry_price < self.initial_stop_loss
+        if not ordered:
+            raise ValueError("protective prices violate direction ordering")
+        risk = abs(self.entry_price-self.initial_stop_loss)*self.requested_quantity + self.entry_price*self.requested_quantity*2*TAKER_FEE_PER_SIDE
+        if risk > self.maximum_planned_loss_usdt + 1e-10:
+            raise ValueError("planned stop exceeds approved risk budget")
+        if self.trigger_price_type not in {"SPOT_PRICE", "FUTURES_LAST_PRICE", "FUTURES_MARK_PRICE", "INDEX_PRICE"}:
+            raise ValueError("unsupported trigger source")
+
+@dataclass
+class ProtectiveOrder:
+    order_id: str
+    client_order_id: str
+    plan_id: str
+    position_id: str
+    cycle_id: str
+    order_type: str
+    position_side: str
+    close_side: str
+    quantity: float
+    trigger_price: float
+    trigger_price_type: str
+    reduce_only: bool
+    created_at: str
+    accepted_at: str | None = None
+    triggered_at: str | None = None
+    executed_at: str | None = None
+    order_status: str = OrderStatus.PENDING_SUBMISSION.value
+    requested_stop_price: float | None = None
+    replacement_of: str | None = None
+
+    def __post_init__(self):
+        if self.order_type not in {"STOP_LOSS", "TAKE_PROFIT"}: raise ValueError("invalid protective order type")
+        if not self.reduce_only: raise ValueError("protective orders must be reduce-only")
+        if self.quantity <= 0 or self.trigger_price <= 0: raise ValueError("invalid protective order size/price")
+
+@dataclass
+class ExchangeSimulator:
+    account: PolicyAccount
+    connectivity: Connectivity = Connectivity.CONNECTED
+    model_enabled: bool = True
+    trade_plan: TradePlan | None = None
+    orders: dict[str, ProtectiveOrder] = field(default_factory=dict)
+    exchange_orders: dict[str, ProtectiveOrder] = field(default_factory=dict)
+    events: list[dict[str, Any]] = field(default_factory=list)
+    client_known: dict[str, str] = field(default_factory=dict)
+    last_event_id: str | None = None
+    unsupported: bool = False
+    ambiguous_count: int = 0
+    liquidation_count: int = 0
+    unprotected_exposure_seconds: float = 0.0
+    unknown_protection_seconds: float = 0.0
+    _seen_client_ids: set[str] = field(default_factory=set)
+    position_reconciliation_state: str = "RECONCILED"
+    last_market_at: str | None = None
+    client_known_position_qty: float = 0.0
+    maximum_unprotected_notional: float = 0.0
+    resulting_unprotected_loss: float = 0.0
+
+    @staticmethod
+    def _time(t) -> str: return pd.Timestamp(t).tz_convert("UTC").isoformat() if pd.Timestamp(t).tzinfo else pd.Timestamp(t).tz_localize("UTC").isoformat()
+    def _event(self, t, kind, **data):
+        eid = sha256(f"{self._time(t)}|{len(self.events)}|{kind}".encode()).hexdigest()[:20]
+        self.last_event_id = eid; self.events.append({"event_id":eid,"time":self._time(t),"event":kind,**data})
+
+    @property
+    def position(self): return self.account.futures.primary
+    @property
+    def protected(self) -> bool:
+        p=self.position
+        if p is None: return True
+        active=[o for o in self.exchange_orders.values() if o.order_status==OrderStatus.ACCEPTED.value and o.position_id==self.position_id]
+        return all(any(o.order_type==kind and abs(o.quantity-p.quantity)<=1e-10 for o in active) for kind in ("STOP_LOSS","TAKE_PROFIT"))
+
+    @property
+    def protection_confirmation_state(self) -> str:
+        if self.position is None:
+            return "NO_OPEN_POSITION"
+        orders=[o for o in self.orders.values() if o.position_id==self.position_id and o.order_type in {"STOP_LOSS","TAKE_PROFIT"}]
+        if any(self.client_known.get(o.order_id)==OrderStatus.UNKNOWN.value for o in orders):
+            return "UNKNOWN"
+        if any(o.order_status==OrderStatus.REJECTED.value for o in orders):
+            return "REJECTED"
+        if self.protected and all(self.client_known.get(o.order_id)==OrderStatus.ACCEPTED.value for o in orders):
+            return "CONFIRMED"
+        return "PENDING"
+    @property
+    def position_id(self):
+        p=self.position
+        return None if p is None else str(p.metadata.get("position_id", f"{p.role}:{p.entry_time.isoformat()}:{p.side}"))
+
+    def submit_plan(self, plan: TradePlan, *, at, entry_fill: float | None = None, filled_quantity: float | None = None, accept_protection=True, lose_ack=False):
+        if self.connectivity != Connectivity.CONNECTED: raise ConnectionError("client cannot submit while not connected")
+        if not self.model_enabled: raise RuntimeError("model decision engine disabled")
+        # Idempotency at the plan boundary prevents timeout resubmission from reopening exposure.
+        if self.trade_plan is not None and self.trade_plan.plan_id == plan.plan_id:
+            if self.position is not None:
+                return self.position
+            if any(o.plan_id == plan.plan_id for o in self.orders.values()):
+                return None
+        plan.validate(); self.trade_plan=plan; self._event(at,"TRADE_PLAN_CREATED",plan_id=plan.plan_id)
+        self._event(at,"RISK_VALIDATED",status=plan.risk_validation_status)
+        if plan.direction=="WAIT": return None
+        fill=float(entry_fill if entry_fill is not None else plan.entry_price)
+        qty=float(filled_quantity if filled_quantity is not None else plan.requested_quantity)
+        if pd.Timestamp(at) > pd.Timestamp(plan.plan_expiration_at):
+            raise ValueError("trade plan expired before entry submission")
+        pre_entry_equity=self.account.equity(fill)
+        approved_loss=min(plan.maximum_planned_loss_usdt,pre_entry_equity*plan.maximum_planned_loss_fraction)
+        side=1 if plan.direction=="LONG" else -1
+        self._event(at,"ENTRY_SUBMITTED",quantity=qty)
+        pos=self.account.futures.open_position("PRIMARY",side=side,time=pd.Timestamp(at),price=fill,margin=fill*qty/10,slippage=SLIPPAGE_PER_SIDE,fee_rate=TAKER_FEE_PER_SIDE,leverage=10,min_notional=0)
+        pos.metadata["position_id"]=f"{plan.plan_id}:position:1"
+        # Validate actual fill and all costs against the approved max loss before protection is treated as valid.
+        loss=abs(pos.average_entry-float(plan.initial_stop_loss))*pos.quantity + pos.average_entry*pos.quantity*2*TAKER_FEE_PER_SIDE
+        if loss > approved_loss+1e-10:
+            self.account.futures.close_position("PRIMARY",time=pd.Timestamp(at),price=fill,slippage=SLIPPAGE_PER_SIDE,fee_rate=TAKER_FEE_PER_SIDE,reason="RISK_FILL_REJECTED")
+            self._event(at,"ENTRY_REJECTED",reason="ACTUAL_FILL_RISK")
+            raise ValueError("actual fill exceeds approved risk budget")
+        self.client_known_position_qty=pos.quantity
+        self._event(at,"ENTRY_PARTIALLY_FILLED" if qty+1e-10<plan.requested_quantity else "ENTRY_FILLED",quantity=pos.quantity)
+        self._event(at,"PROTECTION_PENDING",quantity=pos.quantity)
+        for kind,price,source in (("STOP_LOSS",plan.initial_stop_loss,"FUTURES_MARK_PRICE"),("TAKE_PROFIT",plan.initial_take_profit,"FUTURES_LAST_PRICE")):
+            client_id=f"{plan.plan_id}:{pos.metadata['position_id']}:{kind}:1"
+            if client_id in self._seen_client_ids: continue
+            self._seen_client_ids.add(client_id)
+            order=ProtectiveOrder(client_id,client_id,plan.plan_id,pos.metadata["position_id"],str(self.account.cycle_id),kind,plan.direction,"SELL" if side>0 else "BUY",pos.quantity,price,source,True,self._time(at),requested_stop_price=price)
+            order.order_status=OrderStatus.SUBMITTED.value; self.orders[order.order_id]=order
+            if accept_protection:
+                order.order_status=OrderStatus.ACCEPTED.value; order.accepted_at=self._time(at); self.exchange_orders[order.order_id]=order
+                self.client_known[order.order_id]=OrderStatus.UNKNOWN.value if lose_ack else OrderStatus.ACCEPTED.value
+                self._event(at,"PROTECTIVE_ORDER_ACCEPTED",order_id=order.order_id,order_type=kind,quantity=order.quantity)
+            else:
+                order.order_status=OrderStatus.REJECTED.value; self.client_known[order.order_id]=OrderStatus.REJECTED.value
+                self._event(at,"PROTECTIVE_ORDER_REJECTED",order_id=order.order_id,order_type=kind)
+        if lose_ack:
+            self.connectivity=Connectivity.DISCONNECTED
+            for o in self.orders.values():
+                if o.order_status==OrderStatus.ACCEPTED.value: self.client_known[o.order_id]=OrderStatus.UNKNOWN.value
+            self._event(at,"CONNECTION_LOST",phase="PROTECTION_CONFIRMATION")
+        if self.protected:
+            self._event(at,"PROTECTED_POSITION",quantity=pos.quantity)
+        return pos
+
+    def disconnect(self, at):
+        self.connectivity=Connectivity.DISCONNECTED; self.position_reconciliation_state="PENDING"; self._event(at,"CONNECTION_LOST")
+    def disable_model(self, at): self.model_enabled=False; self._event(at,"MODEL_DISABLED")
+    def reconnect(self, at, *, reconciliation_ok=True):
+        self.connectivity=Connectivity.RECONNECTING; self.position_reconciliation_state="PENDING"; self._event(at,"RECONNECTING")
+        self.connectivity=Connectivity.RECONCILING; self._event(at,"RECONCILING")
+        if not reconciliation_ok: return False
+        exchange_qty=0.0 if self.position is None else self.position.quantity
+        local_qty=self.client_known_position_qty
+        accepted=[o for o in self.exchange_orders.values() if o.order_status==OrderStatus.ACCEPTED.value]
+        # Exchange execution history is authoritative after reconnect. A stale local
+        # quantity is reconciled to that history, while mismatched accepted protection
+        # still blocks entries until separately resolved.
+        if exchange_qty and any(abs(o.quantity-exchange_qty)>1e-10 for o in accepted if o.position_id==self.position_id):
+            self._event(at,"RECONCILIATION_MISMATCH",exchange_qty=exchange_qty,local_qty=local_qty,reason="PROTECTIVE_QUANTITY")
+            return False
+        self.client_known={oid:o.order_status for oid,o in self.exchange_orders.items()}
+        prior_local_qty=self.client_known_position_qty
+        self.client_known_position_qty=exchange_qty
+        if abs(prior_local_qty-exchange_qty)>1e-10:
+            self._event(at,"LOCAL_POSITION_RECONCILED",previous_qty=prior_local_qty,exchange_qty=exchange_qty)
+        self._event(at,"POSITION_RECONCILED",position_qty=0 if self.position is None else self.position.quantity,accepted_orders=sum(o.order_status==OrderStatus.ACCEPTED.value for o in self.exchange_orders.values()))
+        self.position_reconciliation_state="RECONCILED"; self.connectivity=Connectivity.CONNECTED; return True
+
+    def process_minute(self, *, at, futures_last: Mapping[str,float], futures_mark: Mapping[str,float], spot: Mapping[str,float]|None=None, index: Mapping[str,float]|None=None, funding_rate: float=0.0, liquidity_quantity: float|None=None, ai_enabled: bool|None=None, futures_last_open: float|None=None, futures_last_high: float|None=None, futures_last_low: float|None=None, futures_mark_high: float|None=None, futures_mark_low: float|None=None):
+        """Independent exchange clock: accepted orders/funding/liquidation progress without client/model."""
+        if ai_enabled is not None: self.model_enabled=ai_enabled
+        t=pd.Timestamp(at); self._event(t,"MARKET_EVENT")
+        pos=self.position
+        if pos is not None and self.last_market_at is not None:
+            elapsed=max(0.0,(t-pd.Timestamp(self.last_market_at)).total_seconds())
+            if not self.protected:
+                mark_now = float(futures_mark.get("FUTURES_MARK_PRICE", pos.average_entry))
+                self.resulting_unprotected_loss = max(self.resulting_unprotected_loss, max(0.0, -float(pos.unrealized(mark_now))))
+                self.unprotected_exposure_seconds+=elapsed
+                self.maximum_unprotected_notional=max(self.maximum_unprotected_notional,pos.notional(float(futures_mark.get("FUTURES_MARK_PRICE",pos.average_entry))))
+            if any(state==OrderStatus.UNKNOWN.value for state in self.client_known.values()):
+                self.unknown_protection_seconds+=elapsed
+        self.last_market_at=self._time(t)
+        if pos is None: return None
+        if "FUTURES_MARK_PRICE" not in futures_mark or "FUTURES_LAST_PRICE" not in futures_last:
+            self.unsupported=True; self._event(t,"SCENARIO_UNSUPPORTED",reason="TRIGGER_SOURCE_UNAVAILABLE"); return None
+        m=futures_mark["FUTURES_MARK_PRICE"]; last=futures_last["FUTURES_LAST_PRICE"]
+        if funding_rate: self.account.futures.apply_funding(m,funding_rate); self._event(t,"FUNDING_APPLIED",rate=funding_rate)
+        liq=pos.liquidation_price(0.004,TAKER_FEE_PER_SIDE)
+        mark_low=m if futures_mark_low is None else float(futures_mark_low)
+        mark_high=m if futures_mark_high is None else float(futures_mark_high)
+        last_open=last if futures_last_open is None else float(futures_last_open)
+        last_low=last if futures_last_low is None else float(futures_last_low)
+        last_high=last if futures_last_high is None else float(futures_last_high)
+        liq_touched=(pos.side>0 and mark_low<=liq) or (pos.side<0 and mark_high>=liq)
+        active=[o for o in self.exchange_orders.values() if o.order_status==OrderStatus.ACCEPTED.value and o.position_id==self.position_id]
+        triggered=[]
+        for o in active:
+            if o.trigger_price_type=="FUTURES_MARK_PRICE":
+                px=m; source_low=mark_low; source_high=mark_high
+            elif o.trigger_price_type=="FUTURES_LAST_PRICE":
+                px=last; source_low=last_low; source_high=last_high
+            else:
+                px=None; source_low=source_high=None
+            if px is None: self.unsupported=True; continue
+            hit=(source_low<=o.trigger_price if o.order_type=="STOP_LOSS" and pos.side>0 else source_high>=o.trigger_price if o.order_type=="STOP_LOSS" else source_high>=o.trigger_price if pos.side>0 else source_low<=o.trigger_price)
+            if hit:
+                # Trigger source is distinct from execution source. A stop market order
+                # executes on futures-last: an opening gap gets the open; otherwise use
+                # the adverse extreme of the permitted minute path as the conservative
+                # executable bound. OHLC cannot identify intraminute ordering.
+                if o.order_type=="STOP_LOSS":
+                    if (pos.side>0 and last_open<=o.trigger_price) or (pos.side<0 and last_open>=o.trigger_price):
+                        execution=last_open
+                    else:
+                        execution=last_low if pos.side>0 else last_high
+                else:
+                    execution=(max(last_open,o.trigger_price) if pos.side>0 else min(last_open,o.trigger_price))
+                triggered.append((o,float(execution)))
+        if liq_touched and triggered:
+            self.ambiguous_count+=1; self._event(t,"AMBIGUOUS_LIQUIDATION_PROTECTION",primary="LIQUIDATION_FIRST")
+        if liq_touched:
+            trade=self.account.futures.liquidate("PRIMARY",time=t,liquidation_price=liq,liquidation_fee_rate=0.0005)
+            self.account.trades.append(trade); self.liquidation_count+=1; self._cancel_siblings(t)
+            self._event(t,"LIQUIDATION_EXECUTED",price=liq,loss=max(0,-trade["net_pnl"])); return trade
+        sl=[x for x in triggered if x[0].order_type=="STOP_LOSS"]; tp=[x for x in triggered if x[0].order_type=="TAKE_PROFIT"]
+        if sl and tp:
+            self.ambiguous_count+=1; self._event(t,"AMBIGUOUS_INTRABAR",primary="STOP_LOSS_FIRST",alternatives=["STOP_LOSS","TAKE_PROFIT"])
+        if not triggered: return None
+        order,execution=sorted(triggered,key=lambda x: (x[0].order_type!="STOP_LOSS",x[0].order_id))[0]
+        order.order_status=OrderStatus.TRIGGERED.value; order.triggered_at=self._time(t); self._event(t,"PROTECTIVE_ORDER_TRIGGERED",order_id=order.order_id,trigger_price=order.trigger_price)
+        # Stop gap uses the actual first eligible futures-last open; other intrabar
+        # stops use the conservative adverse executable extreme, never the stop price by fiat.
+        if liquidity_quantity is not None and liquidity_quantity<=0:
+            order.order_status=OrderStatus.PARTIALLY_FILLED.value; self._event(t,"PROTECTIVE_FILL_DEFERRED",reason="NO_LIQUIDITY"); return None
+        quantity=min(order.quantity,pos.quantity,liquidity_quantity if liquidity_quantity is not None else pos.quantity)
+        fraction=quantity/pos.quantity
+        trade=self.account.futures.reduce_position("PRIMARY",time=t,price=execution,fraction=fraction,slippage=SLIPPAGE_PER_SIDE,fee_rate=TAKER_FEE_PER_SIDE,reason=order.order_type)
+        self.account.trades.append(trade); order.order_status=OrderStatus.FILLED.value if self.position is None else OrderStatus.PARTIALLY_FILLED.value; order.executed_at=self._time(t)
+        self._event(t,"PROTECTIVE_ORDER_FILLED",order_id=order.order_id,execution_price=trade["exit_fill"],quantity=trade["quantity"],slippage=abs(execution-trade["exit_fill"]),realized_loss=max(0,-trade["net_pnl"]))
+        if self.position is None: self._cancel_siblings(t)
+        else: self._resize_orders(t)
+        if self.connectivity==Connectivity.CONNECTED:
+            self.client_known_position_qty=0.0 if self.position is None else self.position.quantity
+        if not self.protected and self.position is None:
+            self.resulting_unprotected_loss=max(0.0,-float(trade.get("net_pnl",0.0)))
+        return trade
+
+    def _cancel_siblings(self,t):
+        for o in self.exchange_orders.values():
+            if o.order_status in {OrderStatus.ACCEPTED.value,OrderStatus.PARTIALLY_FILLED.value}:
+                o.order_status=OrderStatus.CANCELLED.value; self._event(t,"SIBLING_ORDER_CANCELLED",order_id=o.order_id)
+    def _resize_orders(self,t):
+        qty=0 if self.position is None else self.position.quantity
+        for o in self.exchange_orders.values():
+            if o.order_status in {OrderStatus.ACCEPTED.value,OrderStatus.PARTIALLY_FILLED.value}:
+                o.quantity=qty
+                if qty>0: o.order_status=OrderStatus.ACCEPTED.value
+
+    def update_protection(self, action: str, *, at, price: float, accept=True, atomic=True):
+        if self.connectivity!=Connectivity.CONNECTED: raise ConnectionError("cannot replace protection while disconnected")
+        if action not in {"TIGHTEN_SL","UPDATE_TP"}: raise ValueError("unsupported protective update")
+        if not self.protected: raise RuntimeError("existing protection is not confirmed")
+        p=self.position; sl=next(o for o in self.exchange_orders.values() if o.order_status==OrderStatus.ACCEPTED.value and o.order_type=="STOP_LOSS"); tp=next(o for o in self.exchange_orders.values() if o.order_status==OrderStatus.ACCEPTED.value and o.order_type=="TAKE_PROFIT")
+        if action=="TIGHTEN_SL":
+            if (p.side>0 and price<sl.trigger_price) or (p.side<0 and price>sl.trigger_price): raise ValueError("stop modification increases risk")
+            if abs(p.average_entry-price)*p.quantity > self.trade_plan.maximum_planned_loss_usdt+1e-10: raise ValueError("updated SL exceeds risk budget")
+            old=sl
+        else: old=tp
+        seq=sum(o.plan_id==sl.plan_id and o.order_type==old.order_type for o in self.orders.values())+1
+        cid=f"{self.trade_plan.plan_id}:{self.position_id}:{old.order_type}:{seq}"
+        new=ProtectiveOrder(cid,cid,old.plan_id,old.position_id,old.cycle_id,old.order_type,old.position_side,old.close_side, self.position.quantity,float(price),old.trigger_price_type,True,self._time(at),requested_stop_price=float(price),replacement_of=old.order_id)
+        new.order_status=OrderStatus.SUBMITTED.value; self.orders[cid]=new; self._event(at,"PROTECTIVE_REPLACEMENT_SUBMITTED",order_id=cid,replaces=old.order_id)
+        if not accept:
+            new.order_status=OrderStatus.REJECTED.value; self._event(at,"PROTECTIVE_REPLACEMENT_REJECTED",order_id=cid); return False
+        new.order_status=OrderStatus.ACCEPTED.value; new.accepted_at=self._time(at); self.exchange_orders[cid]=new; self.client_known[cid]=new.order_status
+        self._event(at,"PROTECTIVE_REPLACEMENT_ACCEPTED",order_id=cid)
+        old.order_status=OrderStatus.CANCELLED.value; self._event(at,"PREDECESSOR_PROTECTION_CANCELLED",order_id=old.order_id)
+        return True
+
+    def execution_snapshot(self):
+        return {"schema_version":"PORTFOLIO_EXECUTION_STATE_V3","portfolio_execution_state":capture_execution_state(self.account),"active_trade_plan":None if self.trade_plan is None else asdict(self.trade_plan),"protective_orders":[asdict(x) for x in self.orders.values()],"exchange_confirmed_order_state":{k:v.order_status for k,v in self.exchange_orders.items()},"client_known_order_state":dict(self.client_known),"connectivity_state":self.connectivity.value,"last_processed_event_id":self.last_event_id,"position_reconciliation_state":self.position_reconciliation_state,"last_market_at":self.last_market_at,"client_known_position_qty":self.client_known_position_qty,"unprotected_exposure_seconds":self.unprotected_exposure_seconds,"unknown_protection_seconds":self.unknown_protection_seconds,"maximum_unprotected_notional":self.maximum_unprotected_notional,"resulting_unprotected_loss":self.resulting_unprotected_loss,"events":list(self.events),"seen_client_order_ids":sorted(self._seen_client_ids)}
+
+    @classmethod
+    def restore_snapshot(cls, account: PolicyAccount | None, snapshot: Mapping[str,Any]):
+        if snapshot.get("schema_version")!="PORTFOLIO_EXECUTION_STATE_V3": raise ValueError("unsupported V3 snapshot")
+        restored, _ = restore_execution_state(snapshot["portfolio_execution_state"])
+        sim=cls(account=restored if account is None else account,connectivity=Connectivity(snapshot["connectivity_state"]),last_event_id=snapshot["last_processed_event_id"],position_reconciliation_state=snapshot["position_reconciliation_state"],last_market_at=snapshot.get("last_market_at"),client_known_position_qty=snapshot.get("client_known_position_qty",0.0),unprotected_exposure_seconds=snapshot.get("unprotected_exposure_seconds",0.0),unknown_protection_seconds=snapshot.get("unknown_protection_seconds",0.0),maximum_unprotected_notional=snapshot.get("maximum_unprotected_notional",0.0),resulting_unprotected_loss=snapshot.get("resulting_unprotected_loss",0.0))
+        sim.trade_plan=None if snapshot["active_trade_plan"] is None else TradePlan(**snapshot["active_trade_plan"])
+        for raw in snapshot["protective_orders"]: sim.orders[raw["order_id"]]=ProtectiveOrder(**raw)
+        sim.exchange_orders={k:sim.orders[k] for k,v in snapshot["exchange_confirmed_order_state"].items() if k in sim.orders}
+        sim.client_known=dict(snapshot["client_known_order_state"]); sim.events=list(snapshot["events"]); sim._seen_client_ids=set(snapshot["seen_client_order_ids"])
+        return sim

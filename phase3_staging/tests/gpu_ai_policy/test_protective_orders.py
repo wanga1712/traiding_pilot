@@ -1,0 +1,116 @@
+from __future__ import annotations
+import copy
+import pandas as pd
+import pytest
+from crypto_trading_bot.research_v2.gpu_ai_policy.backtest import PolicyAccount
+from crypto_trading_bot.research_v2.gpu_ai_policy.protective_orders import ExchangeSimulator, TradePlan, Connectivity, OrderStatus
+
+T=pd.Timestamp('2020-03-01T00:00:00Z')
+def make_plan(direction='LONG', *, sl=95., tp=110., qty=.1, plan_id='p1'):
+    entry=100.
+    return TradePlan(plan_id,T.isoformat(),T.isoformat(),direction,'MARKET',entry,qty,sl,tp,20.,.2,'FUTURES_MARK_PRICE',(T+pd.Timedelta(hours=1)).isoformat(),'APPROVED')
+def sim(direction='LONG', **kwargs):
+    a=PolicyAccount(.6,'HOLD'); x=ExchangeSimulator(a); x.submit_plan(make_plan(direction,**kwargs),at=T); return x
+def bar(x, minute, last, mark=None, **kw):
+    mark=last if mark is None else mark
+    return x.process_minute(at=T+pd.Timedelta(minutes=minute),futures_last={'FUTURES_LAST_PRICE':last},futures_mark={'FUTURES_MARK_PRICE':mark},**kw)
+
+def test_01_long_stop_executes():
+    x=sim(); tr=bar(x,1,94); assert tr['reason']=='STOP_LOSS' and x.position is None and tr['gross_pnl']<0
+
+def test_02_short_stop_executes():
+    x=sim('SHORT',sl=105,tp=90); tr=bar(x,1,106); assert tr['reason']=='STOP_LOSS' and x.position is None and tr['gross_pnl']<0
+
+def test_03_long_take_profit_executes():
+    x=sim(); tr=bar(x,1,111); assert tr['reason']=='TAKE_PROFIT' and tr['gross_pnl']>0
+
+def test_04_short_take_profit_executes():
+    x=sim('SHORT',sl=105,tp=90); tr=bar(x,1,89); assert tr['reason']=='TAKE_PROFIT' and tr['gross_pnl']>0
+
+def test_05_stop_executes_when_ai_disabled():
+    x=sim(); x.disable_model(T); assert bar(x,1,94)['reason']=='STOP_LOSS'
+
+def test_06_tp_executes_when_ai_disabled():
+    x=sim(); x.disable_model(T); assert bar(x,1,111)['reason']=='TAKE_PROFIT'
+
+def test_07_stop_executes_when_client_disconnected():
+    x=sim(); x.disconnect(T); assert bar(x,1,94)['reason']=='STOP_LOSS'
+
+def test_08_tp_executes_when_client_disconnected():
+    x=sim(); x.disconnect(T); assert bar(x,1,111)['reason']=='TAKE_PROFIT'
+
+def test_09_gap_stop_fills_at_market_not_trigger():
+    x=sim(); tr=bar(x,1,90); e=next(e for e in x.events if e['event']=='PROTECTIVE_ORDER_FILLED'); assert e['execution_price']<95 and e['execution_price']!=95 and e['slippage']>0
+
+def test_10_sl_tp_same_minute_ambiguous_conservative_stop():
+    x=sim(); sl=next(o for o in x.exchange_orders.values() if o.order_type=='STOP_LOSS'); tp=next(o for o in x.exchange_orders.values() if o.order_type=='TAKE_PROFIT'); sl.trigger_price=105; tp.trigger_price=95
+    tr=bar(x,1,100); assert tr['reason']=='STOP_LOSS' and x.ambiguous_count==1
+
+def test_11_liquidation_precedes_protection_when_both_touched():
+    x=sim(); p=x.position; liq=p.liquidation_price(.004,.0005); tr=bar(x,1,liq-1); assert tr['reason']=='LIQUIDATED' and x.liquidation_count==1
+
+def test_12_partial_entry_fill_protection_matches_actual_quantity():
+    x=ExchangeSimulator(PolicyAccount(.6,'HOLD')); p=x.submit_plan(make_plan(qty=.2),at=T,filled_quantity=.1); assert abs(p.quantity-.1)<3e-5 and x.protected and all(o.quantity==p.quantity for o in x.exchange_orders.values())
+
+def test_13_protection_rejection_detected():
+    x=ExchangeSimulator(PolicyAccount(.6,'HOLD')); x.submit_plan(make_plan(),at=T,accept_protection=False); assert x.position is not None and not x.protected and sum(o.order_status=='REJECTED' for o in x.orders.values())==2
+
+def test_14_ack_lost_between_entry_and_confirmation_unknown():
+    x=ExchangeSimulator(PolicyAccount(.6,'HOLD')); x.submit_plan(make_plan(),at=T,lose_ack=True); assert x.connectivity==Connectivity.DISCONNECTED and x.protected and set(x.client_known.values())=={'UNKNOWN'}
+
+def test_15_partial_reduce_resizes_sibling():
+    x=sim(); bar(x,1,100,liquidity_quantity=.04); assert x.position.quantity<.1 and all(o.quantity==x.position.quantity for o in x.exchange_orders.values() if o.order_status=='ACCEPTED')
+
+def test_16_exit_cancels_sibling_order():
+    x=sim(); bar(x,1,94); assert all(o.order_status in {'FILLED','CANCELLED'} for o in x.exchange_orders.values())
+
+def test_17_reduce_only_does_not_reverse_position():
+    x=sim(); bar(x,1,94,liquidity_quantity=1); assert x.position is None and x.account.futures.hedge is None
+
+def test_18_tighten_long_stop():
+    x=sim(); assert x.update_protection('TIGHTEN_SL',at=T+pd.Timedelta(minutes=1),price=97); assert next(o for o in x.exchange_orders.values() if o.order_status=='ACCEPTED' and o.order_type=='STOP_LOSS').trigger_price==97
+
+def test_19_tighten_short_stop():
+    x=sim('SHORT',sl=105,tp=90); assert x.update_protection('TIGHTEN_SL',at=T+pd.Timedelta(minutes=1),price=103)
+
+def test_20_reject_risk_increasing_stop():
+    x=sim(); before=len(x.events)
+    with pytest.raises(ValueError): x.update_protection('TIGHTEN_SL',at=T,price=94)
+    assert len(x.events)==before
+
+def test_21_failed_replacement_preserves_old_order():
+    x=sim(); old=next(o for o in x.exchange_orders.values() if o.order_type=='STOP_LOSS'); assert not x.update_protection('TIGHTEN_SL',at=T,price=97,accept=False); assert old.order_status=='ACCEPTED' and x.protected
+
+def test_22_reconnect_reconciles_execution_history():
+    x=sim(); x.disconnect(T); bar(x,1,94); assert x.reconnect(T+pd.Timedelta(minutes=2)); assert x.connectivity==Connectivity.CONNECTED and x.position is None
+
+def test_23_duplicate_submission_is_idempotent():
+    x=sim(); n=len(x.exchange_orders); free=x.account.futures.free_collateral; x.submit_plan(make_plan(),at=T); assert len(x.exchange_orders)==n and abs(x.position.quantity-.0999800039992)<1e-12 and x.account.futures.free_collateral==free
+
+def test_24_snapshot_restore_active_protection():
+    x=sim(); snap=x.execution_snapshot(); y=ExchangeSimulator.restore_snapshot(copy.deepcopy(x.account),snap); assert y.protected and y.execution_snapshot()==snap
+
+def test_25_branch_execution_has_independent_orders():
+    x=sim(); y=ExchangeSimulator.restore_snapshot(copy.deepcopy(x.account),x.execution_snapshot()); bar(x,1,94); assert y.position is not None and y.protected and x.position is None
+
+def test_26_accounting_reconciles_stop():
+    x=sim(); initial=x.account.futures.equity(x.position.average_entry); tr=bar(x,1,94); terminal=x.account.futures.equity(94); residual=initial+tr['gross_pnl']-tr['exit_fee']-terminal; assert abs(residual)<1e-8
+
+def test_27_accounting_reconciles_take_profit():
+    x=sim(); initial=x.account.futures.equity(x.position.average_entry); tr=bar(x,1,111); terminal=x.account.futures.equity(111); residual=initial+tr['gross_pnl']-tr['exit_fee']-terminal; assert abs(residual)<1e-8
+
+def test_28_missing_trigger_source_is_unsupported():
+    x=sim(); x.process_minute(at=T+pd.Timedelta(minutes=1),futures_last={'FUTURES_LAST_PRICE':94},futures_mark={}); assert x.unsupported and x.position is not None
+
+def test_29_confirmation_state_distinguishes_exchange_acceptance_from_client_ack():
+    x=ExchangeSimulator(PolicyAccount(.6,'HOLD')); x.submit_plan(make_plan(),at=T,lose_ack=True)
+    assert x.protected and x.protection_confirmation_state=='UNKNOWN'
+    assert x.reconnect(T+pd.Timedelta(minutes=1))
+    assert x.protection_confirmation_state=='CONFIRMED'
+
+def test_30_unprotected_exposure_and_marked_loss_are_measured():
+    x=ExchangeSimulator(PolicyAccount(.6,'HOLD')); x.submit_plan(make_plan(),at=T,accept_protection=False)
+    bar(x,1,90,mark=90); bar(x,3,90,mark=90)
+    assert x.unprotected_exposure_seconds==120
+    assert x.maximum_unprotected_notional>0 and x.resulting_unprotected_loss>0
+    assert x.protection_confirmation_state=='REJECTED'

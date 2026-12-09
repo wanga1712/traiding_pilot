@@ -112,3 +112,35 @@ commit or overwrite existing frozen datasets/models.
 No 2021 RUN2/OOS access, Qwen, live trading, S7 mutation, service modification,
 external recapitalization, model/result overwrite, or force push. S13 Linux is
 the sole development/compute host; Windows is transport/control only.
+
+
+## Stage 04C — exchange-native protective orders
+
+**Status: IMPLEMENTED / HISTORICAL VERIFICATION PASS; REVIEW pending.** The revised
+trade-plan architecture was frozen before outcomes in `docs/research/trade_plan_spec_v3.json`
+(commit `21d0cc8d71d4d38711484a3c41d4b0a972a3659a`). Stage 04C adds exchange-side
+STOP_LOSS/TAKE_PROFIT processing, separate exchange/client order state, reduce-only
+fills, replacement, connectivity/reconciliation, and V3 execution snapshot wrapping
+without changing V2 snapshots or accounting authorities.
+
+Implementation/evidence: see `stage04c_manifest_v3.json` in the runtime artifact
+root. The deterministic stage tests and full `tests/gpu_ai_policy` suite passed
+(30 new protective-order tests; 97 total, including the 67-test baseline). Full-root
+pytest collection was separately attempted and is blocked by the environment's
+missing `dash` dependency in legacy `test_trading_run_v1.py`.
+
+Historical verification used 2020 DEVELOPMENT minute/funding data only. It generated
+16 LONG and 16 SHORT scenarios, each run connected, with model disabled after
+protection, and client disconnected for 12 hours (96 branches total). Illustrative
+verification parameters were fixed at 1 ATR stop / 2 ATR target, quantity 0.1;
+no optimization was performed. All 96 branches triggered and filled one protective
+order; no liquidations, ambiguous bars, unsupported sources, protection gaps,
+unknown confirmations, duplicates, reversals, or accounting failures were observed.
+Maximum absolute accounting residual was `1.4210854715202004e-14` USDT, and maximum
+terminal-equity spread across the three connectivity modes was zero. This confirms
+this sample's exchange-side protection equivalence, not strategy profitability or
+policy quality. The source supplies combined volume, used as an available-quantity
+proxy because futures-specific volume was not present.
+
+Stage 04D has not started. OOS/RUN2-2021 access, model training, external
+recapitalization, real exchange API requests, and live trading remain zero/disabled.

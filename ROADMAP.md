@@ -17,8 +17,8 @@ Template: [`docs/wip/WIP_TEMPLATE.md`](docs/wip/WIP_TEMPLATE.md)
 |---|---|
 | **WIP** | TRADING-PILOT-COUNTERFACTUAL-ACTION-VALUE-LEARNING-1 |
 | **STATUS** | ACTIVE |
-| **PHASE** | Frozen specification and source/data preflight |
-| **MODE** | Causal counterfactual action-value dataset + GPU learning |
+| **PHASE** | Stage 04C exchange-native protective orders — implementation and 2020 DEVELOPMENT verification complete; REVIEW pending |
+| **MODE** | Revised protected trade-plan research; Stage 04C complete, Stage 04D not started |
 | **BASE COMMIT** | d77443f55cd4dbd2ad5fdf4d0f6d75c9cc686615 |
 | **WORKTREE** | /home/sergey/projects/traiding_pilot_counterfactual_action_value_v2 |
 | **REPORT** | [docs/wip/TRADING-PILOT-COUNTERFACTUAL-ACTION-VALUE-LEARNING-1.md](docs/wip/TRADING-PILOT-COUNTERFACTUAL-ACTION-VALUE-LEARNING-1.md) |
@@ -1655,3 +1655,8 @@ none (end of planned chain)
 | WALK-FORWARD-BACKTEST-1 | PLANNED | 17 |
 | LIVE-SHADOW-TRADING-1 | PLANNED | 18 |
 | REAL-EXECUTION-READINESS-1 | PLANNED | 19 |
+
+
+Stage 04C protective-order implementation and its deterministic 2020 DEVELOPMENT
+verification are complete in the active WIP; evidence remains under the runtime
+artifact root recorded in the WIP report. Stage 04D is not authorized or started.
