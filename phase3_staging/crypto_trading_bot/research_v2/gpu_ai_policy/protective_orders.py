@@ -9,7 +9,7 @@ import math
 import pandas as pd
 
 from .backtest import PolicyAccount
-from .config import TAKER_FEE_PER_SIDE, SLIPPAGE_PER_SIDE
+from .config import TAKER_FEE_PER_SIDE, SLIPPAGE_PER_SIDE, ExecutionCostConfig, FROZEN_EXECUTION_COSTS
 from .portfolio_snapshot import capture_execution_state, restore_execution_state
 
 class Connectivity(StrEnum):
@@ -47,7 +47,7 @@ class TradePlan:
     risk_validation_status: str
     schema_version: str = "trade_plan.v3"
 
-    def validate(self) -> None:
+    def validate(self, execution_config: ExecutionCostConfig = FROZEN_EXECUTION_COSTS) -> None:
         if self.direction not in {"LONG", "SHORT", "WAIT"}:
             raise ValueError("unsupported direction")
         if self.direction == "WAIT":
@@ -69,7 +69,7 @@ class TradePlan:
         ordered = self.initial_stop_loss < self.entry_price < self.initial_take_profit if self.direction == "LONG" else self.initial_take_profit < self.entry_price < self.initial_stop_loss
         if not ordered:
             raise ValueError("protective prices violate direction ordering")
-        risk = abs(self.entry_price-self.initial_stop_loss)*self.requested_quantity + self.entry_price*self.requested_quantity*2*TAKER_FEE_PER_SIDE
+        risk = abs(self.entry_price-self.initial_stop_loss)*self.requested_quantity + self.entry_price*self.requested_quantity*2*(execution_config.taker_fee_per_side+execution_config.slippage_per_side)
         if risk > self.maximum_planned_loss_usdt + 1e-10:
             raise ValueError("planned stop exceeds approved risk budget")
         if self.trigger_price_type not in {"SPOT_PRICE", "FUTURES_LAST_PRICE", "FUTURES_MARK_PRICE", "INDEX_PRICE"}:
@@ -105,6 +105,7 @@ class ProtectiveOrder:
 @dataclass
 class ExchangeSimulator:
     account: PolicyAccount
+    execution_config: ExecutionCostConfig = field(default_factory=lambda: FROZEN_EXECUTION_COSTS)
     connectivity: Connectivity = Connectivity.CONNECTED
     model_enabled: bool = True
     trade_plan: TradePlan | None = None
@@ -166,7 +167,7 @@ class ExchangeSimulator:
                 return self.position
             if any(o.plan_id == plan.plan_id for o in self.orders.values()):
                 return None
-        plan.validate(); self.trade_plan=plan; self._event(at,"TRADE_PLAN_CREATED",plan_id=plan.plan_id)
+        plan.validate(self.execution_config); self.trade_plan=plan; self._event(at,"TRADE_PLAN_CREATED",plan_id=plan.plan_id)
         self._event(at,"RISK_VALIDATED",status=plan.risk_validation_status)
         if plan.direction=="WAIT": return None
         fill=float(entry_fill if entry_fill is not None else plan.entry_price)
@@ -177,12 +178,12 @@ class ExchangeSimulator:
         approved_loss=min(plan.maximum_planned_loss_usdt,pre_entry_equity*plan.maximum_planned_loss_fraction)
         side=1 if plan.direction=="LONG" else -1
         self._event(at,"ENTRY_SUBMITTED",quantity=qty)
-        pos=self.account.futures.open_position("PRIMARY",side=side,time=pd.Timestamp(at),price=fill,margin=fill*qty/10,slippage=SLIPPAGE_PER_SIDE,fee_rate=TAKER_FEE_PER_SIDE,leverage=10,min_notional=0)
+        pos=self.account.futures.open_position("PRIMARY",side=side,time=pd.Timestamp(at),price=fill,margin=fill*qty/10,slippage=self.execution_config.slippage_per_side,fee_rate=self.execution_config.taker_fee_per_side,leverage=10,min_notional=0)
         pos.metadata["position_id"]=f"{plan.plan_id}:position:1"
         # Validate actual fill and all costs against the approved max loss before protection is treated as valid.
-        loss=abs(pos.average_entry-float(plan.initial_stop_loss))*pos.quantity + pos.average_entry*pos.quantity*2*TAKER_FEE_PER_SIDE
+        loss=abs(pos.average_entry-float(plan.initial_stop_loss))*pos.quantity + pos.average_entry*pos.quantity*2*(self.execution_config.taker_fee_per_side+self.execution_config.slippage_per_side)
         if loss > approved_loss+1e-10:
-            self.account.futures.close_position("PRIMARY",time=pd.Timestamp(at),price=fill,slippage=SLIPPAGE_PER_SIDE,fee_rate=TAKER_FEE_PER_SIDE,reason="RISK_FILL_REJECTED")
+            self.account.futures.close_position("PRIMARY",time=pd.Timestamp(at),price=fill,slippage=self.execution_config.slippage_per_side,fee_rate=self.execution_config.taker_fee_per_side,reason="RISK_FILL_REJECTED")
             self._event(at,"ENTRY_REJECTED",reason="ACTUAL_FILL_RISK")
             raise ValueError("actual fill exceeds approved risk budget")
         self.client_known_position_qty=pos.quantity
@@ -254,7 +255,7 @@ class ExchangeSimulator:
             self.unsupported=True; self._event(t,"SCENARIO_UNSUPPORTED",reason="TRIGGER_SOURCE_UNAVAILABLE"); return None
         m=futures_mark["FUTURES_MARK_PRICE"]; last=futures_last["FUTURES_LAST_PRICE"]
         if funding_rate: self.account.futures.apply_funding(m,funding_rate); self._event(t,"FUNDING_APPLIED",rate=funding_rate)
-        liq=pos.liquidation_price(0.004,TAKER_FEE_PER_SIDE)
+        liq=pos.liquidation_price(0.004,self.execution_config.taker_fee_per_side)
         mark_low=m if futures_mark_low is None else float(futures_mark_low)
         mark_high=m if futures_mark_high is None else float(futures_mark_high)
         last_open=last if futures_last_open is None else float(futures_last_open)
@@ -303,7 +304,7 @@ class ExchangeSimulator:
             order.order_status=OrderStatus.PARTIALLY_FILLED.value; self._event(t,"PROTECTIVE_FILL_DEFERRED",reason="NO_LIQUIDITY"); return None
         quantity=min(order.quantity,pos.quantity,liquidity_quantity if liquidity_quantity is not None else pos.quantity)
         fraction=quantity/pos.quantity
-        trade=self.account.futures.reduce_position("PRIMARY",time=t,price=execution,fraction=fraction,slippage=SLIPPAGE_PER_SIDE,fee_rate=TAKER_FEE_PER_SIDE,reason=order.order_type)
+        trade=self.account.futures.reduce_position("PRIMARY",time=t,price=execution,fraction=fraction,slippage=self.execution_config.slippage_per_side,fee_rate=self.execution_config.taker_fee_per_side,reason=order.order_type)
         self.account.trades.append(trade); order.order_status=OrderStatus.FILLED.value if self.position is None else OrderStatus.PARTIALLY_FILLED.value; order.executed_at=self._time(t)
         self._event(t,"PROTECTIVE_ORDER_FILLED",order_id=order.order_id,execution_price=trade["exit_fill"],quantity=trade["quantity"],slippage=abs(execution-trade["exit_fill"]),realized_loss=max(0,-trade["net_pnl"]))
         if self.position is None: self._cancel_siblings(t)
@@ -347,13 +348,14 @@ class ExchangeSimulator:
         return True
 
     def execution_snapshot(self):
-        return {"schema_version":"PORTFOLIO_EXECUTION_STATE_V3","portfolio_execution_state":capture_execution_state(self.account),"active_trade_plan":None if self.trade_plan is None else asdict(self.trade_plan),"protective_orders":[asdict(x) for x in self.orders.values()],"exchange_confirmed_order_state":{k:v.order_status for k,v in self.exchange_orders.items()},"client_known_order_state":dict(self.client_known),"connectivity_state":self.connectivity.value,"last_processed_event_id":self.last_event_id,"position_reconciliation_state":self.position_reconciliation_state,"last_market_at":self.last_market_at,"client_known_position_qty":self.client_known_position_qty,"unprotected_exposure_seconds":self.unprotected_exposure_seconds,"unknown_protection_seconds":self.unknown_protection_seconds,"maximum_unprotected_notional":self.maximum_unprotected_notional,"resulting_unprotected_loss":self.resulting_unprotected_loss,"events":list(self.events),"seen_client_order_ids":sorted(self._seen_client_ids)}
+        return {"schema_version":"PORTFOLIO_EXECUTION_STATE_V3","execution_config":{"taker_fee_per_side":self.execution_config.taker_fee_per_side,"slippage_per_side":self.execution_config.slippage_per_side},"portfolio_execution_state":capture_execution_state(self.account),"active_trade_plan":None if self.trade_plan is None else asdict(self.trade_plan),"protective_orders":[asdict(x) for x in self.orders.values()],"exchange_confirmed_order_state":{k:v.order_status for k,v in self.exchange_orders.items()},"client_known_order_state":dict(self.client_known),"connectivity_state":self.connectivity.value,"last_processed_event_id":self.last_event_id,"position_reconciliation_state":self.position_reconciliation_state,"last_market_at":self.last_market_at,"client_known_position_qty":self.client_known_position_qty,"unprotected_exposure_seconds":self.unprotected_exposure_seconds,"unknown_protection_seconds":self.unknown_protection_seconds,"maximum_unprotected_notional":self.maximum_unprotected_notional,"resulting_unprotected_loss":self.resulting_unprotected_loss,"events":list(self.events),"seen_client_order_ids":sorted(self._seen_client_ids)}
 
     @classmethod
     def restore_snapshot(cls, account: PolicyAccount | None, snapshot: Mapping[str,Any]):
         if snapshot.get("schema_version")!="PORTFOLIO_EXECUTION_STATE_V3": raise ValueError("unsupported V3 snapshot")
         restored, _ = restore_execution_state(snapshot["portfolio_execution_state"])
-        sim=cls(account=restored if account is None else account,connectivity=Connectivity(snapshot["connectivity_state"]),last_event_id=snapshot["last_processed_event_id"],position_reconciliation_state=snapshot["position_reconciliation_state"],last_market_at=snapshot.get("last_market_at"),client_known_position_qty=snapshot.get("client_known_position_qty",0.0),unprotected_exposure_seconds=snapshot.get("unprotected_exposure_seconds",0.0),unknown_protection_seconds=snapshot.get("unknown_protection_seconds",0.0),maximum_unprotected_notional=snapshot.get("maximum_unprotected_notional",0.0),resulting_unprotected_loss=snapshot.get("resulting_unprotected_loss",0.0))
+        cfg=ExecutionCostConfig(**snapshot.get("execution_config", {"taker_fee_per_side":TAKER_FEE_PER_SIDE,"slippage_per_side":SLIPPAGE_PER_SIDE}))
+        sim=cls(account=restored if account is None else account,execution_config=cfg,connectivity=Connectivity(snapshot["connectivity_state"]),last_event_id=snapshot["last_processed_event_id"],position_reconciliation_state=snapshot["position_reconciliation_state"],last_market_at=snapshot.get("last_market_at"),client_known_position_qty=snapshot.get("client_known_position_qty",0.0),unprotected_exposure_seconds=snapshot.get("unprotected_exposure_seconds",0.0),unknown_protection_seconds=snapshot.get("unknown_protection_seconds",0.0),maximum_unprotected_notional=snapshot.get("maximum_unprotected_notional",0.0),resulting_unprotected_loss=snapshot.get("resulting_unprotected_loss",0.0))
         sim.trade_plan=None if snapshot["active_trade_plan"] is None else TradePlan(**snapshot["active_trade_plan"])
         for raw in snapshot["protective_orders"]: sim.orders[raw["order_id"]]=ProtectiveOrder(**raw)
         sim.exchange_orders={k:sim.orders[k] for k,v in snapshot["exchange_confirmed_order_state"].items() if k in sim.orders}

@@ -11,6 +11,7 @@ import pandas as pd
 
 from .protective_orders import Connectivity, ExchangeSimulator, OrderStatus
 from .feature_causality import feature_record
+from .config import ExecutionCostConfig, FROZEN_EXECUTION_COSTS
 
 ACTIONS = ("HOLD", "EXIT_MARKET", "REDUCE_25_PERCENT", "REDUCE_50_PERCENT", "TIGHTEN_SL", "ADJUST_TP")
 EVENTS = ("SCHEDULED_HOURLY_REVIEW", "STOP_LOSS_APPROACH", "TAKE_PROFIT_APPROACH", "VOLATILITY_CHANGE", "PROFIT_GIVEBACK", "MATERIAL_PRICE_MOVEMENT", "POSITION_STATE_CHANGED", "PROTECTION_STATE_CHANGED", "CONNECTIVITY_RESTORED")
@@ -69,8 +70,11 @@ class ManagementAction:
 
 class DynamicManagementController:
     """Decision-causal management controller; exchange order processing stays in Stage04C."""
-    def __init__(self, exchange: ExchangeSimulator, state: ManagementState | None = None):
+    def __init__(self, exchange: ExchangeSimulator, state: ManagementState | None = None, execution_config: ExecutionCostConfig | None = None):
         self.exchange=exchange; self.state=state or ManagementState()
+        self.execution_config=execution_config or exchange.execution_config
+        if self.execution_config != exchange.execution_config:
+            raise ValueError("management and exchange execution configurations must match")
         if exchange.position is not None and not self.state.original_quantity: self.state.original_quantity=exchange.position.quantity
 
     def _orders(self):
@@ -91,7 +95,7 @@ class DynamicManagementController:
         held=max(0.0,(pd.Timestamp(at)-pd.Timestamp(p.entry_time)).total_seconds()/3600)
         last_decision=None if self.state.last_decision_at is None else pd.Timestamp(self.state.last_decision_at)
         since=math.inf if last_decision is None else max(0.0,(pd.Timestamp(at)-last_decision).total_seconds()/60)
-        remain_loss=0.0 if math.isnan(stop) else max(0.0,abs(entry-stop)*qty+entry*qty*2*0.001-unreal)
+        remain_loss=0.0 if math.isnan(stop) else max(0.0,abs(entry-stop)*qty+entry*qty*2*(self.execution_config.taker_fee_per_side+self.execution_config.slippage_per_side)-unreal)
         initial_risk=max(1e-12,abs(entry-float(plan.initial_stop_loss))*float(self.state.original_quantity or qty))
         return {"entry_price":entry,"current_futures_price":float(futures_price),"current_mark_price":float(mark_price),"initial_stop_loss":float(plan.initial_stop_loss),"current_stop_loss":stop,"initial_take_profit":float(plan.initial_take_profit),"current_take_profit":target,"distance_to_stop_loss":abs(futures_price-stop),"distance_to_take_profit":abs(target-futures_price),"distance_to_stop_loss_atr":abs(futures_price-stop)/atr,"distance_to_take_profit_atr":abs(target-futures_price)/atr,"initial_planned_loss":initial_risk,"remaining_planned_loss":remain_loss,"current_unrealized_pnl":unreal,"current_unrealized_pnl_fraction":unreal/max(1e-12,entry*qty),"realized_position_pnl":self.state.realized_pnl,"holding_duration":held,"maximum_favorable_excursion_so_far":self.state.max_favorable,"maximum_adverse_excursion_so_far":self.state.max_adverse,"profit_giveback_so_far":max(0.0,self.state.max_unrealized_pnl-unreal),"current_reward_to_risk_ratio":unreal/max(1e-12,remain_loss),"stop_loss_update_count":self.state.stop_updates,"take_profit_update_count":self.state.tp_updates,"position_reduction_count":self.state.reductions,"time_since_last_management_decision":since,"protection_status":prot,"connectivity_status":self.exchange.connectivity.value}
 
@@ -141,11 +145,12 @@ class DynamicManagementController:
             if a in {"REDUCE_25_PERCENT","REDUCE_50_PERCENT"} and p.quantity<=0: feasible=False; reason="NO_REMAINING_QUANTITY"
             if a=="TIGHTEN_SL":
                 sl,_=self._orders(); side=p.side
-                breakeven=p.average_entry*(1+(1 if side>0 else -1)*0.002)
+                round_trip_cost=2*(self.execution_config.taker_fee_per_side+self.execution_config.slippage_per_side)
+                breakeven=p.average_entry*(1+(1 if side>0 else -1)*round_trip_cost)
                 trail=(mark_price-1.5*atr) if side>0 else (mark_price+1.5*atr)
                 candidate=max(sl.trigger_price,breakeven,trail) if side>0 else min(sl.trigger_price,breakeven,trail)
                 valid=candidate<mark_price if side>0 else candidate>mark_price
-                risk=abs(p.average_entry-candidate)*p.quantity+p.average_entry*p.quantity*0.002
+                risk=abs(p.average_entry-candidate)*p.quantity+p.average_entry*p.quantity*round_trip_cost
                 feasible=feasible and valid and risk<=self.exchange.trade_plan.maximum_planned_loss_usdt+1e-10; reason="FEASIBLE" if feasible else "INVALID_SIDE_OR_RISK"; params["candidate_stop_loss"]=candidate
             if a=="ADJUST_TP":
                 _,tp=self._orders(); candidate=(p.average_entry+(1 if p.side>0 else -1)*2*atr)
@@ -166,7 +171,7 @@ class DynamicManagementController:
             p=self.exchange.position; fraction=1.0 if action=="EXIT_MARKET" else (0.25 if action=="REDUCE_25_PERCENT" else 0.5)
             requested=p.quantity*fraction; avail=requested if liquidity_quantity is None else max(0.0,min(requested,float(liquidity_quantity)))
             if avail>0:
-                trade=self.exchange.account.futures.reduce_position("PRIMARY",time=pd.Timestamp(at),price=float(futures_price),fraction=avail/p.quantity,slippage=0.0005,fee_rate=0.0004,reason=f"MANAGEMENT_{action}"); self.exchange.account.trades.append(trade); self.exchange._event(at,"MANAGEMENT_REDUCTION_FILLED",action=action,quantity=trade["quantity"],execution_price=trade["exit_fill"]); trades.append(trade)
+                trade=self.exchange.account.futures.reduce_position("PRIMARY",time=pd.Timestamp(at),price=float(futures_price),fraction=avail/p.quantity,slippage=self.execution_config.slippage_per_side,fee_rate=self.execution_config.taker_fee_per_side,reason=f"MANAGEMENT_{action}"); self.exchange.account.trades.append(trade); self.exchange._event(at,"MANAGEMENT_REDUCTION_FILLED",action=action,quantity=trade["quantity"],execution_price=trade["exit_fill"]); trades.append(trade)
                 if self.exchange.position is None: self.exchange._cancel_siblings(at)
                 else: self.exchange._resize_orders(at)
                 self.state.realized_pnl+=float(trade["net_pnl"]); self.state.reductions+=int(action!="EXIT_MARKET")

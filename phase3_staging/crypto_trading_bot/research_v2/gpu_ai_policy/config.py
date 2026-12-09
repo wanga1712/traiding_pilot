@@ -55,3 +55,17 @@ class DatasetConfig:
     purge_hours: int = PURGE_HOURS
     embargo_hours: int = EMBARGO_HOURS
     minimum_feature_coverage: float = 0.05
+
+
+@dataclass(frozen=True)
+class ExecutionCostConfig:
+    """Frozen per-side execution costs, explicitly shared by entry and management."""
+    taker_fee_per_side: float = TAKER_FEE_PER_SIDE
+    slippage_per_side: float = SLIPPAGE_PER_SIDE
+
+    def __post_init__(self):
+        if not (0 <= self.taker_fee_per_side < 1 and 0 <= self.slippage_per_side < 1):
+            raise ValueError("execution costs must be in [0, 1)")
+
+
+FROZEN_EXECUTION_COSTS = ExecutionCostConfig()

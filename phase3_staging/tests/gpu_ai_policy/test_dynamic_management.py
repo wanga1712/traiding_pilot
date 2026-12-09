@@ -83,3 +83,39 @@ def test_management_feature_prefix_invariance_and_registry_artifact(tmp_path):
     path = tmp_path / "management_feature_registry_v3.parquet"
     registry.to_parquet(path, index=False)
     assert pq.read_table(path).num_rows == 27
+
+
+def test_nondefault_execution_config_changes_entry_and_reduction_costs_and_snapshot_roundtrip():
+    from crypto_trading_bot.research_v2.gpu_ai_policy.config import ExecutionCostConfig
+    cfg = ExecutionCostConfig(taker_fee_per_side=0.002, slippage_per_side=0.003)
+    x = ExchangeSimulator(PolicyAccount(.6, "HOLD"), execution_config=cfg)
+    plan = TradePlan("cfg", T.isoformat(), T.isoformat(), "LONG", "MARKET", 100., .1, 95., 110., 20., .2, "FUTURES_MARK_PRICE", (T+pd.Timedelta(days=1)).isoformat(), "APPROVED")
+    x.submit_plan(plan, at=T)
+    p = x.position
+    assert p.average_entry > 100.0
+    entry_fee = p.entry_fees
+    c = DynamicManagementController(x)
+    snap = c.execution_snapshot()
+    restored = DynamicManagementController.restore_snapshot(snap)
+    assert restored.exchange.execution_config == cfg
+    r = c.apply("REDUCE_25_PERCENT", at=T+pd.Timedelta(minutes=1), futures_price=101.)
+    trade = r["trades"][0]
+    assert trade["exit_fill"] < 101.0
+    assert trade["exit_fee"] > 0
+    default = make()
+    assert entry_fee > default.position.entry_fees
+    c_default = DynamicManagementController(default)
+    default_trade = c_default.apply("REDUCE_25_PERCENT", at=T+pd.Timedelta(minutes=1), futures_price=101.)["trades"][0]
+    assert trade["exit_fee"] > default_trade["exit_fee"]
+    assert trade["exit_fill"] < default_trade["exit_fill"]
+
+def test_nondefault_execution_config_changes_breakeven_candidate():
+    from crypto_trading_bot.research_v2.gpu_ai_policy.config import ExecutionCostConfig
+    cfg = ExecutionCostConfig(taker_fee_per_side=0.002, slippage_per_side=0.003)
+    x = ExchangeSimulator(PolicyAccount(.6, "HOLD"), execution_config=cfg)
+    plan = TradePlan("be", T.isoformat(), T.isoformat(), "LONG", "MARKET", 100., .1, 95., 110., 20., .2, "FUTURES_MARK_PRICE", (T+pd.Timedelta(days=1)).isoformat(), "APPROVED")
+    x.submit_plan(plan, at=T)
+    rows = DynamicManagementController(x).enumerate_actions(at=T+pd.Timedelta(minutes=1), futures_price=102., mark_price=102., atr=1., event_triggered=True)
+    be = next(a["candidate_stop_loss"] for a in rows if a["action"] == "TIGHTEN_SL")
+    assert be >= x.position.average_entry * (1 + 2 * (cfg.taker_fee_per_side + cfg.slippage_per_side))
+    assert be > 100.2
