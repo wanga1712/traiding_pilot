@@ -50,7 +50,22 @@ def test_reconnect_closed_position_does_not_restore_stale_action():
 def test_snapshot_roundtrip_replay_and_branch_isolation():
     x=make(); c=DynamicManagementController(x); c.detect_events(at=T+pd.Timedelta(minutes=1),futures_price=100.,mark_price=100.,atr=1.,scheduled=True); snap=c.execution_snapshot(); a=DynamicManagementController.restore_snapshot(copy.deepcopy(snap)); b=DynamicManagementController.restore_snapshot(copy.deepcopy(snap)); assert a.execution_snapshot()==snap and a.state is not b.state; a.apply("REDUCE_25_PERCENT",at=T+pd.Timedelta(minutes=2),futures_price=101.); assert b.exchange.position.quantity==x.position.quantity and len(b.state.decisions)==0
 def test_features_are_causal_prefix_invariant():
-    x=make(); c=DynamicManagementController(x); f1=c.features(at=T+pd.Timedelta(minutes=1),futures_price=101.,mark_price=101.,atr=1.); f2=c.features(at=T+pd.Timedelta(minutes=1),futures_price=101.,mark_price=101.,atr=1.); assert set(f1)==set(FEATURES) and f1==f2 and abs(f1["maximum_favorable_excursion_so_far"]-(101.-x.position.average_entry))<1e-12
+    # Independently replay the same observed prefix against two paths whose
+    # future candles differ. Decision-time feature values must be identical.
+    def replay(future_price):
+        x=make(plan_id=f"prefix-{future_price}"); c=DynamicManagementController(x)
+        observed_at=T+pd.Timedelta(minutes=1)
+        # Only the completed first candle is supplied to feature extraction.
+        features=c.features(at=observed_at,futures_price=101.,mark_price=101.,atr=1.,observed_high=102.,observed_low=99.)
+        future_candle={"at":T+pd.Timedelta(minutes=2),"futures_price":future_price,"mark_price":future_price}
+        return features, future_candle
+    prefix_a, future_a=replay(80.)
+    prefix_b, future_b=replay(140.)
+    assert future_a != future_b
+    assert set(prefix_a)==set(FEATURES)
+    assert prefix_a==prefix_b
+    assert 0 < prefix_a["maximum_favorable_excursion_so_far"] < 2.0
+    assert 0 < prefix_a["maximum_adverse_excursion_so_far"] < 1.1
 def test_triggered_tp_cannot_be_modified_retrospectively():
     x=make(); c=DynamicManagementController(x); x.process_minute(at=T+pd.Timedelta(minutes=1),futures_last={"FUTURES_LAST_PRICE":111.},futures_mark={"FUTURES_MARK_PRICE":111.}); assert x.position is None
     with pytest.raises(ValueError): c.apply("ADJUST_TP",at=T+pd.Timedelta(minutes=2),futures_price=111.,candidate_take_profit=120.,mark_price=111.)

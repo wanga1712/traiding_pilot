@@ -21,3 +21,13 @@ def test_unmeasurable_safety_is_not_reported_as_zero():
 def test_negative_control_detects_failed_replacement():
     sim = SimpleNamespace(events=[{"event": "PROTECTIVE_REPLACEMENT_REJECTED"}], account=SimpleNamespace(trades=[]), unprotected_exposure_seconds=0)
     assert measure_safety_evidence(sim)["failed_replacement_count"] == 1
+
+
+def test_negative_control_detects_position_reversal():
+    sim = SimpleNamespace(events=[], account=SimpleNamespace(trades=[{"reason": "POSITION_REVERSAL"}]), unprotected_exposure_seconds=0)
+    assert measure_safety_evidence(sim)["position_reversal_count"] == 1
+
+
+def test_negative_control_measures_protection_gap():
+    sim = SimpleNamespace(events=[], account=SimpleNamespace(trades=[]), unprotected_exposure_seconds=37.5)
+    assert measure_safety_evidence(sim)["protection_gap_seconds"] == 37.5
