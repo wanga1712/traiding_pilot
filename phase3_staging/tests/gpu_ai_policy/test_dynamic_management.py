@@ -21,20 +21,20 @@ def test_partial_fill_reduction_resizes_actual_quantity():
     x=make(); c=DynamicManagementController(x); q=x.position.quantity; c.apply("REDUCE_50_PERCENT",at=T+pd.Timedelta(minutes=1),futures_price=101.,liquidity_quantity=q*.2); assert x.position.quantity>q*.7 and x.protected
 @pytest.mark.parametrize("direction,price",[("LONG",97.),("SHORT",103.)])
 def test_tighten_stop_for_both_sides(direction,price):
-    x=make(direction); c=DynamicManagementController(x); c.apply("TIGHTEN_SL",at=T+pd.Timedelta(minutes=1),futures_price=100.,candidate_stop_loss=price); sl=next(o for o in x.exchange_orders.values() if o.order_status=="ACCEPTED" and o.order_type=="STOP_LOSS"); assert sl.trigger_price==price
+    x=make(direction); c=DynamicManagementController(x); c.apply("TIGHTEN_SL",at=T+pd.Timedelta(minutes=1),futures_price=100.,candidate_stop_loss=price,mark_price=100.); sl=next(o for o in x.exchange_orders.values() if o.order_status=="ACCEPTED" and o.order_type=="STOP_LOSS"); assert sl.trigger_price==price
 @pytest.mark.parametrize("direction,price",[("LONG",94.),("SHORT",106.)])
 def test_risk_increasing_stop_rejected(direction,price):
     x=make(direction); c=DynamicManagementController(x)
-    with pytest.raises(ValueError): c.apply("TIGHTEN_SL",at=T+pd.Timedelta(minutes=1),futures_price=100.,candidate_stop_loss=price)
+    with pytest.raises(ValueError): c.apply("TIGHTEN_SL",at=T+pd.Timedelta(minutes=1),futures_price=100.,candidate_stop_loss=price,mark_price=100.)
 def test_breakeven_cost_stop_respects_market_side():
     x=make(); c=DynamicManagementController(x); rows=c.enumerate_actions(at=T+pd.Timedelta(minutes=1),futures_price=102.,mark_price=102.,atr=1.,event_triggered=True); a=next(a for a in rows if a["action"]=="TIGHTEN_SL"); assert a["candidate_stop_loss"]>=100.2 and a["candidate_stop_loss"]<102.
 def test_tp_update_keeps_stop_active():
-    x=make(); c=DynamicManagementController(x); c.apply("ADJUST_TP",at=T+pd.Timedelta(minutes=1),futures_price=100.,candidate_take_profit=112.); assert x.protected and next(o for o in x.exchange_orders.values() if o.order_status=="ACCEPTED" and o.order_type=="STOP_LOSS")
+    x=make(); c=DynamicManagementController(x); c.apply("ADJUST_TP",at=T+pd.Timedelta(minutes=1),futures_price=100.,candidate_take_profit=112.,mark_price=100.); assert x.protected and next(o for o in x.exchange_orders.values() if o.order_status=="ACCEPTED" and o.order_type=="STOP_LOSS")
 def test_stale_and_disconnected_modifications_rejected():
     x=make(); c=DynamicManagementController(x)
     with pytest.raises(ValueError): c.apply("EXIT_MARKET",at=T+pd.Timedelta(hours=1),futures_price=100.,market_data_at=T)
     x.disconnect(T)
-    with pytest.raises(ConnectionError): c.apply("TIGHTEN_SL",at=T+pd.Timedelta(minutes=1),futures_price=100.,candidate_stop_loss=97.)
+    with pytest.raises(ConnectionError): c.apply("TIGHTEN_SL",at=T+pd.Timedelta(minutes=1),futures_price=100.,candidate_stop_loss=97.,mark_price=100.)
 def test_event_trigger_dedup_cooldown_and_mandatory_bypass():
     x=make(); c=DynamicManagementController(x); e=c.detect_events(at=T+pd.Timedelta(minutes=1),futures_price=105.,mark_price=105.,atr=10.,scheduled=True); assert e
     # identical event identity is suppressed; discretionary review is throttled after a recorded decision
@@ -53,7 +53,7 @@ def test_features_are_causal_prefix_invariant():
     x=make(); c=DynamicManagementController(x); f1=c.features(at=T+pd.Timedelta(minutes=1),futures_price=101.,mark_price=101.,atr=1.); f2=c.features(at=T+pd.Timedelta(minutes=1),futures_price=101.,mark_price=101.,atr=1.); assert set(f1)==set(FEATURES) and f1==f2 and abs(f1["maximum_favorable_excursion_so_far"]-(101.-x.position.average_entry))<1e-12
 def test_triggered_tp_cannot_be_modified_retrospectively():
     x=make(); c=DynamicManagementController(x); x.process_minute(at=T+pd.Timedelta(minutes=1),futures_last={"FUTURES_LAST_PRICE":111.},futures_mark={"FUTURES_MARK_PRICE":111.}); assert x.position is None
-    with pytest.raises(ValueError): c.apply("ADJUST_TP",at=T+pd.Timedelta(minutes=2),futures_price=111.,candidate_take_profit=120.)
+    with pytest.raises(ValueError): c.apply("ADJUST_TP",at=T+pd.Timedelta(minutes=2),futures_price=111.,candidate_take_profit=120.,mark_price=111.)
 def test_management_features_require_confirmed_protection_for_action():
     x=make(); c=DynamicManagementController(x); x.exchange_orders.clear(); x.orders.clear(); rows=c.enumerate_actions(at=T+pd.Timedelta(minutes=1),futures_price=100.,mark_price=100.,atr=1.,event_triggered=True); assert all(not r["feasible"] for r in rows[1:])
 
@@ -152,3 +152,14 @@ def test_reconnect_after_exchange_exit_invalidates_stale_client_position():
     assert x.position is None and x.client_known_position_qty>0
     assert x.reconnect(T+pd.Timedelta(minutes=2))
     assert x.client_known_position_qty==0 and x.protection_confirmation_state=="NO_OPEN_POSITION"
+
+
+def test_profitable_trailing_stop_not_rejected_as_entry_distance():
+    x=make(); c=DynamicManagementController(x)
+    r=c.apply("TIGHTEN_SL",at=T+pd.Timedelta(minutes=1),futures_price=110.,mark_price=110.,candidate_stop_loss=105.)
+    assert r["executed"] and next(o for o in x.exchange_orders.values() if o.order_status=="ACCEPTED" and o.order_type=="STOP_LOSS").trigger_price==105.
+
+def test_stop_rejects_missing_execution_time_mark_price():
+    x=make(); c=DynamicManagementController(x)
+    with pytest.raises(ValueError,match="MARK_PRICE"):
+        c.apply("TIGHTEN_SL",at=T+pd.Timedelta(minutes=1),futures_price=100.,candidate_stop_loss=97.)

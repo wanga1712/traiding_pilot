@@ -68,18 +68,18 @@ def test_17_reduce_only_does_not_reverse_position():
     x=sim(); bar(x,1,94,liquidity_quantity=1); assert x.position is None and x.account.futures.hedge is None
 
 def test_18_tighten_long_stop():
-    x=sim(); assert x.update_protection('TIGHTEN_SL',at=T+pd.Timedelta(minutes=1),price=97); assert next(o for o in x.exchange_orders.values() if o.order_status=='ACCEPTED' and o.order_type=='STOP_LOSS').trigger_price==97
+    x=sim(); assert x.update_protection('TIGHTEN_SL',at=T+pd.Timedelta(minutes=1),price=97,mark_price=100); assert next(o for o in x.exchange_orders.values() if o.order_status=='ACCEPTED' and o.order_type=='STOP_LOSS').trigger_price==97
 
 def test_19_tighten_short_stop():
-    x=sim('SHORT',sl=105,tp=90); assert x.update_protection('TIGHTEN_SL',at=T+pd.Timedelta(minutes=1),price=103)
+    x=sim('SHORT',sl=105,tp=90); assert x.update_protection('TIGHTEN_SL',at=T+pd.Timedelta(minutes=1),price=103,mark_price=100)
 
 def test_20_reject_risk_increasing_stop():
     x=sim(); before=len(x.events)
-    with pytest.raises(ValueError): x.update_protection('TIGHTEN_SL',at=T,price=94)
+    with pytest.raises(ValueError): x.update_protection('TIGHTEN_SL',at=T,price=94,mark_price=100)
     assert len(x.events)==before
 
 def test_21_failed_replacement_preserves_old_order():
-    x=sim(); old=next(o for o in x.exchange_orders.values() if o.order_type=='STOP_LOSS'); assert not x.update_protection('TIGHTEN_SL',at=T,price=97,accept=False); assert old.order_status=='ACCEPTED' and x.protected
+    x=sim(); old=next(o for o in x.exchange_orders.values() if o.order_type=='STOP_LOSS'); assert not x.update_protection('TIGHTEN_SL',at=T,price=97,mark_price=100,accept=False); assert old.order_status=='ACCEPTED' and x.protected
 
 def test_22_reconnect_reconciles_execution_history():
     x=sim(); x.disconnect(T); bar(x,1,94); assert x.reconnect(T+pd.Timedelta(minutes=2)); assert x.connectivity==Connectivity.CONNECTED and x.position is None
@@ -269,3 +269,14 @@ def test_triggered_partial_order_does_not_repeat_after_sibling_exit():
     bar(x,2,100,liquidity_quantity=1)
     assert x.position is None and sl.executed_quantity>=qty and sl.remaining_quantity==pytest.approx(0)
     assert all(o.order_status in {OrderStatus.FILLED.value,OrderStatus.CANCELLED.value} for o in x.exchange_orders.values())
+
+
+def test_profitable_long_trailing_stop_uses_directional_downside_risk():
+    x=sim(); assert x.update_protection("TIGHTEN_SL",at=T+pd.Timedelta(minutes=1),price=105,mark_price=110)
+    sl=next(o for o in x.exchange_orders.values() if o.order_status=="ACCEPTED" and o.order_type=="STOP_LOSS")
+    assert sl.trigger_price==105
+
+def test_stop_replacement_requires_genuine_current_mark_price():
+    x=sim()
+    with pytest.raises(ValueError,match="MARK_PRICE"):
+        x.update_protection("TIGHTEN_SL",at=T+pd.Timedelta(minutes=1),price=97)

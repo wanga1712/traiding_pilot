@@ -317,6 +317,7 @@ class ExchangeSimulator:
         if "FUTURES_MARK_PRICE" not in futures_mark or "FUTURES_LAST_PRICE" not in futures_last:
             self.unsupported=True; self._event(t,"SCENARIO_UNSUPPORTED",reason="TRIGGER_SOURCE_UNAVAILABLE"); return None
         m=futures_mark["FUTURES_MARK_PRICE"]; last=futures_last["FUTURES_LAST_PRICE"]
+        self._last_mark_price=float(m); self._last_futures_last_price=float(last)
         if funding_rate: self.account.futures.apply_funding(m,funding_rate); self._event(t,"FUNDING_APPLIED",rate=funding_rate)
         liq=pos.liquidation_price(0.004,self.execution_config.taker_fee_per_side)
         mark_low=m if futures_mark_low is None else float(futures_mark_low)
@@ -403,16 +404,28 @@ class ExchangeSimulator:
                 else:
                     o.order_status=OrderStatus.PARTIALLY_FILLED.value
 
-    def update_protection(self, action: str, *, at, price: float, accept=True, atomic=True):
+    def update_protection(self, action: str, *, at, price: float, mark_price: float | None = None, futures_last_price: float | None = None, accept=True, atomic=True):
         if self.connectivity!=Connectivity.CONNECTED: raise ConnectionError("cannot replace protection while disconnected")
         if action not in {"TIGHTEN_SL","UPDATE_TP"}: raise ValueError("unsupported protective update")
         if not self.protected: raise RuntimeError("existing protection is not confirmed")
         p=self.position; sl=next(o for o in self.exchange_orders.values() if o.order_status==OrderStatus.ACCEPTED.value and o.order_type=="STOP_LOSS"); tp=next(o for o in self.exchange_orders.values() if o.order_status==OrderStatus.ACCEPTED.value and o.order_type=="TAKE_PROFIT")
         if action=="TIGHTEN_SL":
+            current_mark = mark_price if mark_price is not None else getattr(self,"_last_mark_price",None)
             if (p.side>0 and price<sl.trigger_price) or (p.side<0 and price>sl.trigger_price): raise ValueError("stop modification increases risk")
-            if abs(p.average_entry-price)*p.quantity > self.trade_plan.maximum_planned_loss_usdt+1e-10: raise ValueError("updated SL exceeds risk budget")
+            if current_mark is None or not math.isfinite(float(current_mark)) or float(current_mark) <= 0:
+                raise ValueError("current MARK_PRICE is required for stop replacement")
+            if (p.side>0 and price>=current_mark) or (p.side<0 and price<=current_mark):
+                raise ValueError("stop must remain on the protective side of current mark")
+            risk=max(0.0,(p.average_entry-price)*p.side)*p.quantity + p.average_entry*p.quantity*2*(self.execution_config.taker_fee_per_side+self.execution_config.slippage_per_side)
+            if risk > self.trade_plan.maximum_planned_loss_usdt+1e-10: raise ValueError("updated SL exceeds risk budget")
             old=sl
-        else: old=tp
+        else:
+            current_last = futures_last_price if futures_last_price is not None else getattr(self,"_last_futures_last_price",None)
+            if current_last is None or not math.isfinite(float(current_last)) or float(current_last) <= 0:
+                raise ValueError("current FUTURES_LAST_PRICE is required for take-profit replacement")
+            if (p.side>0 and price<=current_last) or (p.side<0 and price>=current_last):
+                raise ValueError("take-profit cannot be modified after its trigger market crossed")
+            old=tp
         seq=sum(o.plan_id==sl.plan_id and o.order_type==old.order_type for o in self.orders.values())+1
         cid=f"{self.trade_plan.plan_id}:{self.position_id}:{old.order_type}:{seq}"
         new=ProtectiveOrder(cid,cid,old.plan_id,old.position_id,old.cycle_id,old.order_type,old.position_side,old.close_side, self.position.quantity,float(price),old.trigger_price_type,True,self._time(at),requested_stop_price=float(price),replacement_of=old.order_id)
@@ -453,6 +466,8 @@ class ExchangeSimulator:
             "events": copy.deepcopy(self.events),
             "seen_client_order_ids": sorted(self._seen_client_ids),
             "plan_identity_records": copy.deepcopy(self.plan_identity_records),
+            "last_mark_price": getattr(self,"_last_mark_price",None),
+            "last_futures_last_price": getattr(self,"_last_futures_last_price",None),
         }
         return state
 
@@ -498,4 +513,6 @@ class ExchangeSimulator:
         sim.client_known = copy.deepcopy(snapshot["client_known_order_state"])
         sim.events = copy.deepcopy(snapshot["events"])
         sim._seen_client_ids = set(snapshot["seen_client_order_ids"])
+        sim._last_mark_price=snapshot.get("last_mark_price")
+        sim._last_futures_last_price=snapshot.get("last_futures_last_price")
         return sim

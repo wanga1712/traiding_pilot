@@ -163,13 +163,32 @@ class DynamicManagementController:
             rows.append({"action":a,"feasible":feasible,"reason":reason,**params})
         return rows
 
-    def apply(self, action: str, *, at, futures_price: float, liquidity_quantity: float | None=None, candidate_stop_loss: float | None=None, candidate_take_profit: float | None=None, market_data_at=None) -> dict[str, Any]:
+    def apply(self, action: str, *, at, futures_price: float, liquidity_quantity: float | None=None, candidate_stop_loss: float | None=None, candidate_take_profit: float | None=None, market_data_at=None, mark_price: float | None=None) -> dict[str, Any]:
         if action not in ACTIONS: raise ValueError("unsupported management action")
         if action!="HOLD":
             if self.exchange.position is None: raise ValueError("position is closed")
             if self.exchange.connectivity!=Connectivity.CONNECTED or self.exchange.position_reconciliation_state!="RECONCILED": raise ConnectionError("management submission unavailable")
             if not self.exchange.protected: raise RuntimeError("protection is not confirmed")
-            if market_data_at is not None and pd.Timestamp(at)-pd.Timestamp(market_data_at)>pd.Timedelta(minutes=2): raise ValueError("stale market data")
+            if market_data_at is not None:
+                age=pd.Timestamp(at)-pd.Timestamp(market_data_at)
+                if age< pd.Timedelta(0) or age>pd.Timedelta(minutes=2): raise ValueError("stale or future market data")
+            if not math.isfinite(float(futures_price)) or futures_price<=0: raise ValueError("invalid execution-time futures price")
+            p=self.exchange.position
+            sl,tp=self._orders()
+            if sl is None or tp is None: raise RuntimeError("client has no confirmed protective orders")
+            mark=float(mark_price) if mark_price is not None else getattr(self.exchange,"_last_mark_price",None)
+            last=float(futures_price)
+            if action=="TIGHTEN_SL":
+                if candidate_stop_loss is None: raise ValueError("candidate_stop_loss required")
+                if mark is None or not math.isfinite(float(mark)) or float(mark)<=0: raise ValueError("current MARK_PRICE required")
+                source=float(mark)
+                if (p.side>0 and float(candidate_stop_loss)>=source) or (p.side<0 and float(candidate_stop_loss)<=source): raise ValueError("stop is not valid against current MARK_PRICE")
+                if (p.side>0 and source<=sl.trigger_price) or (p.side<0 and source>=sl.trigger_price): raise RuntimeError("stop has already triggered")
+            if action=="ADJUST_TP":
+                if candidate_take_profit is None: raise ValueError("candidate_take_profit required")
+                source=last
+                if (p.side>0 and float(candidate_take_profit)<=source) or (p.side<0 and float(candidate_take_profit)>=source): raise ValueError("take-profit is not valid against current FUTURES_LAST_PRICE")
+                if (p.side>0 and source>=tp.trigger_price) or (p.side<0 and source<=tp.trigger_price): raise RuntimeError("take-profit has already triggered")
         before=0.0 if self.exchange.position is None else self.exchange.position.quantity; trades=[]
         if action=="EXIT_MARKET" or action in {"REDUCE_25_PERCENT","REDUCE_50_PERCENT"}:
             p=self.exchange.position; fraction=1.0 if action=="EXIT_MARKET" else (0.25 if action=="REDUCE_25_PERCENT" else 0.5)
@@ -180,12 +199,14 @@ class DynamicManagementController:
                 else: self.exchange._resize_orders(at)
                 self.state.realized_pnl+=float(trade["net_pnl"]); self.state.reductions+=int(action!="EXIT_MARKET")
         elif action=="TIGHTEN_SL":
-            if candidate_stop_loss is None: raise ValueError("candidate_stop_loss required")
-            ok=self.exchange.update_protection("TIGHTEN_SL",at=at,price=float(candidate_stop_loss)); self.state.stop_updates+=int(ok)
+            ok=self.exchange.update_protection("TIGHTEN_SL",at=at,price=float(candidate_stop_loss),mark_price=mark,futures_last_price=float(futures_price)); self.state.stop_updates+=int(ok)
         elif action=="ADJUST_TP":
-            if candidate_take_profit is None: raise ValueError("candidate_take_profit required")
-            ok=self.exchange.update_protection("UPDATE_TP",at=at,price=float(candidate_take_profit)); self.state.tp_updates+=int(ok)
-        self.state.last_decision_at=pd.Timestamp(at).isoformat(); rec={"at":self.state.last_decision_at,"action":action,"quantity_before":before,"quantity_after":0.0 if self.exchange.position is None else self.exchange.position.quantity,"trades":trades,"executed":bool(trades) or action in {"HOLD","TIGHTEN_SL","ADJUST_TP"}}; self.state.decisions.append(rec); return rec
+            ok=self.exchange.update_protection("UPDATE_TP",at=at,price=float(candidate_take_profit),mark_price=mark,futures_last_price=float(futures_price)); self.state.tp_updates+=int(ok)
+        else:
+            ok=True
+        if action in {"EXIT_MARKET","REDUCE_25_PERCENT","REDUCE_50_PERCENT"}:
+            ok=bool(trades)
+        self.state.last_decision_at=pd.Timestamp(at).isoformat(); rec={"at":self.state.last_decision_at,"action":action,"quantity_before":before,"quantity_after":0.0 if self.exchange.position is None else self.exchange.position.quantity,"trades":trades,"executed":bool(ok),"execution_status":"EXECUTED" if ok else "NOT_EXECUTED"}; self.state.decisions.append(rec); return rec
 
     def execution_snapshot(self) -> dict[str, Any]:
         return {"schema_version":"DYNAMIC_MANAGEMENT_EXECUTION_SNAPSHOT_V3","exchange_snapshot":self.exchange.execution_snapshot(),"management_state":self.state.snapshot()}
