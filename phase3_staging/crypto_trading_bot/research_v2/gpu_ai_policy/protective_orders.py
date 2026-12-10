@@ -164,7 +164,9 @@ class ExchangeSimulator:
         p=self.position
         if p is None: return True
         active=[o for o in self.exchange_orders.values() if o.order_status in {OrderStatus.ACCEPTED.value, OrderStatus.TRIGGERED.value, OrderStatus.PARTIALLY_FILLED.value} and o.position_id==self.position_id]
-        return all(any(o.order_type==kind and abs(o.quantity-p.quantity)<=1e-10 for o in active) for kind in ("STOP_LOSS","TAKE_PROFIT"))
+        # A triggered order protects only its still-executable remainder. The
+        # already-filled portion must not be counted again against the open lot.
+        return all(any(o.order_type==kind and abs(float(o.remaining_quantity or 0.0)-p.quantity)<=1e-10 for o in active) for kind in ("STOP_LOSS","TAKE_PROFIT"))
 
     @property
     def protection_confirmation_state(self) -> str:
@@ -394,15 +396,20 @@ class ExchangeSimulator:
                 o.order_status=OrderStatus.CANCELLED.value; self._event(t,"SIBLING_ORDER_CANCELLED",order_id=o.order_id)
     def _resize_orders(self,t):
         qty=0 if self.position is None else self.position.quantity
-        for o in self.exchange_orders.values():
-            if o.order_status==OrderStatus.ACCEPTED.value:
-                o.quantity=qty; o.remaining_quantity=qty
-            elif o.order_status in {OrderStatus.TRIGGERED.value,OrderStatus.PARTIALLY_FILLED.value}:
-                o.remaining_quantity=min(float(o.remaining_quantity or 0.0),qty)
-                if o.remaining_quantity<=1e-10:
-                    o.order_status=OrderStatus.FILLED.value
+        # Resize confirmed sibling protection to the actual remaining exposure.
+        # Preserve triggered quantity/history; only reduce executable remainder.
+        for orders in (self.exchange_orders, self.orders):
+            for o in orders.values():
+                if o.position_id != self.position_id or o.order_status not in {OrderStatus.ACCEPTED.value, OrderStatus.TRIGGERED.value, OrderStatus.PARTIALLY_FILLED.value}:
+                    continue
+                if o.order_status == OrderStatus.ACCEPTED.value:
+                    o.quantity=qty; o.remaining_quantity=qty
                 else:
-                    o.order_status=OrderStatus.PARTIALLY_FILLED.value
+                    o.remaining_quantity=min(float(o.remaining_quantity or 0.0),qty)
+                    if o.remaining_quantity<=1e-10:
+                        o.order_status=OrderStatus.FILLED.value
+                    else:
+                        o.order_status=OrderStatus.PARTIALLY_FILLED.value
 
     def update_protection(self, action: str, *, at, price: float, mark_price: float | None = None, futures_last_price: float | None = None, accept=True, atomic=True):
         if self.connectivity!=Connectivity.CONNECTED: raise ConnectionError("cannot replace protection while disconnected")

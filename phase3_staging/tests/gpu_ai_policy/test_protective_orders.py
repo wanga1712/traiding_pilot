@@ -280,3 +280,18 @@ def test_stop_replacement_requires_genuine_current_mark_price():
     x=sim()
     with pytest.raises(ValueError,match="MARK_PRICE"):
         x.update_protection("TIGHTEN_SL",at=T+pd.Timedelta(minutes=1),price=97)
+
+
+def test_partial_protective_stop_fill_preserves_triggered_remaining_quantity():
+    x=sim(); tr=bar(x,1,94,liquidity_quantity=.04)
+    stop=next(o for o in x.exchange_orders.values() if o.order_type=='STOP_LOSS')
+    assert tr['reason']=='STOP_LOSS'
+    assert stop.order_status==OrderStatus.PARTIALLY_FILLED.value
+    assert stop.triggered_quantity==pytest.approx(.09998000399920016)
+    assert stop.executed_quantity==pytest.approx(.04)
+    assert stop.remaining_quantity==pytest.approx(stop.triggered_quantity-.04)
+    assert x.position is not None and x.position.quantity==pytest.approx(stop.remaining_quantity)
+    assert x.protected
+    sibling_tp=next(o for o in x.exchange_orders.values() if o.order_type=="TAKE_PROFIT" and o.order_status==OrderStatus.ACCEPTED.value)
+    assert sibling_tp.quantity==pytest.approx(x.position.quantity)
+    assert sibling_tp.remaining_quantity==pytest.approx(x.position.quantity)
