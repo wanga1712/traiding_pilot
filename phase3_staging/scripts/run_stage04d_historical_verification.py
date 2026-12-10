@@ -134,7 +134,28 @@ from crypto_trading_bot.research_v2.gpu_ai_policy.dynamic_management import buil
 build_management_feature_registry().to_parquet(ART/'management_feature_registry_v3.parquet',index=False)
 config={'taker_fee_per_side':FROZEN_EXECUTION_COSTS.taker_fee_per_side,'slippage_per_side':FROZEN_EXECUTION_COSTS.slippage_per_side,'source':'Stage04C frozen config','nondefault_regression_test':'NOT_EVALUATED','baseline_tests_passed':122}
 (ART/'execution_config_regression_v3.json').write_text(json.dumps(config,indent=2))
-source_manifest={'dataset_path':str(DATA),'dataset_sha256':sha(DATA),'bounded_cache':True,'cache_source_combined_path':str(ROOT/'capital_growth_experiment_v1/data/ETHUSDT_1m_combined.parquet'),'cache_source_combined_sha256':sha(ROOT/'capital_growth_experiment_v1/data/ETHUSDT_1m_combined.parquet),'futures_volume_source_path':str(ROOT/'capital_growth_experiment_v1/data/futures_ETHUSDT_1m.parquet'),'futures_volume_source_sha256':sha(ROOT/'capital_growth_experiment_v1/data/futures_ETHUSDT_1m.parquet'),'futures_volume_column':'volume','liquidity_reference_column':'liquidity_reference_futures_volume','liquidity_model':'0.01 * prior completed futures base volume; execution-only proxy, not order-book depth','funding_path':str(FUND),'funding_sha256':sha(FUND),'acquisition_code_path':str(ROOT/'capital_growth_experiment_v1/code/crypto_trading_bot/research_v2/capital_growth/data.py'),'acquisition_code_sha256':sha(ROOT/'capital_growth_experiment_v1/code/crypto_trading_bot/research_v2/capital_growth/data.py'),'instrument':'ETHUSDT','exchange':'Binance USD-M Futures','futures_last_columns':['futures_open','futures_high','futures_low','futures_close'],'mark_columns':['mark_open','mark_high','mark_low','mark_close'],'period_start':'2020-01-01T00:00:00Z','period_end_exclusive':'2021-01-01T00:00:00Z','market_rows':len(raw),'futures_non_null':int(raw[['futures_open','futures_high','futures_low','futures_close']].notna().all(axis=1).sum()),'mark_non_null':int(raw[['mark_open','mark_high','mark_low','mark_close']].notna().all(axis=1).sum()),'timestamp_duplicates':int(raw.index.duplicated().sum()),'timestamp_gaps':int((raw.index.to_series().diff().dropna()!=pd.Timedelta(minutes=1)).sum()),'provenance':'acquisition implementation calls Binance USD-M /fapi/v1/klines and /fapi/v1/markPriceKlines; source manifest hashes match.'}
+source_manifest={
+    "dataset_path":str(DATA), "dataset_sha256":sha(DATA), "bounded_cache":True,
+    "cache_source_combined_path":str(ROOT/"capital_growth_experiment_v1/data/ETHUSDT_1m_combined.parquet"),
+    "cache_source_combined_sha256":sha(ROOT/"capital_growth_experiment_v1/data/ETHUSDT_1m_combined.parquet"),
+    "futures_volume_source_path":str(ROOT/"capital_growth_experiment_v1/data/futures_ETHUSDT_1m.parquet"),
+    "futures_volume_source_sha256":sha(ROOT/"capital_growth_experiment_v1/data/futures_ETHUSDT_1m.parquet"),
+    "futures_volume_column":"volume", "liquidity_reference_column":"liquidity_reference_futures_volume",
+    "liquidity_model":"0.01 * prior completed futures base volume; execution-only proxy, not order-book depth",
+    "funding_path":str(FUND), "funding_sha256":sha(FUND),
+    "acquisition_code_path":str(ROOT/"capital_growth_experiment_v1/code/crypto_trading_bot/research_v2/capital_growth/data.py"),
+    "acquisition_code_sha256":sha(ROOT/"capital_growth_experiment_v1/code/crypto_trading_bot/research_v2/capital_growth/data.py"),
+    "instrument":"ETHUSDT", "exchange":"Binance USD-M Futures",
+    "futures_last_columns":["futures_open","futures_high","futures_low","futures_close"],
+    "mark_columns":["mark_open","mark_high","mark_low","mark_close"],
+    "period_start":"2020-01-01T00:00:00Z", "period_end_exclusive":"2021-01-01T00:00:00Z",
+    "market_rows":len(raw),
+    "futures_non_null":int(raw[["futures_open","futures_high","futures_low","futures_close"]].notna().all(axis=1).sum()),
+    "mark_non_null":int(raw[["mark_open","mark_high","mark_low","mark_close"]].notna().all(axis=1).sum()),
+    "timestamp_duplicates":int(raw.index.duplicated().sum()),
+    "timestamp_gap_intervals":int((raw.index.to_series().diff().dropna()>pd.Timedelta(minutes=1)).sum()),
+    "provenance":"Acquisition code calls Binance USD-M /fapi/v1/klines and /fapi/v1/markPriceKlines; futures base volume is from the genuine USD-M klines file."
+}
 (ART/'stage04d_market_source_manifest_v3.json').write_text(json.dumps(source_manifest,indent=2))
 recon={'stage04c_claimed_scenarios':32,'stage04c_claimed_connectivity_branches':96,'stage04c_sl_executions':57,'stage04c_tp_executions':39,'recovered_source_path':str(DATA),'source_sha256':sha(DATA),'mark_provenance':'genuine Binance USD-M Mark Price candle acquisition implementation verified','original_stage04c_per_run_source_hash_present':False,'stage04c_revalidation_required':True,'reason':'preserve Stage04C evidence unchanged; original run artifacts do not bind each historical output to source SHA/input hash.'}
 (ART/'stage04c_market_source_reconciliation_v3.json').write_text(json.dumps(recon,indent=2))
