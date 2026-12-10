@@ -78,16 +78,20 @@ class DynamicManagementController:
         if exchange.position is not None and not self.state.original_quantity: self.state.original_quantity=exchange.position.quantity
 
     def _orders(self):
-        active=[o for o in self.exchange.exchange_orders.values() if o.order_status==OrderStatus.ACCEPTED.value and o.position_id==self.exchange.position_id]
+        # Feature extraction sees only protective orders acknowledged to the client.
+        if self.exchange.connectivity!=Connectivity.CONNECTED or self.exchange.position_reconciliation_state!="RECONCILED": return None,None
+        active=[o for o in self.exchange.orders.values() if self.exchange.client_known.get(o.order_id)==OrderStatus.ACCEPTED.value and o.position_id==self.exchange.position_id]
         return next((o for o in active if o.order_type=="STOP_LOSS"),None), next((o for o in active if o.order_type=="TAKE_PROFIT"),None)
 
     def features(self, *, at, futures_price: float, mark_price: float, atr: float) -> dict[str, Any]:
         p=self.exchange.position; plan=self.exchange.trade_plan
-        if p is None or plan is None: raise ValueError("management features require an open planned position")
+        if self.exchange.connectivity!=Connectivity.CONNECTED or self.exchange.position_reconciliation_state!="RECONCILED":
+            raise RuntimeError("client state is not reconciled for discretionary feature extraction")
+        if p is None or plan is None or abs(float(p.quantity)-self.exchange.client_known_position_qty)>1e-10:
+            raise ValueError("management features require a client-known open planned position")
         if atr<=0 or not all(math.isfinite(x) for x in (futures_price,mark_price,atr)): raise ValueError("stale or invalid price/ATR")
         sl,tp=self._orders()
-        if sl is None or tp is None: prot=self.exchange.protection_confirmation_state
-        else: prot="CONFIRMED"
+        prot=self.exchange.protection_confirmation_state
         side=p.side; entry=float(p.average_entry); qty=float(p.quantity)
         unreal=float(p.unrealized(futures_price)); stop=math.nan if sl is None else float(sl.trigger_price); target=math.nan if tp is None else float(tp.trigger_price)
         favorable=max(0.0,(futures_price-entry)*side); adverse=max(0.0,(entry-futures_price)*side)

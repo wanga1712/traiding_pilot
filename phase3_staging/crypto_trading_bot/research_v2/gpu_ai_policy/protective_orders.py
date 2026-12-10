@@ -163,16 +163,18 @@ class ExchangeSimulator:
 
     @property
     def protection_confirmation_state(self) -> str:
+        # Client view derives only from acknowledgments already received.
         if self.position is None:
-            return "NO_OPEN_POSITION"
+            return "NO_OPEN_POSITION" if self.client_known_position_qty <= 1e-12 else "UNKNOWN"
         orders=[o for o in self.orders.values() if o.position_id==self.position_id and o.order_type in {"STOP_LOSS","TAKE_PROFIT"}]
-        if any(self.client_known.get(o.order_id)==OrderStatus.UNKNOWN.value for o in orders):
-            return "UNKNOWN"
-        if any(o.order_status==OrderStatus.REJECTED.value for o in orders):
-            return "REJECTED"
-        if self.protected and all(self.client_known.get(o.order_id)==OrderStatus.ACCEPTED.value for o in orders):
-            return "CONFIRMED"
-        return "PENDING"
+        known=[self.client_known.get(o.order_id, OrderStatus.UNKNOWN.value) for o in orders]
+        if any(v==OrderStatus.REJECTED.value for v in known): return "REJECTED"
+        accepted=[o for o,v in zip(orders,known) if v==OrderStatus.ACCEPTED.value]
+        if any(v in {OrderStatus.UNKNOWN.value,OrderStatus.PENDING_SUBMISSION.value,OrderStatus.SUBMITTED.value} for v in known): return "UNKNOWN"
+        required={"STOP_LOSS","TAKE_PROFIT"}
+        if {o.order_type for o in accepted} != required: return "UNKNOWN"
+        if any(abs(o.quantity-self.client_known_position_qty)>1e-10 for o in accepted): return "UNKNOWN"
+        return "CONFIRMED"
     @property
     def position_id(self):
         p=self.position
@@ -266,22 +268,30 @@ class ExchangeSimulator:
         self.connectivity=Connectivity.RECONNECTING; self.position_reconciliation_state="PENDING"; self._event(at,"RECONNECTING")
         self.connectivity=Connectivity.RECONCILING; self._event(at,"RECONCILING")
         if not reconciliation_ok: return False
-        exchange_qty=0.0 if self.position is None else self.position.quantity
-        local_qty=self.client_known_position_qty
-        accepted=[o for o in self.exchange_orders.values() if o.order_status==OrderStatus.ACCEPTED.value]
-        # Exchange execution history is authoritative after reconnect. A stale local
-        # quantity is reconciled to that history, while mismatched accepted protection
-        # still blocks entries until separately resolved.
-        if exchange_qty and any(abs(o.quantity-exchange_qty)>1e-10 for o in accepted if o.position_id==self.position_id):
-            self._event(at,"RECONCILIATION_MISMATCH",exchange_qty=exchange_qty,local_qty=local_qty,reason="PROTECTIVE_QUANTITY")
-            return False
+        exchange_qty=0.0 if self.position is None else float(self.position.quantity)
+        position_id=self.position_id
+        accepted=[o for o in self.exchange_orders.values() if o.order_status==OrderStatus.ACCEPTED.value and o.position_id==position_id]
+        pending=[o for o in self.orders.values() if o.order_status in {OrderStatus.PENDING_SUBMISSION.value,OrderStatus.SUBMITTED.value,OrderStatus.UNKNOWN.value}]
+        if exchange_qty > 1e-12:
+            types={o.order_type for o in accepted}
+            if types != {"STOP_LOSS","TAKE_PROFIT"} or any(abs(o.quantity-exchange_qty)>1e-10 for o in accepted):
+                self._event(at,"RECONCILIATION_MISMATCH",exchange_qty=exchange_qty,reason="POSITION_OR_PROTECTION")
+                self.position_reconciliation_state="UNRESOLVED"; return False
+        elif accepted:
+            self._event(at,"RECONCILIATION_MISMATCH",exchange_qty=exchange_qty,reason="ORDERS_WITHOUT_POSITION")
+            self.position_reconciliation_state="UNRESOLVED"; return False
+        # Open, non-rejected requests are unresolved; query/reconciliation must settle them first.
+        if pending:
+            self._event(at,"RECONCILIATION_MISMATCH",reason="PENDING_REQUESTS",order_ids=[o.order_id for o in pending])
+            self.position_reconciliation_state="UNRESOLVED"; return False
         self.client_known={oid:o.order_status for oid,o in self.exchange_orders.items()}
-        prior_local_qty=self.client_known_position_qty
         self.client_known_position_qty=exchange_qty
-        if abs(prior_local_qty-exchange_qty)>1e-10:
-            self._event(at,"LOCAL_POSITION_RECONCILED",previous_qty=prior_local_qty,exchange_qty=exchange_qty)
-        self._event(at,"POSITION_RECONCILED",position_qty=0 if self.position is None else self.position.quantity,accepted_orders=sum(o.order_status==OrderStatus.ACCEPTED.value for o in self.exchange_orders.values()))
-        self.position_reconciliation_state="RECONCILED"; self.connectivity=Connectivity.CONNECTED; return True
+        self._event(at,"POSITION_RECONCILED",position_id=position_id,position_qty=exchange_qty,accepted_orders=len(accepted))
+        self.position_reconciliation_state="RECONCILED"; self.connectivity=Connectivity.CONNECTED
+        if exchange_qty and self.protection_confirmation_state!="CONFIRMED":
+            self.position_reconciliation_state="UNRESOLVED"; self.connectivity=Connectivity.RECONCILING
+            self._event(at,"RECONCILIATION_MISMATCH",reason="CLIENT_PROTECTION_NOT_CONFIRMED"); return False
+        return True
 
     def process_minute(self, *, at, futures_last: Mapping[str,float], futures_mark: Mapping[str,float], spot: Mapping[str,float]|None=None, index: Mapping[str,float]|None=None, funding_rate: float=0.0, liquidity_quantity: float|None=None, ai_enabled: bool|None=None, futures_last_open: float|None=None, futures_last_high: float|None=None, futures_last_low: float|None=None, futures_mark_high: float|None=None, futures_mark_low: float|None=None):
         """Independent exchange clock: accepted orders/funding/liquidation progress without client/model."""

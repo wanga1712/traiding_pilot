@@ -128,3 +128,27 @@ def test_event_identity_is_scoped_to_position():
     ea=ca.detect_events(at=at,futures_price=100.,mark_price=100.,atr=1.,scheduled=True)
     eb=cb.detect_events(at=at,futures_price=100.,mark_price=100.,atr=1.,scheduled=True)
     assert ea and eb and ea[0]["event_id"] != eb[0]["event_id"]
+
+
+def test_exchange_acceptance_without_ack_is_client_unknown():
+    x=ExchangeSimulator(PolicyAccount(.6,"HOLD")); plan=TradePlan("lost-ack",T.isoformat(),T.isoformat(),"LONG","MARKET",100.,.1,95.,110.,20.,.2,"FUTURES_MARK_PRICE",(T+pd.Timedelta(days=1)).isoformat(),"APPROVED")
+    x.submit_plan(plan,at=T,lose_ack=True)
+    assert len(x.exchange_orders)==2 and x.protection_confirmation_state=="UNKNOWN"
+    c=DynamicManagementController(x)
+    with pytest.raises(RuntimeError,match="not reconciled"):
+        c.features(at=T,futures_price=100.,mark_price=100.,atr=1.)
+    assert x.reconnect(T+pd.Timedelta(minutes=1))
+    assert x.protection_confirmation_state=="CONFIRMED"
+
+def test_reconcile_requires_both_accepted_orders_and_actual_quantity():
+    x=make(); orders=list(x.exchange_orders.values()); keep=orders[0]
+    x.exchange_orders={keep.order_id:keep}
+    x.connectivity=Connectivity.DISCONNECTED
+    assert not x.reconnect(T+pd.Timedelta(minutes=1))
+    assert x.connectivity==Connectivity.RECONCILING and x.position_reconciliation_state=="UNRESOLVED"
+
+def test_reconnect_after_exchange_exit_invalidates_stale_client_position():
+    x=make(); x.disconnect(T); x.process_minute(at=T+pd.Timedelta(minutes=1),futures_last={"FUTURES_LAST_PRICE":94.},futures_mark={"FUTURES_MARK_PRICE":94.})
+    assert x.position is None and x.client_known_position_qty>0
+    assert x.reconnect(T+pd.Timedelta(minutes=2))
+    assert x.client_known_position_qty==0 and x.protection_confirmation_state=="NO_OPEN_POSITION"
