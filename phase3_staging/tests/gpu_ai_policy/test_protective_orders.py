@@ -213,3 +213,30 @@ def test_reused_plan_identity_with_changed_payload_is_rejected():
     with pytest.raises(ValueError,match='different plan content'):
         x.submit_plan(changed,at=T+pd.Timedelta(minutes=1))
     assert len([e for e in x.events if e['event']=='ENTRY_FILLED'])==1
+
+
+def test_v3_snapshot_preserves_mutable_execution_state_and_continuation():
+    x=sim(); x.disable_model(T); x.disconnect(T)
+    x.unsupported=True; x.ambiguous_count=3; x.liquidation_count=2
+    x.position_reconciliation_state="UNKNOWN"
+    x.plan_identity_records["prior-plan"]="abc123"
+    snap=x.execution_snapshot()
+    y=ExchangeSimulator.restore_snapshot(None,copy.deepcopy(snap))
+    assert y.execution_snapshot()==snap
+    # Exchange-side protective execution continues identically without a client.
+    tx=bar(x,1,94); ty=bar(y,1,94)
+    assert tx==ty and x.account.trades==y.account.trades
+    assert x.events==y.events and x.position is y.position is None
+
+def test_v3_restore_rejects_unrelated_external_account():
+    x=sim(); snap=x.execution_snapshot()
+    unrelated=PolicyAccount(.4,"HOLD")
+    with pytest.raises(ValueError,match="does not match snapshot"):
+        ExchangeSimulator.restore_snapshot(unrelated,snap)
+
+def test_v3_snapshot_deep_copies_mutable_event_and_order_state():
+    x=sim(); before_events=copy.deepcopy(x.events); before_client=copy.deepcopy(x.client_known); snap=x.execution_snapshot()
+    snap["events"].append({"event":"mutated"})
+    snap["client_known_order_state"].clear()
+    snap["protective_orders"][0]["quantity"]=999
+    assert x.events==before_events and x.client_known==before_client and all(o.quantity!=999 for o in x.orders.values())

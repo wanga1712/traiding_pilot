@@ -6,11 +6,12 @@ from hashlib import sha256
 from typing import Any, Mapping
 import json
 import math
+import copy
 import pandas as pd
 
 from .backtest import PolicyAccount
 from .config import TAKER_FEE_PER_SIDE, SLIPPAGE_PER_SIDE, ExecutionCostConfig, FROZEN_EXECUTION_COSTS
-from .portfolio_snapshot import capture_execution_state, restore_execution_state
+from .portfolio_snapshot import capture_execution_state, restore_execution_state, JOURNAL_FIELDS
 
 class Connectivity(StrEnum):
     CONNECTED = "CONNECTED"
@@ -395,16 +396,77 @@ class ExchangeSimulator:
         return True
 
     def execution_snapshot(self):
-        return {"schema_version":"PORTFOLIO_EXECUTION_STATE_V3","execution_config":{"taker_fee_per_side":self.execution_config.taker_fee_per_side,"slippage_per_side":self.execution_config.slippage_per_side},"portfolio_execution_state":capture_execution_state(self.account),"active_trade_plan":None if self.trade_plan is None else asdict(self.trade_plan),"protective_orders":[asdict(x) for x in self.orders.values()],"exchange_confirmed_order_state":{k:v.order_status for k,v in self.exchange_orders.items()},"client_known_order_state":dict(self.client_known),"connectivity_state":self.connectivity.value,"last_processed_event_id":self.last_event_id,"position_reconciliation_state":self.position_reconciliation_state,"last_market_at":self.last_market_at,"client_known_position_qty":self.client_known_position_qty,"unprotected_exposure_seconds":self.unprotected_exposure_seconds,"unknown_protection_seconds":self.unknown_protection_seconds,"maximum_unprotected_notional":self.maximum_unprotected_notional,"resulting_unprotected_loss":self.resulting_unprotected_loss,"events":list(self.events),"seen_client_order_ids":sorted(self._seen_client_ids)}
+        """Capture all mutable simulator state needed for deterministic continuation."""
+        journal = {name: copy.deepcopy(getattr(self.account, name)) for name in sorted(JOURNAL_FIELDS)}
+        state = {
+            "schema_version": "PORTFOLIO_EXECUTION_STATE_V3",
+            "execution_config": {"taker_fee_per_side": self.execution_config.taker_fee_per_side,
+                                 "slippage_per_side": self.execution_config.slippage_per_side},
+            "portfolio_execution_state": capture_execution_state(self.account),
+            "account_output_journals": journal,
+            "active_trade_plan": None if self.trade_plan is None else asdict(self.trade_plan),
+            "protective_orders": [copy.deepcopy(asdict(x)) for x in self.orders.values()],
+            "exchange_confirmed_order_state": {k: v.order_status for k, v in self.exchange_orders.items()},
+            "client_known_order_state": copy.deepcopy(self.client_known),
+            "connectivity_state": self.connectivity.value,
+            "model_enabled": self.model_enabled,
+            "unsupported": self.unsupported,
+            "ambiguous_count": self.ambiguous_count,
+            "liquidation_count": self.liquidation_count,
+            "last_processed_event_id": self.last_event_id,
+            "position_reconciliation_state": self.position_reconciliation_state,
+            "last_market_at": self.last_market_at,
+            "client_known_position_qty": self.client_known_position_qty,
+            "unprotected_exposure_seconds": self.unprotected_exposure_seconds,
+            "unknown_protection_seconds": self.unknown_protection_seconds,
+            "maximum_unprotected_notional": self.maximum_unprotected_notional,
+            "resulting_unprotected_loss": self.resulting_unprotected_loss,
+            "events": copy.deepcopy(self.events),
+            "seen_client_order_ids": sorted(self._seen_client_ids),
+            "plan_identity_records": copy.deepcopy(self.plan_identity_records),
+        }
+        return state
 
     @classmethod
-    def restore_snapshot(cls, account: PolicyAccount | None, snapshot: Mapping[str,Any]):
-        if snapshot.get("schema_version")!="PORTFOLIO_EXECUTION_STATE_V3": raise ValueError("unsupported V3 snapshot")
-        restored, _ = restore_execution_state(snapshot["portfolio_execution_state"])
-        cfg=ExecutionCostConfig(**snapshot.get("execution_config", {"taker_fee_per_side":TAKER_FEE_PER_SIDE,"slippage_per_side":SLIPPAGE_PER_SIDE}))
-        sim=cls(account=restored if account is None else account,execution_config=cfg,connectivity=Connectivity(snapshot["connectivity_state"]),last_event_id=snapshot["last_processed_event_id"],position_reconciliation_state=snapshot["position_reconciliation_state"],last_market_at=snapshot.get("last_market_at"),client_known_position_qty=snapshot.get("client_known_position_qty",0.0),unprotected_exposure_seconds=snapshot.get("unprotected_exposure_seconds",0.0),unknown_protection_seconds=snapshot.get("unknown_protection_seconds",0.0),maximum_unprotected_notional=snapshot.get("maximum_unprotected_notional",0.0),resulting_unprotected_loss=snapshot.get("resulting_unprotected_loss",0.0))
-        sim.trade_plan=None if snapshot["active_trade_plan"] is None else TradePlan(**snapshot["active_trade_plan"])
-        for raw in snapshot["protective_orders"]: sim.orders[raw["order_id"]]=ProtectiveOrder(**raw)
-        sim.exchange_orders={k:sim.orders[k] for k,v in snapshot["exchange_confirmed_order_state"].items() if k in sim.orders}
-        sim.client_known=dict(snapshot["client_known_order_state"]); sim.events=list(snapshot["events"]); sim._seen_client_ids=set(snapshot["seen_client_order_ids"])
+    def restore_snapshot(cls, account: PolicyAccount | None, snapshot: Mapping[str, Any]):
+        if snapshot.get("schema_version") != "PORTFOLIO_EXECUTION_STATE_V3":
+            raise ValueError("unsupported V3 snapshot")
+        payload = snapshot["portfolio_execution_state"]
+        journals = snapshot.get("account_output_journals")
+        if journals is None:
+            if any(payload["output_journal"].values()):
+                raise ValueError("snapshot omits output journals required for complete V3 restore")
+            journals = {name: [] for name in JOURNAL_FIELDS}
+        if set(journals) != JOURNAL_FIELDS or any(len(journals[n]) != payload["output_journal"][n] for n in JOURNAL_FIELDS):
+            raise ValueError("snapshot output journal coverage or offsets mismatch")
+        restored, _ = restore_execution_state(payload, journal_prefixes=copy.deepcopy(journals))
+        if account is not None:
+            supplied = capture_execution_state(account)
+            if supplied["account_state"] != payload["account_state"]:
+                raise ValueError("external account state does not match snapshot")
+            for name in JOURNAL_FIELDS:
+                if list(getattr(account, name)) != journals[name]:
+                    raise ValueError(f"external account journal does not match snapshot: {name}")
+        cfg = ExecutionCostConfig(**snapshot.get("execution_config", {"taker_fee_per_side": TAKER_FEE_PER_SIDE, "slippage_per_side": SLIPPAGE_PER_SIDE}))
+        sim = cls(account=restored, execution_config=cfg,
+                  connectivity=Connectivity(snapshot["connectivity_state"]),
+                  model_enabled=snapshot.get("model_enabled", True),
+                  last_event_id=snapshot.get("last_processed_event_id"),
+                  position_reconciliation_state=snapshot.get("position_reconciliation_state", "RECONCILED"),
+                  last_market_at=snapshot.get("last_market_at"),
+                  client_known_position_qty=snapshot.get("client_known_position_qty", 0.0),
+                  unprotected_exposure_seconds=snapshot.get("unprotected_exposure_seconds", 0.0),
+                  unknown_protection_seconds=snapshot.get("unknown_protection_seconds", 0.0),
+                  maximum_unprotected_notional=snapshot.get("maximum_unprotected_notional", 0.0),
+                  resulting_unprotected_loss=snapshot.get("resulting_unprotected_loss", 0.0),
+                  unsupported=snapshot.get("unsupported", False),
+                  ambiguous_count=snapshot.get("ambiguous_count", 0),
+                  liquidation_count=snapshot.get("liquidation_count", 0),
+                  plan_identity_records=copy.deepcopy(snapshot.get("plan_identity_records", {})))
+        sim.trade_plan = None if snapshot.get("active_trade_plan") is None else TradePlan(**snapshot["active_trade_plan"])
+        sim.orders = {raw["order_id"]: ProtectiveOrder(**copy.deepcopy(raw)) for raw in snapshot["protective_orders"]}
+        sim.exchange_orders = {k: sim.orders[k] for k, v in snapshot["exchange_confirmed_order_state"].items() if k in sim.orders}
+        sim.client_known = copy.deepcopy(snapshot["client_known_order_state"])
+        sim.events = copy.deepcopy(snapshot["events"])
+        sim._seen_client_ids = set(snapshot["seen_client_order_ids"])
         return sim
