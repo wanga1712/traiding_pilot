@@ -143,6 +143,7 @@ class ExchangeSimulator:
     client_known_position_qty: float = 0.0
     maximum_unprotected_notional: float = 0.0
     resulting_unprotected_loss: float = 0.0
+    plan_identity_records: dict[str, str] = field(default_factory=dict)
 
     @staticmethod
     def _time(t) -> str: return pd.Timestamp(t).tz_convert("UTC").isoformat() if pd.Timestamp(t).tzinfo else pd.Timestamp(t).tz_localize("UTC").isoformat()
@@ -179,13 +180,29 @@ class ExchangeSimulator:
     def submit_plan(self, plan: TradePlan, *, at, entry_fill: float | None = None, filled_quantity: float | None = None, accept_protection=True, lose_ack=False):
         if self.connectivity != Connectivity.CONNECTED: raise ConnectionError("client cannot submit while not connected")
         if not self.model_enabled: raise RuntimeError("model decision engine disabled")
-        # Idempotency at the plan boundary prevents timeout resubmission from reopening exposure.
-        if self.trade_plan is not None and self.trade_plan.plan_id == plan.plan_id:
-            if self.position is not None:
+        plan.validate(self.execution_config)
+        identity=sha256(json.dumps(asdict(plan),sort_keys=True,separators=(",",":"),default=str).encode()).hexdigest()
+        prior=self.plan_identity_records.get(plan.plan_id)
+        if prior is not None:
+            if prior != identity:
+                raise ValueError("plan_id was previously used with different plan content")
+            if self.trade_plan is not None and self.trade_plan.plan_id == plan.plan_id and self.position is not None:
                 return self.position
-            if any(o.plan_id == plan.plan_id for o in self.orders.values()):
-                return None
-        plan.validate(self.execution_config); self.trade_plan=plan; self._event(at,"TRADE_PLAN_CREATED",plan_id=plan.plan_id)
+            self._event(at,"ENTRY_RETRY_SUPPRESSED",plan_id=plan.plan_id)
+            return None
+        if self.position is not None:
+            raise RuntimeError("cannot replace an open PRIMARY position with a new plan")
+        submitted_at = pd.Timestamp(at)
+        if submitted_at < pd.Timestamp(plan.available_at):
+            raise ValueError("trade plan is not available at submission time")
+        if submitted_at > pd.Timestamp(plan.plan_expiration_at):
+            raise ValueError("trade plan expired before entry submission")
+        fill=float(entry_fill if entry_fill is not None else plan.entry_price)
+        qty=float(filled_quantity if filled_quantity is not None else plan.requested_quantity)
+        if qty <= 0 or qty > plan.requested_quantity + 1e-10:
+            raise ValueError("invalid actual fill quantity")
+        self.plan_identity_records[plan.plan_id]=identity
+        self.trade_plan=plan; self._event(at,"TRADE_PLAN_CREATED",plan_id=plan.plan_id)
         self._event(at,"RISK_VALIDATED",status=plan.risk_validation_status)
         if plan.direction=="WAIT": return None
         submitted_at = pd.Timestamp(at)

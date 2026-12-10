@@ -153,3 +153,63 @@ def test_trade_plan_rejects_submission_after_expiration():
     with pytest.raises(ValueError,match='expired'):
         x.submit_plan(plan,at=T+pd.Timedelta(hours=2))
     assert x.position is None and not x.orders
+
+
+def test_new_incompatible_plan_cannot_replace_open_primary():
+    x=sim()
+    other=make_plan(plan_id='different')
+    qty=x.position.quantity; free=x.account.futures.free_collateral
+    with pytest.raises(RuntimeError,match='open PRIMARY'):
+        x.submit_plan(other,at=T)
+    assert x.position.quantity==qty and x.account.futures.free_collateral==free
+    assert len([e for e in x.events if e['event']=='ENTRY_FILLED'])==1
+
+def test_previous_plan_retry_after_newer_plan_does_not_reopen():
+    x=ExchangeSimulator(PolicyAccount(.6,'HOLD'))
+    first=make_plan(plan_id='first')
+    x.submit_plan(first,at=T)
+    bar(x,1,94)
+    newer=make_plan(plan_id='newer')
+    x.submit_plan(newer,at=T+pd.Timedelta(minutes=2))
+    q=x.position.quantity; free=x.account.futures.free_collateral
+    assert x.submit_plan(first,at=T+pd.Timedelta(minutes=3)) is None
+    assert x.trade_plan.plan_id=='newer' and x.position.quantity==q
+    assert x.account.futures.free_collateral==free
+    assert len([e for e in x.events if e['event']=='ENTRY_FILLED'])==2
+
+def test_same_plan_retry_after_protective_exit_is_suppressed():
+    x=sim()
+    bar(x,1,94)
+    assert x.position is None
+    free=x.account.futures.free_collateral
+    assert x.submit_plan(make_plan(),at=T+pd.Timedelta(minutes=2)) is None
+    assert x.position is None and x.account.futures.free_collateral==free
+    assert len([e for e in x.events if e['event']=='ENTRY_FILLED'])==1
+
+def test_lost_ack_retry_after_reconnect_is_suppressed():
+    x=ExchangeSimulator(PolicyAccount(.6,'HOLD'))
+    p=make_plan()
+    x.submit_plan(p,at=T,lose_ack=True)
+    qty=x.position.quantity; free=x.account.futures.free_collateral
+    assert x.reconnect(T+pd.Timedelta(minutes=1))
+    assert x.submit_plan(p,at=T+pd.Timedelta(minutes=2)) is x.position
+    assert x.position.quantity==qty and x.account.futures.free_collateral==free
+    assert len([e for e in x.events if e['event']=='ENTRY_FILLED'])==1
+
+def test_partial_entry_retry_preserves_actual_exposure():
+    x=ExchangeSimulator(PolicyAccount(.6,'HOLD'))
+    p=make_plan(qty=.2)
+    x.submit_plan(p,at=T,filled_quantity=.1)
+    qty=x.position.quantity; free=x.account.futures.free_collateral
+    x.submit_plan(p,at=T)
+    assert x.position.quantity==qty and x.account.futures.free_collateral==free
+    assert len([e for e in x.events if e['event']=='ENTRY_PARTIALLY_FILLED'])==1
+
+def test_reused_plan_identity_with_changed_payload_is_rejected():
+    x=ExchangeSimulator(PolicyAccount(.6,'HOLD'))
+    x.submit_plan(make_plan(),at=T)
+    changed=make_plan()
+    changed=TradePlan(**{**changed.__dict__,'requested_quantity':.05})
+    with pytest.raises(ValueError,match='different plan content'):
+        x.submit_plan(changed,at=T+pd.Timedelta(minutes=1))
+    assert len([e for e in x.events if e['event']=='ENTRY_FILLED'])==1
