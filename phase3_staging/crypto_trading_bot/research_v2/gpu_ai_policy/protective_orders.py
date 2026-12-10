@@ -46,6 +46,14 @@ class TradePlan:
     plan_expiration_at: str
     risk_validation_status: str
     schema_version: str = "trade_plan.v3"
+    decision_reference_price: float | None = None
+    stop_distance_atr: float | None = None
+    take_profit_distance_atr: float | None = None
+    decision_time_atr: float | None = None
+
+    @property
+    def relative_protection(self) -> bool:
+        return all(v is not None for v in (self.stop_distance_atr, self.take_profit_distance_atr, self.decision_time_atr))
 
     def validate(self, execution_config: ExecutionCostConfig = FROZEN_EXECUTION_COSTS) -> None:
         if self.direction not in {"LONG", "SHORT", "WAIT"}:
@@ -66,10 +74,20 @@ class TradePlan:
             raise ValueError("entry and both protection levels are required")
         if min(self.entry_price, self.initial_stop_loss, self.initial_take_profit, self.requested_quantity) <= 0:
             raise ValueError("prices and quantity must be positive")
-        ordered = self.initial_stop_loss < self.entry_price < self.initial_take_profit if self.direction == "LONG" else self.initial_take_profit < self.entry_price < self.initial_stop_loss
+        reference = self.decision_reference_price if self.decision_reference_price is not None else self.entry_price
+        if self.relative_protection:
+            if min(self.stop_distance_atr, self.take_profit_distance_atr, self.decision_time_atr) <= 0:
+                raise ValueError("relative protection distances and decision ATR must be positive")
+            stop_distance = self.stop_distance_atr * self.decision_time_atr
+            tp_distance = self.take_profit_distance_atr * self.decision_time_atr
+            stop = reference - stop_distance if self.direction == "LONG" else reference + stop_distance
+            tp = reference + tp_distance if self.direction == "LONG" else reference - tp_distance
+        else:
+            stop, tp = self.initial_stop_loss, self.initial_take_profit
+        ordered = stop < reference < tp if self.direction == "LONG" else tp < reference < stop
         if not ordered:
             raise ValueError("protective prices violate direction ordering")
-        risk = abs(self.entry_price-self.initial_stop_loss)*self.requested_quantity + self.entry_price*self.requested_quantity*2*(execution_config.taker_fee_per_side+execution_config.slippage_per_side)
+        risk = abs(reference-stop)*self.requested_quantity + reference*self.requested_quantity*2*(execution_config.taker_fee_per_side+execution_config.slippage_per_side)
         if risk > self.maximum_planned_loss_usdt + 1e-10:
             raise ValueError("planned stop exceeds approved risk budget")
         if self.trigger_price_type not in {"SPOT_PRICE", "FUTURES_LAST_PRICE", "FUTURES_MARK_PRICE", "INDEX_PRICE"}:
@@ -170,10 +188,15 @@ class ExchangeSimulator:
         plan.validate(self.execution_config); self.trade_plan=plan; self._event(at,"TRADE_PLAN_CREATED",plan_id=plan.plan_id)
         self._event(at,"RISK_VALIDATED",status=plan.risk_validation_status)
         if plan.direction=="WAIT": return None
+        submitted_at = pd.Timestamp(at)
+        if submitted_at < pd.Timestamp(plan.available_at):
+            raise ValueError("trade plan is not available at submission time")
+        if submitted_at > pd.Timestamp(plan.plan_expiration_at):
+            raise ValueError("trade plan expired before entry submission")
         fill=float(entry_fill if entry_fill is not None else plan.entry_price)
         qty=float(filled_quantity if filled_quantity is not None else plan.requested_quantity)
-        if pd.Timestamp(at) > pd.Timestamp(plan.plan_expiration_at):
-            raise ValueError("trade plan expired before entry submission")
+        if qty <= 0 or qty > plan.requested_quantity + 1e-10:
+            raise ValueError("invalid actual fill quantity")
         pre_entry_equity=self.account.equity(fill)
         approved_loss=min(plan.maximum_planned_loss_usdt,pre_entry_equity*plan.maximum_planned_loss_fraction)
         side=1 if plan.direction=="LONG" else -1
@@ -181,7 +204,14 @@ class ExchangeSimulator:
         pos=self.account.futures.open_position("PRIMARY",side=side,time=pd.Timestamp(at),price=fill,margin=fill*qty/10,slippage=self.execution_config.slippage_per_side,fee_rate=self.execution_config.taker_fee_per_side,leverage=10,min_notional=0)
         pos.metadata["position_id"]=f"{plan.plan_id}:position:1"
         # Validate actual fill and all costs against the approved max loss before protection is treated as valid.
-        loss=abs(pos.average_entry-float(plan.initial_stop_loss))*pos.quantity + pos.average_entry*pos.quantity*2*(self.execution_config.taker_fee_per_side+self.execution_config.slippage_per_side)
+        if plan.relative_protection:
+            stop_distance = plan.stop_distance_atr * plan.decision_time_atr
+            tp_distance = plan.take_profit_distance_atr * plan.decision_time_atr
+            actual_stop = pos.average_entry - stop_distance if side > 0 else pos.average_entry + stop_distance
+            actual_tp = pos.average_entry + tp_distance if side > 0 else pos.average_entry - tp_distance
+        else:
+            actual_stop, actual_tp = float(plan.initial_stop_loss), float(plan.initial_take_profit)
+        loss=abs(pos.average_entry-actual_stop)*pos.quantity + pos.average_entry*pos.quantity*2*(self.execution_config.taker_fee_per_side+self.execution_config.slippage_per_side)
         if loss > approved_loss+1e-10:
             self.account.futures.close_position("PRIMARY",time=pd.Timestamp(at),price=fill,slippage=self.execution_config.slippage_per_side,fee_rate=self.execution_config.taker_fee_per_side,reason="RISK_FILL_REJECTED")
             self._event(at,"ENTRY_REJECTED",reason="ACTUAL_FILL_RISK")
@@ -189,7 +219,7 @@ class ExchangeSimulator:
         self.client_known_position_qty=pos.quantity
         self._event(at,"ENTRY_PARTIALLY_FILLED" if qty+1e-10<plan.requested_quantity else "ENTRY_FILLED",quantity=pos.quantity)
         self._event(at,"PROTECTION_PENDING",quantity=pos.quantity)
-        for kind,price,source in (("STOP_LOSS",plan.initial_stop_loss,"FUTURES_MARK_PRICE"),("TAKE_PROFIT",plan.initial_take_profit,"FUTURES_LAST_PRICE")):
+        for kind,price,source in (("STOP_LOSS",actual_stop,"FUTURES_MARK_PRICE"),("TAKE_PROFIT",actual_tp,"FUTURES_LAST_PRICE")):
             client_id=f"{plan.plan_id}:{pos.metadata['position_id']}:{kind}:1"
             if client_id in self._seen_client_ids: continue
             self._seen_client_ids.add(client_id)

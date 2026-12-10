@@ -49,14 +49,18 @@ for _,s in sc.iterrows():
     sid=s.scenario_id; direction=s.direction; entry_at=pd.Timestamp(s.entry_at); decision_at=pd.Timestamp(s.decision_at)
     er=row_at(entry_at)
     if er is None: continue
-    entry=float(er.futures_open); atr=float(s.atr_60m); side=1 if direction=='LONG' else -1
-    stop=entry-side*atr; tp=entry+side*2*atr; qty=.1
+    # Plan parameters use only the completed candle available at decision_at.
+    decision_row=row_at(decision_at-pd.Timedelta(minutes=1))
+    if decision_row is None: continue
+    reference=float(decision_row.futures_close); fill=float(er.futures_open)
+    atr=float(s.atr_60m); side=1 if direction=='LONG' else -1
+    stop=reference-side*atr; tp=reference+side*2*atr; qty=.1
     acct=PolicyAccount(.6,'HOLD'); sim=ExchangeSimulator(acct)
-    plan=TradePlan(sid,decision_at.isoformat(),entry_at.isoformat(),direction,'MARKET',entry,qty,stop,tp,20.,.2,'FUTURES_MARK_PRICE',(entry_at+pd.Timedelta(hours=12)).isoformat(),'APPROVED')
-    eq0=acct.equity(entry)
-    sim.submit_plan(plan,at=entry_at,entry_fill=entry,filled_quantity=qty)
+    plan=TradePlan(sid,decision_at.isoformat(),decision_at.isoformat(),direction,'MARKET',reference,qty,stop,tp,20.,.2,'FUTURES_MARK_PRICE',(entry_at+pd.Timedelta(hours=12)).isoformat(),'APPROVED',decision_reference_price=reference,stop_distance_atr=1.,take_profit_distance_atr=2.,decision_time_atr=atr)
+    eq0=acct.equity(fill)
+    sim.submit_plan(plan,at=entry_at,entry_fill=fill,filled_quantity=qty)
     if not sim.protected: raise RuntimeError(f'not protected {sid}')
-    scenarios.append({'scenario_id':sid,'direction':direction,'entry_at':entry_at.isoformat(),'entry_price':entry,'atr_60m':atr,'initial_stop_loss':stop,'initial_take_profit':tp,'quantity':qty,'protection_confirmed':True})
+    scenarios.append({'scenario_id':sid,'direction':direction,'entry_at':entry_at.isoformat(),'decision_reference_price':reference,'requested_entry_price':reference,'actual_fill_price':fill,'execution_at':entry_at.isoformat(),'entry_price':fill,'atr_60m':atr,'initial_stop_loss':next(o.trigger_price for o in sim.exchange_orders.values() if o.order_type=='STOP_LOSS'),'initial_take_profit':next(o.trigger_price for o in sim.exchange_orders.values() if o.order_type=='TAKE_PROFIT'),'quantity':qty,'protection_confirmed':True})
     end=entry_at+pd.Timedelta(hours=12)
     bars=raw.loc[(raw.index>=entry_at)&(raw.index<end)]
     event_snapshots=[]; controller=DynamicManagementController(sim)

@@ -114,3 +114,42 @@ def test_30_unprotected_exposure_and_marked_loss_are_measured():
     assert x.unprotected_exposure_seconds==120
     assert x.maximum_unprotected_notional>0 and x.resulting_unprotected_loss>0
     assert x.protection_confirmation_state=='REJECTED'
+
+
+def test_relative_plan_is_decision_time_fixed_but_protection_uses_actual_fill():
+    plan=make_plan(plan_id='causal-relative')
+    plan=TradePlan(**{**plan.__dict__,
+        'decision_reference_price':100.,
+        'stop_distance_atr':1.,
+        'take_profit_distance_atr':2.,
+        'decision_time_atr':5.})
+    frozen=(plan.initial_stop_loss,plan.initial_take_profit,plan.stop_distance_atr,plan.take_profit_distance_atr,plan.decision_time_atr)
+    a=ExchangeSimulator(PolicyAccount(.6,'HOLD'))
+    b=ExchangeSimulator(PolicyAccount(.6,'HOLD'))
+    a.submit_plan(plan,at=T,entry_fill=100.)
+    b.submit_plan(plan,at=T,entry_fill=102.)
+    assert frozen==(plan.initial_stop_loss,plan.initial_take_profit,plan.stop_distance_atr,plan.take_profit_distance_atr,plan.decision_time_atr)
+    sl_a=next(o.trigger_price for o in a.exchange_orders.values() if o.order_type=='STOP_LOSS')
+    sl_b=next(o.trigger_price for o in b.exchange_orders.values() if o.order_type=='STOP_LOSS')
+    tp_a=next(o.trigger_price for o in a.exchange_orders.values() if o.order_type=='TAKE_PROFIT')
+    tp_b=next(o.trigger_price for o in b.exchange_orders.values() if o.order_type=='TAKE_PROFIT')
+    assert sl_a==pytest.approx(a.position.average_entry-5.)
+    assert tp_a==pytest.approx(a.position.average_entry+10.)
+    assert sl_b==pytest.approx(b.position.average_entry-5.)
+    assert tp_b==pytest.approx(b.position.average_entry+10.)
+    assert sl_a!=sl_b and tp_a!=tp_b
+
+def test_trade_plan_rejects_submission_before_available_at():
+    plan=make_plan()
+    plan=TradePlan(**{**plan.__dict__,'available_at':(T+pd.Timedelta(minutes=1)).isoformat()})
+    x=ExchangeSimulator(PolicyAccount(.6,'HOLD'))
+    with pytest.raises(ValueError,match='not available'):
+        x.submit_plan(plan,at=T)
+    assert x.position is None and not x.orders
+
+def test_trade_plan_rejects_submission_after_expiration():
+    plan=make_plan()
+    x=ExchangeSimulator(PolicyAccount(.6,'HOLD'))
+    with pytest.raises(ValueError,match='expired'):
+        x.submit_plan(plan,at=T+pd.Timedelta(hours=2))
+    assert x.position is None and not x.orders
