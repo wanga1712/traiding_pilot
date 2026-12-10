@@ -1,0 +1,128 @@
+{
+  "accounting": {
+    "equivalence_max_terminal_equity_spread_usdt": 0.0,
+    "failures": 0,
+    "max_abs_residual_usdt": 1.4210854715202004e-14
+  },
+  "artifact_hashes": {
+    "connectivity_state_tests_v3.json": "5d0100d3ea5026e114b188e23bfd72191055465087a76be0bebfaec779537c67",
+    "exchange_execution_contract_v3.json": "324b57e9cfb12e54e309007653d3eaafe1fb22a27795b7518321fd025b4e6198",
+    "protection_failure_scenarios_v3.json": "78a410a34db6c13b9a7676e6b33e56d05b31a4503286d3ac34bb5b7ad015fea9",
+    "protective_order_accounting_v3.json": "384b2b92420bcc738aa875bc5c2ba6cff6bf733f6486f33634b2138bcdc5cbae",
+    "protective_order_execution_trace_v3.parquet": "62bff534a292877360debdac1b27875f55be6ddcb6013427af3150dcba38c841",
+    "protective_order_historical_sample_v3.parquet": "8e04c4ac1dbbf8a306f951c9abc4f402894563096b3381a5df109b09c57f4789",
+    "protective_order_lifecycle_tests_v3.json": "b538c7ba10cf1770d12f4b77d5e9c9e717b36f737a3b8eaf1f2f0265a7716e9f",
+    "protective_order_schema_v3.json": "6ca00d88b04934ed0629707fb40c457d2a27aae12c7d4f89a2cf1fa6696384f2",
+    "trade_plan_spec_v3.json": "14e238815955a3078ef943970529b445dc8ea707f868db30751956b86f842f8f"
+  },
+  "artifacts": {
+    "connectivity_state_tests_v3.json": {
+      "bytes": 449,
+      "sha256": "5d0100d3ea5026e114b188e23bfd72191055465087a76be0bebfaec779537c67"
+    },
+    "exchange_execution_contract_v3.json": {
+      "bytes": 1412,
+      "sha256": "324b57e9cfb12e54e309007653d3eaafe1fb22a27795b7518321fd025b4e6198"
+    },
+    "protection_failure_scenarios_v3.json": {
+      "bytes": 863,
+      "sha256": "78a410a34db6c13b9a7676e6b33e56d05b31a4503286d3ac34bb5b7ad015fea9"
+    },
+    "protective_order_accounting_v3.json": {
+      "bytes": 1306,
+      "sha256": "384b2b92420bcc738aa875bc5c2ba6cff6bf733f6486f33634b2138bcdc5cbae"
+    },
+    "protective_order_execution_trace_v3.parquet": {
+      "bytes": 8581,
+      "sha256": "62bff534a292877360debdac1b27875f55be6ddcb6013427af3150dcba38c841"
+    },
+    "protective_order_historical_sample_v3.parquet": {
+      "bytes": 23658,
+      "sha256": "8e04c4ac1dbbf8a306f951c9abc4f402894563096b3381a5df109b09c57f4789"
+    },
+    "protective_order_lifecycle_tests_v3.json": {
+      "bytes": 1628,
+      "sha256": "b538c7ba10cf1770d12f4b77d5e9c9e717b36f737a3b8eaf1f2f0265a7716e9f"
+    },
+    "protective_order_schema_v3.json": {
+      "bytes": 747,
+      "sha256": "6ca00d88b04934ed0629707fb40c457d2a27aae12c7d4f89a2cf1fa6696384f2"
+    },
+    "trade_plan_spec_v3.json": {
+      "bytes": 1427,
+      "sha256": "14e238815955a3078ef943970529b445dc8ea707f868db30751956b86f842f8f"
+    }
+  },
+  "base_commit": "384a941f129ebcaf229b60f1050adf083bfc596d",
+  "counts": {
+    "ambiguous_count": 0,
+    "connected_branches": 32,
+    "disconnected_branches": 32,
+    "fill_count": 96,
+    "liquidation_count": 0,
+    "long_scenarios": 16,
+    "model_disabled_branches": 32,
+    "scenario_branches": 96,
+    "short_scenarios": 16,
+    "trigger_count": 96,
+    "unique_scenarios": 32
+  },
+  "external_recapitalization_count": 0,
+  "historical_rows": {
+    "funding": 1098,
+    "market_1m": 525734
+  },
+  "historical_source_window": "2020 DEVELOPMENT only",
+  "implementation_commit": "5e328016cd19027d25324a672d9932d7bfe9c0dd",
+  "implementation_final_head": "5e328016cd19027d25324a672d9932d7bfe9c0dd",
+  "implementation_reconciliation_commit": "fc6b555fd2e11d6a9c189644d0db4777fb059a44",
+  "implementation_worktree_head_before_final_commit": "fc6b555fd2e11d6a9c189644d0db4777fb059a44",
+  "live_trading": false,
+  "model_training_count": 0,
+  "oos_access_count": 0,
+  "peak_memory_bytes": null,
+  "peak_memory_note": "historical sample process peak RSS was not captured by initial run; host-level memory peak not attributed to this process",
+  "preserved_uncommitted_patch_sha256": "803f35202404c4409d4cea7506ee022170cafed4771a54aff975f575126d52d8",
+  "protection_gaps": {
+    "max_unknown_seconds": 0.0,
+    "max_unprotected_notional": 0.0,
+    "max_unprotected_seconds": 0.0
+  },
+  "real_exchange_api_requests": 0,
+  "research_spec_commit": "21d0cc8d71d4d38711484a3c41d4b0a972a3659a",
+  "resource_limits_memory_high_bytes": 10737418240,
+  "resource_limits_memory_max_bytes": 12884901888,
+  "run2_2021_access_count": 0,
+  "runtime_seconds": 22.750661329831928,
+  "schema_version": "stage04c_manifest_v3",
+  "source_hashes": {
+    "connectivity_state.py": "b14699df193dd967f602d9c05292c044f0d68b7954df8d4b8274c64c1a4cf8c7",
+    "protective_order_tests.py": "171bbbfc8bc08d27927cf86842ff74d8bd6b54d56460d8f62a166fe6185721a0",
+    "protective_orders.py": "3b085282e33dde4c78f33f36a20e0ff26d1961b1ef1c5d358812eaf68bf0b714",
+    "research_spec_commit": "21d0cc8d71d4d38711484a3c41d4b0a972a3659a",
+    "roadmap.md": "b98f3fb06a685291ef96dad0f177e3032088344a4db5be0f8cf4c00ad9704e3c",
+    "trade_plan_spec_v3.json": "1381887a3dd266c67789eb34788a7c75e034f7d658fdb0a23ca6c7ed3079c6da",
+    "wip_report.md": "dca35c2d9f14dd2c161a1bf37d93b8088613d192fb222cf48dd896e55e0c4a53"
+  },
+  "specification_revision_commit": "21d0cc8d71d4d38711484a3c41d4b0a972a3659a",
+  "stage": "04C-EXCHANGE-NATIVE-PROTECTIVE-ORDERS",
+  "verification": {
+    "duplicate_order_count": 0,
+    "external_recapitalization_count": 0,
+    "full_root_pytest": "collection blocked by unavailable dash dependency in legacy test_trading_run_v1.py",
+    "historical_accounting_failures": 0,
+    "historical_branches": 96,
+    "historical_max_accounting_residual_abs_usdt": 1.4210854715202004e-14,
+    "historical_scenarios": 32,
+    "historical_terminal_equity_spread_across_connectivity_modes_usdt": 0.0,
+    "max_unprotected_notional_usdt": 0.0,
+    "package_regression_tests_passed": 97,
+    "peak_memory_bytes": "not captured; shared-host limits documented as MemoryHigh=10G, MemoryMax=12G",
+    "peak_memory_measurement": "not captured; 10G/12G cgroup limits respected",
+    "protective_order_tests_passed": 30,
+    "unintended_position_reversal_count": 0,
+    "unknown_protection_duration_max_seconds": 0.0,
+    "unprotected_exposure_duration_max_seconds": 0.0,
+    "unsupported_trigger_scenarios": 0
+  }
+}

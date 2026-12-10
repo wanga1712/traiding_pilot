@@ -1,0 +1,72 @@
+{
+  "schema_version": "stage04d_manifest_v3",
+  "stage": "04D-DYNAMIC-TRADE-PLAN-MANAGEMENT",
+  "status": "HISTORICAL_VERIFICATION_COMPLETE",
+  "baseline_head": "46f4b2a6ccd5e3692ad9445fedbdf2764fa5b482",
+  "historical_execution_started": true,
+  "historical_status": "PASS_MEASURED_SAMPLE",
+  "historical_scope": "2020 DEVELOPMENT only",
+  "verified_model_features_preserved": 81,
+  "new_management_features": 27,
+  "historical_scenarios": 32,
+  "management_events": 89,
+  "management_decision_groups": 63,
+  "feasible_actions": 324,
+  "candidate_actions": 378,
+  "executed_counterfactual_branches": 324,
+  "event_type_counts": {
+    "PROFIT_GIVEBACK": 52,
+    "STOP_LOSS_APPROACH": 17,
+    "MATERIAL_PRICE_MOVEMENT": 13,
+    "TAKE_PROFIT_APPROACH": 7
+  },
+  "events_target": 64,
+  "event_target_note": "Collect every causally accepted event until protective exit or the frozen 12-hour window ends; no per-scenario event cap.",
+  "market_source_gate": "PASS",
+  "source_hashes": {
+    "combined": "7ce4044ff159c87251650a98925ee4519dfc06745a9e2810b39e86bcc8f9f3c0",
+    "funding": "d40566ab8331ef9756d08a6c1ed67f880da02550b226c8e18083f4b9d46e8654"
+  },
+  "implementation_hashes": {
+    "runner": "539436c69680c98c5aa39b754ae75b271a1af0a5e6295dbbed726b5dffc169ad",
+    "dynamic_management": "65cf6196ca47d87e6826dbd57e1187a93797e02539c025194a69d24596c591b6",
+    "protective_orders": "b5f257c6e7f90ff3d16e74236b1bd4b400c4622706e2b16c6c0bbe89aaa2924c",
+    "config": "7970bf7f8bd9d5c13361a5f61a54d268c2bf7e0e60c0dc9155e76d44b42c3ee9"
+  },
+  "runtime_seconds": 6.653623637044802,
+  "peak_rss_kb": 1130472,
+  "accounting": {
+    "scenario_count": 32,
+    "event_count": 89,
+    "branch_count": 324,
+    "accounting_failure_count": 0,
+    "max_accounting_residual_abs_usdt": 1.4210854715202004e-14,
+    "external_recapitalization_count": 0,
+    "unintended_position_reversal_count": 0,
+    "protective_order_overexecution_count": 0,
+    "duplicate_order_count": 0,
+    "max_protection_gap_seconds": 0.0
+  },
+  "test_count": 122,
+  "oos_access_count": 0,
+  "run2_2021_access_count": 0,
+  "model_training_count": 0,
+  "real_exchange_api_requests": 0,
+  "live_trading": false,
+  "next_stage_started": false,
+  "artifact_hashes": {
+    "dynamic_management_spec_v3.json": "90ea46238a832d12ee22a93b541766b5fcc73b3edf89487fd05154a7475ee445",
+    "execution_config_regression_v3.json": "6f70d3760719c90b1fbaf4a972cc09486a17b8eb8d4e451052bb3ae596384a6b",
+    "management_accounting_v3.json": "c3611da315bccee399e461994ea1166bacf211ef5439510e2fcbe53e2df60faf",
+    "management_action_feasibility_v3.parquet": "56645891761aac438016d28e8a01a729146559534fec606cad095030479657bb",
+    "management_action_schema_v3.json": "a542df2186f77cb42537430a63e8dd21d721a28669413a5ca3b8a1fc145c4b0f",
+    "management_event_spec_v3.json": "c4ad23d1c10815885888b1c640bacf76d248294c348d251cfe0b4e2cc2edd035",
+    "management_event_trace_v3.parquet": "1d7c4857160280260cede9bbce0327c2e059bd72b580008e6e0afe1eb170e17c",
+    "management_feature_registry_v3.parquet": "b5ae10804fe03777e8558f3d113e288836dc61202d8ffbcb2ed4a678b66feb01",
+    "management_historical_scenarios_v3.parquet": "8a8ff5a420f14d898e4f8a5c0b6ea05d405d2bbf3268e39f09bdf3df987b2d50",
+    "management_safety_tests_v3.json": "086092072812c00a15ad5c178ac96cedd74b91ba714d09ca66dd0e5e6029d591",
+    "management_sample_outcomes_v3.parquet": "584331839f113f5527c15a9239994c887dd50bcd4e4885673bfe96c8c90d1bb4",
+    "stage04c_market_source_reconciliation_v3.json": "eb19c3ba6a819bd2ed18ad2f8025bbae16238806b6abd4809396c8ee7d186506",
+    "stage04d_market_source_manifest_v3.json": "e8e7e2f3e62256e783e833c9c1ebb57ebda3e0637514d054590e9e069ecdd14a"
+  }
+}
