@@ -1,0 +1,150 @@
+{
+  "accounting_and_safety": {
+    "accounting_failure_count": 0,
+    "branch_count": 178,
+    "duplicate_order_count": 0,
+    "event_count": 49,
+    "external_recapitalization_count": 0,
+    "max_accounting_residual_abs_usdt": 1.4210854715202004e-14,
+    "max_protection_gap_seconds": 0.0,
+    "protective_order_overexecution_count": 0,
+    "scenario_count": 32,
+    "unintended_position_reversal_count": 0
+  },
+  "artifact_hashes": {
+    "execution_config_regression_v3.json": "6f70d3760719c90b1fbaf4a972cc09486a17b8eb8d4e451052bb3ae596384a6b",
+    "management_accounting_v3.json": "a6141524dcb317f7960fd69f9961f87c55523ea8502ef8753b7c4407f3f21e14",
+    "management_action_feasibility_v3.parquet": "c054193ff8336db03d264e41a3556508c4f4e6e2c8dd91403d566281701774d0",
+    "management_action_schema_v3.json": "a542df2186f77cb42537430a63e8dd21d721a28669413a5ca3b8a1fc145c4b0f",
+    "management_event_spec_v3.json": "c4ad23d1c10815885888b1c640bacf76d248294c348d251cfe0b4e2cc2edd035",
+    "management_event_trace_v3.parquet": "c0ab93eb671fb15cbbb2e8e7f4c5912964ea611c8b641aa747cee72cd017c92f",
+    "management_feature_registry_v3.parquet": "b5ae10804fe03777e8558f3d113e288836dc61202d8ffbcb2ed4a678b66feb01",
+    "management_historical_scenarios_v3.parquet": "8a8ff5a420f14d898e4f8a5c0b6ea05d405d2bbf3268e39f09bdf3df987b2d50",
+    "management_safety_tests_v3.json": "5f892f7422bc89b9d9af1ef52abde13f9375b19a172b9ef4ecb404f8bf1eb173",
+    "management_sample_outcomes_v3.parquet": "de1ddf4cea924331b86556a0147c2938eb7674853acc0a2f2e4fd7039795bffa",
+    "stage04c_market_source_reconciliation_v3.json": "eb19c3ba6a819bd2ed18ad2f8025bbae16238806b6abd4809396c8ee7d186506",
+    "stage04d_market_source_manifest_v3.json": "e8e7e2f3e62256e783e833c9c1ebb57ebda3e0637514d054590e9e069ecdd14a"
+  },
+  "artifact_root": "/var/tmp/traiding_pilot_ui_workspace/counterfactual_action_value_v2/stage04d_dynamic_management_v3",
+  "configuration_repair_commit": "46f4b2a6ccd5e3692ad9445fedbdf2764fa5b482",
+  "execution_costs": {
+    "baseline_tests_passed": 121,
+    "nondefault_regression_test": "PASS",
+    "slippage_per_side": 0.0002,
+    "source": "Stage04C frozen config",
+    "taker_fee_per_side": 0.0005
+  },
+  "frozen_spec_sha256": "90ea46238a832d12ee22a93b541766b5fcc73b3edf89487fd05154a7475ee445",
+  "historical_sample": {
+    "candidate_actions": 210,
+    "decision_groups": 35,
+    "event_trigger_records": 49,
+    "event_types": {
+      "MATERIAL_PRICE_MOVEMENT": 8,
+      "PROFIT_GIVEBACK": 28,
+      "STOP_LOSS_APPROACH": 10,
+      "TAKE_PROFIT_APPROACH": 3
+    },
+    "executed_branches": 178,
+    "executed_by_action": {
+      "ADJUST_TP": 35,
+      "EXIT_MARKET": 35,
+      "HOLD": 35,
+      "REDUCE_25_PERCENT": 35,
+      "REDUCE_50_PERCENT": 35,
+      "TIGHTEN_SL": 3
+    },
+    "feasible_actions": 178,
+    "initial_protected_scenarios": 32,
+    "liquidations_across_counterfactual_branches": 0,
+    "long_scenarios": 16,
+    "period": "2020 DEVELOPMENT only",
+    "protection_fills_across_counterfactual_branches": {
+      "stop_loss": 78,
+      "take_profit": 51
+    },
+    "sample_limit": "64 genuine management events were targeted where available; 49 event trigger records (35 decision groups) existed in this frozen 32-scenario sample before positions exited. No synthetic events were added.",
+    "short_scenarios": 16,
+    "unique_event_ids": 40
+  },
+  "host": "sergey-System-Product-Name",
+  "implementation": {
+    "config_sha256": "7970bf7f8bd9d5c13361a5f61a54d268c2bf7e0e60c0dc9155e76d44b42c3ee9",
+    "dynamic_management_sha256": "d387ef819c8be9596a57db59fe9759aec9b8dc68d44126110867be49b5ea518c",
+    "protective_orders_sha256": "b5f257c6e7f90ff3d16e74236b1bd4b400c4622706e2b16c6c0bbe89aaa2924c",
+    "runner_path": "phase3_staging/scripts/run_stage04d_historical_verification.py",
+    "runner_sha256": "14fcf0ed30d56c37d0df6bf6eeb60a0d3a074e1492ee135bbe7b580d7eb1bca4"
+  },
+  "market_source": {
+    "acquisition_code_path": "/var/tmp/traiding_pilot_ui_workspace/capital_growth_experiment_v1/code/crypto_trading_bot/research_v2/capital_growth/data.py",
+    "acquisition_code_sha256": "d5801c413c5d5995fafa09e57cac9397d0ce48cd3149cd40a487452c9e0c5347",
+    "dataset_path": "/var/tmp/traiding_pilot_ui_workspace/capital_growth_experiment_v1/data/ETHUSDT_1m_combined.parquet",
+    "dataset_sha256": "7ce4044ff159c87251650a98925ee4519dfc06745a9e2810b39e86bcc8f9f3c0",
+    "exchange": "Binance USD-M Futures",
+    "funding_path": "/var/tmp/traiding_pilot_ui_workspace/capital_growth_experiment_v1/data/funding_ETHUSDT.parquet",
+    "funding_sha256": "d40566ab8331ef9756d08a6c1ed67f880da02550b226c8e18083f4b9d46e8654",
+    "futures_last_columns": [
+      "futures_open",
+      "futures_high",
+      "futures_low",
+      "futures_close"
+    ],
+    "futures_non_null": 525734,
+    "instrument": "ETHUSDT",
+    "mark_columns": [
+      "mark_open",
+      "mark_high",
+      "mark_low",
+      "mark_close"
+    ],
+    "mark_non_null": 525734,
+    "market_rows": 525734,
+    "period_end_exclusive": "2021-01-01T00:00:00Z",
+    "period_start": "2020-01-01T00:00:00Z",
+    "provenance": "acquisition implementation calls Binance USD-M /fapi/v1/klines and /fapi/v1/markPriceKlines; source manifest hashes match.",
+    "timestamp_duplicates": 0,
+    "timestamp_gaps": 10
+  },
+  "scope_guards": {
+    "external_recapitalization_count": 0,
+    "live_trading": false,
+    "model_training_count": 0,
+    "next_stage_started": false,
+    "oos_access_count": 0,
+    "real_exchange_api_requests": 0,
+    "run2_2021_access_count": 0
+  },
+  "stage": "04D-B-CONFIGURATION-AND-MARKET-DATA-REPAIR",
+  "stage04c_reconciliation": {
+    "mark_provenance": "genuine Binance USD-M Mark Price candle acquisition implementation verified",
+    "original_stage04c_per_run_source_hash_present": false,
+    "reason": "preserve Stage04C evidence unchanged; original run artifacts do not bind each historical output to source SHA/input hash.",
+    "recovered_source_path": "/var/tmp/traiding_pilot_ui_workspace/capital_growth_experiment_v1/data/ETHUSDT_1m_combined.parquet",
+    "source_sha256": "7ce4044ff159c87251650a98925ee4519dfc06745a9e2810b39e86bcc8f9f3c0",
+    "stage04c_claimed_connectivity_branches": 96,
+    "stage04c_claimed_scenarios": 32,
+    "stage04c_revalidation_required": true,
+    "stage04c_sl_executions": 57,
+    "stage04c_tp_executions": 39
+  },
+  "starting_head": "46f4b2a6ccd5e3692ad9445fedbdf2764fa5b482",
+  "status": "HISTORICAL_VERIFICATION_COMPLETE_WITH_MEASURED_SAMPLE_LIMIT",
+  "tests": {
+    "command": "PYTHONPATH=phase3_staging python -m pytest -q phase3_staging/tests/gpu_ai_policy",
+    "failed": 0,
+    "passed": 121,
+    "warnings": 16
+  },
+  "user": "sergey",
+  "verification": {
+    "decision_timing": "completed observed minute; action at next available minute open; subsequent OHLC processed after action",
+    "feature_count_preserved": 81,
+    "management_snapshot_branches_independent": true,
+    "market_source_gate": "PASS",
+    "new_management_features": 27,
+    "peak_rss_kb": 1178792,
+    "runtime_seconds": 5.929205854889005,
+    "stage04c_artifacts_modified": false
+  },
+  "worktree": "/home/sergey/projects/traiding_pilot_stage04c_clean"
+}
