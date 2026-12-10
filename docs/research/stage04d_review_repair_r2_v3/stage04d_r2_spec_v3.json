@@ -1,0 +1,52 @@
+{
+  "schema_version": "stage04d_review_repair_r2_spec_v3",
+  "wip": "TRADING-PILOT-COUNTERFACTUAL-ACTION-VALUE-LEARNING-1",
+  "stage": "04D-R2-SAFETY-LEDGER-AND-FULL-REVALIDATION",
+  "specification_frozen_before_new_historical_outcomes": true,
+  "baseline_commit": "d230096d3f625da00d7babd4dab151a5c95abafb",
+  "scope": {
+    "safety_ledger": ["event identity", "order identity", "position transitions", "risk before/after", "capital/margin before/after", "execution costs", "funding", "protection gaps"],
+    "action_outcomes": ["EXECUTED", "PARTIALLY_EXECUTED", "REJECTED", "NO_FILL", "NOT_EXECUTED", "NO_ACTION_REQUIRED"],
+    "snapshot": "strict versioned serialized snapshot with all execution-critical state; explicit migration only",
+    "management": "submission-time guards, client/exchange separation, causal features and idempotent market-event replay",
+    "market": "verified Binance USD-M ETHUSDT 2020 DEVELOPMENT source; separated spot/last/mark and spot/futures volumes; prior-completed-futures-volume liquidity proxy",
+    "historical": "corrected Stage 04C 32-scenario/96-connectivity-branch revalidation first; then Stage 04D 32-scenario counterfactual management revalidation"
+  },
+  "frozen_constraints": {
+    "stage04c_scenarios": {"long": 16, "short": 16},
+    "connectivity_modes": ["CONNECTED", "MODEL_DISABLED_AFTER_PROTECTION", "DISCONNECTED_12H_AFTER_PROTECTION"],
+    "stage04d_initial_scenarios": 32,
+    "stage04d_management_events_target": 64,
+    "management_actions": ["HOLD", "EXIT_MARKET", "REDUCE_25_PERCENT", "REDUCE_50_PERCENT", "TIGHTEN_SL", "ADJUST_TP"],
+    "sl_distance_atr": 1,
+    "tp_distance_atr": 2,
+    "historical_period": "2020-01-01 inclusive to 2021-01-01 exclusive",
+    "liquidity_proxy": "frozen prior completed futures base volume proxy, applied consistently to entry, reduction and protective execution",
+    "no_silent_gap_bridging": true,
+    "no_parameter_optimization": true
+  },
+  "mandatory_gates": {
+    "accounting_failure_count": 0,
+    "max_accounting_residual_abs_usdt": 1e-8,
+    "protective_overexecution_count": 0,
+    "external_recapitalization_count": 0,
+    "invalid_risk_increase_count": 0,
+    "unintended_position_reversal_count": 0,
+    "duplicate_execution_count": 0,
+    "duplicate_funding_count": 0,
+    "false_protection_confirmations": 0,
+    "missing_feature_rows": 0,
+    "duplicate_feature_rows": 0,
+    "orphan_outcome_rows": 0,
+    "negative_controls": "all invariant detectors must detect injected violations"
+  },
+  "execution_policy": {
+    "stage04c_before_stage04d": true,
+    "full_historical_execution_only_after_all_repairs_tests_and_deterministic_safety_gates_pass": true,
+    "preserve_prior_evidence": true,
+    "no_2021_run2_or_oos": true,
+    "no_model_training": true,
+    "no_real_exchange_requests_or_live_trading": true,
+    "no_stage04e_or_stage04f": true
+  }
+}
