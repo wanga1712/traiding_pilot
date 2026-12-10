@@ -240,3 +240,32 @@ def test_v3_snapshot_deep_copies_mutable_event_and_order_state():
     snap["client_known_order_state"].clear()
     snap["protective_orders"][0]["quantity"]=999
     assert x.events==before_events and x.client_known==before_client and all(o.quantity!=999 for o in x.orders.values())
+
+
+def test_triggered_stop_remains_executable_after_zero_liquidity_and_reversal():
+    x=sim(); bar(x,1,94,liquidity_quantity=0)
+    sl=next(o for o in x.exchange_orders.values() if o.order_type=="STOP_LOSS")
+    assert sl.order_status==OrderStatus.TRIGGERED.value and sl.triggered_quantity>0 and sl.executed_quantity==0 and sl.remaining_quantity==pytest.approx(sl.quantity)
+    tr=bar(x,2,100,liquidity_quantity=.1)
+    assert tr["reason"]=="STOP_LOSS" and x.position is None and sl.order_status==OrderStatus.FILLED.value and sl.executed_quantity>0 and sl.remaining_quantity==pytest.approx(0)
+
+def test_partial_protective_fill_tracks_remaining_and_resizes_sibling():
+    x=sim(); initial=x.position.quantity; tr=bar(x,1,94,liquidity_quantity=.04)
+    sl=next(o for o in x.exchange_orders.values() if o.order_type=="STOP_LOSS")
+    tp=next(o for o in x.exchange_orders.values() if o.order_type=="TAKE_PROFIT")
+    assert tr["reason"]=="STOP_LOSS" and 0<tr["quantity"]<initial
+    assert sl.order_status==OrderStatus.PARTIALLY_FILLED.value
+    assert sl.executed_quantity==pytest.approx(tr["quantity"]) and sl.remaining_quantity==pytest.approx(x.position.quantity)
+    assert tp.order_status==OrderStatus.ACCEPTED.value and tp.quantity==pytest.approx(x.position.quantity)
+    bar(x,2,100,liquidity_quantity=1)
+    assert x.position is None and sl.order_status==OrderStatus.FILLED.value and tp.order_status==OrderStatus.CANCELLED.value
+    assert sl.executed_quantity<=initial+1e-10
+
+def test_triggered_partial_order_does_not_repeat_after_sibling_exit():
+    x=sim(); bar(x,1,94,liquidity_quantity=.04)
+    sl=next(o for o in x.exchange_orders.values() if o.order_type=="STOP_LOSS")
+    qty=sl.executed_quantity
+    # The already accepted sibling cannot execute enough exposure twice; the triggered stop wins on next event.
+    bar(x,2,100,liquidity_quantity=1)
+    assert x.position is None and sl.executed_quantity>=qty and sl.remaining_quantity==pytest.approx(0)
+    assert all(o.order_status in {OrderStatus.FILLED.value,OrderStatus.CANCELLED.value} for o in x.exchange_orders.values())

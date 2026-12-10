@@ -115,11 +115,16 @@ class ProtectiveOrder:
     order_status: str = OrderStatus.PENDING_SUBMISSION.value
     requested_stop_price: float | None = None
     replacement_of: str | None = None
+    triggered_quantity: float = 0.0
+    executed_quantity: float = 0.0
+    remaining_quantity: float | None = None
+    triggered_execution_price: float | None = None
 
     def __post_init__(self):
         if self.order_type not in {"STOP_LOSS", "TAKE_PROFIT"}: raise ValueError("invalid protective order type")
         if not self.reduce_only: raise ValueError("protective orders must be reduce-only")
         if self.quantity <= 0 or self.trigger_price <= 0: raise ValueError("invalid protective order size/price")
+        if self.remaining_quantity is None: self.remaining_quantity = float(self.quantity)
 
 @dataclass
 class ExchangeSimulator:
@@ -158,7 +163,7 @@ class ExchangeSimulator:
     def protected(self) -> bool:
         p=self.position
         if p is None: return True
-        active=[o for o in self.exchange_orders.values() if o.order_status==OrderStatus.ACCEPTED.value and o.position_id==self.position_id]
+        active=[o for o in self.exchange_orders.values() if o.order_status in {OrderStatus.ACCEPTED.value, OrderStatus.TRIGGERED.value, OrderStatus.PARTIALLY_FILLED.value} and o.position_id==self.position_id]
         return all(any(o.order_type==kind and abs(o.quantity-p.quantity)<=1e-10 for o in active) for kind in ("STOP_LOSS","TAKE_PROFIT"))
 
     @property
@@ -320,9 +325,12 @@ class ExchangeSimulator:
         last_low=last if futures_last_low is None else float(futures_last_low)
         last_high=last if futures_last_high is None else float(futures_last_high)
         liq_touched=(pos.side>0 and mark_low<=liq) or (pos.side<0 and mark_high>=liq)
-        active=[o for o in self.exchange_orders.values() if o.order_status==OrderStatus.ACCEPTED.value and o.position_id==self.position_id]
+        active=[o for o in self.exchange_orders.values() if o.order_status in {OrderStatus.ACCEPTED.value, OrderStatus.TRIGGERED.value, OrderStatus.PARTIALLY_FILLED.value} and o.position_id==self.position_id]
         triggered=[]
         for o in active:
+            if o.order_status in {OrderStatus.TRIGGERED.value, OrderStatus.PARTIALLY_FILLED.value} and o.triggered_at is not None:
+                triggered.append((o, float(last_open)))
+                continue
             if o.trigger_price_type=="FUTURES_MARK_PRICE":
                 px=m; source_low=mark_low; source_high=mark_high
             elif o.trigger_price_type=="FUTURES_LAST_PRICE":
@@ -354,35 +362,46 @@ class ExchangeSimulator:
         if sl and tp:
             self.ambiguous_count+=1; self._event(t,"AMBIGUOUS_INTRABAR",primary="STOP_LOSS_FIRST",alternatives=["STOP_LOSS","TAKE_PROFIT"])
         if not triggered: return None
-        order,execution=sorted(triggered,key=lambda x: (x[0].order_type!="STOP_LOSS",x[0].order_id))[0]
-        order.order_status=OrderStatus.TRIGGERED.value; order.triggered_at=self._time(t); self._event(t,"PROTECTIVE_ORDER_TRIGGERED",order_id=order.order_id,trigger_price=order.trigger_price)
+        # Select a previously triggered order first, otherwise use frozen SL-first
+        # ambiguity convention. Only one reduce-only order executes per market event.
+        order,execution=sorted(triggered,key=lambda x: (x[0].triggered_at is None, x[0].order_type!="STOP_LOSS",x[0].order_id))[0]
+        if order.triggered_at is None:
+            order.order_status=OrderStatus.TRIGGERED.value; order.triggered_at=self._time(t); order.triggered_quantity=float(order.remaining_quantity or 0.0); order.triggered_execution_price=float(execution); self._event(t,"PROTECTIVE_ORDER_TRIGGERED",order_id=order.order_id,trigger_price=order.trigger_price,quantity=order.triggered_quantity)
         # Stop gap uses the actual first eligible futures-last open; other intrabar
         # stops use the conservative adverse executable extreme, never the stop price by fiat.
         if liquidity_quantity is not None and liquidity_quantity<=0:
-            order.order_status=OrderStatus.PARTIALLY_FILLED.value; self._event(t,"PROTECTIVE_FILL_DEFERRED",reason="NO_LIQUIDITY"); return None
-        quantity=min(order.quantity,pos.quantity,liquidity_quantity if liquidity_quantity is not None else pos.quantity)
+            self._event(t,"PROTECTIVE_FILL_DEFERRED",reason="NO_LIQUIDITY",remaining_quantity=order.remaining_quantity); return None
+        quantity=min(float(order.remaining_quantity or 0.0),pos.quantity,liquidity_quantity if liquidity_quantity is not None else pos.quantity)
+        if quantity<=1e-12:
+            self._cancel_siblings(t); return None
         fraction=quantity/pos.quantity
         trade=self.account.futures.reduce_position("PRIMARY",time=t,price=execution,fraction=fraction,slippage=self.execution_config.slippage_per_side,fee_rate=self.execution_config.taker_fee_per_side,reason=order.order_type)
-        self.account.trades.append(trade); order.order_status=OrderStatus.FILLED.value if self.position is None else OrderStatus.PARTIALLY_FILLED.value; order.executed_at=self._time(t)
+        self.account.trades.append(trade); order.executed_quantity+=float(trade["quantity"]); order.remaining_quantity=max(0.0,float(order.remaining_quantity or 0.0)-float(trade["quantity"])); order.order_status=OrderStatus.FILLED.value if order.remaining_quantity<=1e-10 or self.position is None else OrderStatus.PARTIALLY_FILLED.value; order.executed_at=self._time(t)
         self._event(t,"PROTECTIVE_ORDER_FILLED",order_id=order.order_id,execution_price=trade["exit_fill"],quantity=trade["quantity"],slippage=abs(execution-trade["exit_fill"]),realized_loss=max(0,-trade["net_pnl"]))
         if self.position is None: self._cancel_siblings(t)
         else: self._resize_orders(t)
         if self.connectivity==Connectivity.CONNECTED:
             self.client_known_position_qty=0.0 if self.position is None else self.position.quantity
+            self.client_known[order.order_id]=order.order_status
         if not self.protected and self.position is None:
             self.resulting_unprotected_loss=max(0.0,-float(trade.get("net_pnl",0.0)))
         return trade
 
     def _cancel_siblings(self,t):
         for o in self.exchange_orders.values():
-            if o.order_status in {OrderStatus.ACCEPTED.value,OrderStatus.PARTIALLY_FILLED.value}:
+            if o.order_status in {OrderStatus.ACCEPTED.value,OrderStatus.TRIGGERED.value,OrderStatus.PARTIALLY_FILLED.value}:
                 o.order_status=OrderStatus.CANCELLED.value; self._event(t,"SIBLING_ORDER_CANCELLED",order_id=o.order_id)
     def _resize_orders(self,t):
         qty=0 if self.position is None else self.position.quantity
         for o in self.exchange_orders.values():
-            if o.order_status in {OrderStatus.ACCEPTED.value,OrderStatus.PARTIALLY_FILLED.value}:
-                o.quantity=qty
-                if qty>0: o.order_status=OrderStatus.ACCEPTED.value
+            if o.order_status==OrderStatus.ACCEPTED.value:
+                o.quantity=qty; o.remaining_quantity=qty
+            elif o.order_status in {OrderStatus.TRIGGERED.value,OrderStatus.PARTIALLY_FILLED.value}:
+                o.remaining_quantity=min(float(o.remaining_quantity or 0.0),qty)
+                if o.remaining_quantity<=1e-10:
+                    o.order_status=OrderStatus.FILLED.value
+                else:
+                    o.order_status=OrderStatus.PARTIALLY_FILLED.value
 
     def update_protection(self, action: str, *, at, price: float, accept=True, atomic=True):
         if self.connectivity!=Connectivity.CONNECTED: raise ConnectionError("cannot replace protection while disconnected")
