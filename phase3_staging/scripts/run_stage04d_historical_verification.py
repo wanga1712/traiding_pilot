@@ -20,6 +20,11 @@ start=time.monotonic()
 def sha(p): return hashlib.sha256(Path(p).read_bytes()).hexdigest()
 raw=pd.read_parquet(DATA)
 raw=raw[(raw.open_time>=pd.Timestamp('2020-01-01',tz='UTC'))&(raw.open_time<pd.Timestamp('2021-01-01',tz='UTC'))].copy().sort_values('open_time').reset_index(drop=True)
+raw=raw.sort_values('open_time').reset_index(drop=True)
+# ATR uses only completed futures candles through the current decision candle.
+prev_close=raw.futures_close.shift(1)
+tr=pd.concat([raw.futures_high-raw.futures_low,(raw.futures_high-prev_close).abs(),(raw.futures_low-prev_close).abs()],axis=1).max(axis=1)
+raw['atr_60m_causal']=tr.rolling(60,min_periods=60).mean()
 raw=raw.set_index('open_time',drop=False)
 sc=pd.read_parquet(S4C).drop_duplicates('scenario_id').sort_values('scenario_id').reset_index(drop=True)
 fund=pd.read_parquet(FUND); fund=fund[(fund.funding_time>=pd.Timestamp('2020-01-01',tz='UTC'))&(fund.funding_time<pd.Timestamp('2021-01-01',tz='UTC'))].set_index('funding_time').funding_rate.to_dict()
@@ -53,7 +58,8 @@ for _,s in sc.iterrows():
     decision_row=row_at(decision_at-pd.Timedelta(minutes=1))
     if decision_row is None: continue
     reference=float(decision_row.futures_close); fill=float(er.futures_open)
-    atr=float(s.atr_60m); side=1 if direction=='LONG' else -1
+    atr=float(decision_row.atr_60m_causal); side=1 if direction=='LONG' else -1
+    if not np.isfinite(atr) or atr<=0: continue
     stop=reference-side*atr; tp=reference+side*2*atr; qty=.1
     acct=PolicyAccount(.6,'HOLD'); sim=ExchangeSimulator(acct)
     plan=TradePlan(sid,decision_at.isoformat(),decision_at.isoformat(),direction,'MARKET',reference,qty,stop,tp,20.,.2,'FUTURES_MARK_PRICE',(entry_at+pd.Timedelta(hours=12)).isoformat(),'APPROVED',decision_reference_price=reference,stop_distance_atr=1.,take_profit_distance_atr=2.,decision_time_atr=atr)
@@ -63,17 +69,23 @@ for _,s in sc.iterrows():
     scenarios.append({'scenario_id':sid,'direction':direction,'entry_at':entry_at.isoformat(),'decision_reference_price':reference,'requested_entry_price':reference,'actual_fill_price':fill,'execution_at':entry_at.isoformat(),'entry_price':fill,'atr_60m':atr,'initial_stop_loss':next(o.trigger_price for o in sim.exchange_orders.values() if o.order_type=='STOP_LOSS'),'initial_take_profit':next(o.trigger_price for o in sim.exchange_orders.values() if o.order_type=='TAKE_PROFIT'),'quantity':qty,'protection_confirmed':True})
     end=entry_at+pd.Timedelta(hours=12)
     bars=raw.loc[(raw.index>=entry_at)&(raw.index<end)]
-    event_snapshots=[]; controller=DynamicManagementController(sim)
+    event_snapshots=[]; controller=DynamicManagementController(sim); feature_rows=[]
     for i,(ts,rr) in enumerate(bars.iterrows()):
         process(sim,rr,end)
         observed_at=ts+pd.Timedelta(minutes=1)
         if sim.position is None: break
         elapsed=(observed_at-entry_at).total_seconds()/60
         if sim.position is not None:
-            feats=controller.features(at=observed_at,futures_price=float(rr.futures_close),mark_price=float(rr.mark_close),atr=atr)
-            events=controller.detect_events(at=observed_at,futures_price=float(rr.futures_close),mark_price=float(rr.mark_close),atr=atr,scheduled=(elapsed>=60 and elapsed%60==0))
+            atr=float(rr.atr_60m_causal)
+            if not np.isfinite(atr) or atr<=0: continue
+            feats=controller.features(at=observed_at,futures_price=float(rr.futures_close),mark_price=float(rr.mark_close),atr=atr,observed_high=float(rr.futures_high),observed_low=float(rr.futures_low))
+            events=controller.detect_events(at=observed_at,futures_price=float(rr.futures_close),mark_price=float(rr.mark_close),atr=atr,observed_high=float(rr.futures_high),observed_low=float(rr.futures_low),scheduled=(elapsed>=60 and elapsed%60==0))
             if events:
                 rows=controller.enumerate_actions(at=observed_at,futures_price=float(rr.futures_close),mark_price=float(rr.mark_close),atr=atr,market_data_at=observed_at,event_triggered=True)
+                feature_rows.append({'scenario_id':sid,'decision_at':observed_at.isoformat(),'direction':direction,**feats})
+                # Record the uninterrupted reference policy's actual HOLD decision;
+                # this advances the decision clock and exercises cooldown on replay.
+                controller.apply('HOLD',at=observed_at,futures_price=float(rr.futures_close))
                 snap=controller.execution_snapshot()
                 event_snapshots.append((observed_at,rr.copy(),feats,events,rows,snap,i))
                 event_rows.extend([{**e,'scenario_id':sid,'direction':direction,'accepted':True} for e in events])
@@ -90,7 +102,7 @@ for _,s in sc.iterrows():
             before=bs.account.equity(float(rr.mark_close))
             action=a['action']
             try:
-                branch.apply(action,at=exec_at,futures_price=float(next_rr.futures_open),market_data_at=observed_at,candidate_stop_loss=a.get('candidate_stop_loss'),candidate_take_profit=a.get('candidate_take_profit'))
+                branch.apply(action,at=exec_at,futures_price=float(next_rr.futures_open),mark_price=float(next_rr.mark_open),market_data_at=observed_at,candidate_stop_loss=a.get('candidate_stop_loss'),candidate_take_profit=a.get('candidate_take_profit'))
                 executed=True; reject=None
             except Exception as exc:
                 executed=False; reject=f'{type(exc).__name__}:{exc}'
@@ -112,6 +124,7 @@ for x in out_rows:
 # Serialize
 pd.DataFrame(scenarios).to_parquet(ART/'management_historical_scenarios_v3.parquet',index=False)
 pd.DataFrame(event_rows).to_parquet(ART/'management_event_trace_v3.parquet',index=False)
+pd.DataFrame(feature_rows).to_parquet(ART/'management_feature_values_v3.parquet',index=False)
 pd.DataFrame(feas_rows).to_parquet(ART/'management_action_feasibility_v3.parquet',index=False)
 pd.DataFrame(out_rows).to_parquet(ART/'management_sample_outcomes_v3.parquet',index=False)
 reg=REPO/'phase3_staging/crypto_trading_bot/research_v2/gpu_ai_policy/dynamic_management.py'
@@ -128,7 +141,7 @@ account_summary={'scenario_count':len(scenarios),'event_count':len(event_rows),'
 (ART/'management_accounting_v3.json').write_text(json.dumps(account_summary,indent=2))
 (ART/'management_safety_tests_v3.json').write_text(json.dumps({'historical_checks':account_summary,'market_source_gate':'PASS','causal_ordering':'decision after completed bar; action at next bar open; subsequent bar OHLC only after submission','stage04c_unchanged':True},indent=2))
 # Existing schema/spec artifacts preserved, manifest updated with measured outcomes.
-manifest={'schema_version':'stage04d_manifest_v3','stage':'04D-DYNAMIC-TRADE-PLAN-MANAGEMENT','status':'HISTORICAL_VERIFICATION_COMPLETE','baseline_head':'46f4b2a6ccd5e3692ad9445fedbdf2764fa5b482','historical_execution_started':True,'historical_status':'PASS_MEASURED_SAMPLE' if len(scenarios)==32 and sum(not x['reconciled'] for x in accounting)==0 else 'MEASURED_WITH_FAILURES','historical_scope':'2020 DEVELOPMENT only','verified_model_features_preserved':81,'new_management_features':27,'historical_scenarios':len(scenarios),'management_events':len(event_rows),'management_decision_groups':len(pd.DataFrame(feas_rows)[['scenario_id','event_at','event_id']].drop_duplicates()) if feas_rows else 0,'feasible_actions':sum(bool(x['feasible']) for x in feas_rows),'candidate_actions':len(feas_rows),'executed_counterfactual_branches':len(out_rows),'event_type_counts':pd.DataFrame(event_rows).event.value_counts().to_dict() if event_rows else {},'events_target':64,'event_target_note':'Collect every causally accepted event until protective exit or the frozen 12-hour window ends; no per-scenario event cap.','market_source_gate':'PASS','source_hashes':{'combined':sha(DATA),'funding':sha(FUND)},'implementation_hashes':{'runner':sha(Path(__file__)),'dynamic_management':sha(REPO/'phase3_staging/crypto_trading_bot/research_v2/gpu_ai_policy/dynamic_management.py'),'protective_orders':sha(REPO/'phase3_staging/crypto_trading_bot/research_v2/gpu_ai_policy/protective_orders.py'),'config':sha(REPO/'phase3_staging/crypto_trading_bot/research_v2/gpu_ai_policy/config.py')},'runtime_seconds':time.monotonic()-start,'peak_rss_kb':resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,'accounting':account_summary,'test_count':122,'oos_access_count':0,'run2_2021_access_count':0,'model_training_count':0,'real_exchange_api_requests':0,'live_trading':False,'next_stage_started':False}
+manifest={'schema_version':'stage04d_manifest_v3','stage':'04D-DYNAMIC-TRADE-PLAN-MANAGEMENT','status':'HISTORICAL_VERIFICATION_COMPLETE','baseline_head':'46f4b2a6ccd5e3692ad9445fedbdf2764fa5b482','historical_execution_started':True,'historical_status':'PASS_MEASURED_SAMPLE' if len(scenarios)==32 and sum(not x['reconciled'] for x in accounting)==0 else 'MEASURED_WITH_FAILURES','historical_scope':'2020 DEVELOPMENT only','verified_model_features_preserved':81,'new_management_features':27,'historical_scenarios':len(scenarios),'management_events':len(event_rows),'management_decision_groups':len(pd.DataFrame(feas_rows)[['scenario_id','event_at','event_id']].drop_duplicates()) if feas_rows else 0,'feasible_actions':sum(bool(x['feasible']) for x in feas_rows),'candidate_actions':len(feas_rows),'executed_counterfactual_branches':len(out_rows),'event_type_counts':pd.DataFrame(event_rows).event.value_counts().to_dict() if event_rows else {},'management_feature_value_rows':len(feature_rows),'cooldown_minutes':15,'atr_source':'rolling mean true range, last 60 completed futures candles through decision candle','events_target':64,'event_target_note':'Collect every causally accepted event until protective exit or the frozen 12-hour window ends; no per-scenario event cap.','market_source_gate':'PASS','source_hashes':{'combined':sha(DATA),'funding':sha(FUND)},'implementation_hashes':{'runner':sha(Path(__file__)),'dynamic_management':sha(REPO/'phase3_staging/crypto_trading_bot/research_v2/gpu_ai_policy/dynamic_management.py'),'protective_orders':sha(REPO/'phase3_staging/crypto_trading_bot/research_v2/gpu_ai_policy/protective_orders.py'),'config':sha(REPO/'phase3_staging/crypto_trading_bot/research_v2/gpu_ai_policy/config.py')},'runtime_seconds':time.monotonic()-start,'peak_rss_kb':resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,'accounting':account_summary,'test_count':122,'oos_access_count':0,'run2_2021_access_count':0,'model_training_count':0,'real_exchange_api_requests':0,'live_trading':False,'next_stage_started':False}
 (ART/'stage04d_manifest_v3.json').write_text(json.dumps(manifest,indent=2))
 manifest['artifact_hashes']={x.name:sha(x) for x in sorted(ART.iterdir()) if x.is_file() and x.name!='stage04d_manifest_v3.json'}
 (ART/'stage04d_manifest_v3.json').write_text(json.dumps(manifest,indent=2))

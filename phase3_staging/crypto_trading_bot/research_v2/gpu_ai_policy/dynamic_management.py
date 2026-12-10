@@ -83,7 +83,7 @@ class DynamicManagementController:
         active=[o for o in self.exchange.orders.values() if self.exchange.client_known.get(o.order_id)==OrderStatus.ACCEPTED.value and o.position_id==self.exchange.position_id]
         return next((o for o in active if o.order_type=="STOP_LOSS"),None), next((o for o in active if o.order_type=="TAKE_PROFIT"),None)
 
-    def features(self, *, at, futures_price: float, mark_price: float, atr: float) -> dict[str, Any]:
+    def features(self, *, at, futures_price: float, mark_price: float, atr: float, observed_high: float | None = None, observed_low: float | None = None) -> dict[str, Any]:
         p=self.exchange.position; plan=self.exchange.trade_plan
         if self.exchange.connectivity!=Connectivity.CONNECTED or self.exchange.position_reconciliation_state!="RECONCILED":
             raise RuntimeError("client state is not reconciled for discretionary feature extraction")
@@ -94,17 +94,23 @@ class DynamicManagementController:
         prot=self.exchange.protection_confirmation_state
         side=p.side; entry=float(p.average_entry); qty=float(p.quantity)
         unreal=float(p.unrealized(futures_price)); stop=math.nan if sl is None else float(sl.trigger_price); target=math.nan if tp is None else float(tp.trigger_price)
-        favorable=max(0.0,(futures_price-entry)*side); adverse=max(0.0,(entry-futures_price)*side)
-        self.state.max_favorable=max(self.state.max_favorable,favorable); self.state.max_adverse=max(self.state.max_adverse,adverse); self.state.max_unrealized_pnl=max(self.state.max_unrealized_pnl,unreal)
+        hi=float(futures_price if observed_high is None else observed_high); lo=float(futures_price if observed_low is None else observed_low)
+        if hi < lo or lo <= 0 or not math.isfinite(hi+lo): raise ValueError("invalid completed-candle excursion prices")
+        favorable=max(0.0,((hi if side>0 else lo)-entry)*side); adverse=max(0.0,(entry-(lo if side>0 else hi))*side)
+        best_unrealized=max(0.0,(hi-entry)*qty) if side>0 else max(0.0,(entry-lo)*qty)
+        self.state.max_favorable=max(self.state.max_favorable,favorable); self.state.max_adverse=max(self.state.max_adverse,adverse); self.state.max_unrealized_pnl=max(self.state.max_unrealized_pnl,best_unrealized)
         held=max(0.0,(pd.Timestamp(at)-pd.Timestamp(p.entry_time)).total_seconds()/3600)
         last_decision=None if self.state.last_decision_at is None else pd.Timestamp(self.state.last_decision_at)
         since=math.inf if last_decision is None else max(0.0,(pd.Timestamp(at)-last_decision).total_seconds()/60)
-        remain_loss=0.0 if math.isnan(stop) else max(0.0,abs(entry-stop)*qty+entry*qty*2*(self.execution_config.taker_fee_per_side+self.execution_config.slippage_per_side)-unreal)
-        initial_risk=max(1e-12,abs(entry-float(plan.initial_stop_loss))*float(self.state.original_quantity or qty))
-        return {"entry_price":entry,"current_futures_price":float(futures_price),"current_mark_price":float(mark_price),"initial_stop_loss":float(plan.initial_stop_loss),"current_stop_loss":stop,"initial_take_profit":float(plan.initial_take_profit),"current_take_profit":target,"distance_to_stop_loss":abs(futures_price-stop),"distance_to_take_profit":abs(target-futures_price),"distance_to_stop_loss_atr":abs(futures_price-stop)/atr,"distance_to_take_profit_atr":abs(target-futures_price)/atr,"initial_planned_loss":initial_risk,"remaining_planned_loss":remain_loss,"current_unrealized_pnl":unreal,"current_unrealized_pnl_fraction":unreal/max(1e-12,entry*qty),"realized_position_pnl":self.state.realized_pnl,"holding_duration":held,"maximum_favorable_excursion_so_far":self.state.max_favorable,"maximum_adverse_excursion_so_far":self.state.max_adverse,"profit_giveback_so_far":max(0.0,self.state.max_unrealized_pnl-unreal),"current_reward_to_risk_ratio":unreal/max(1e-12,remain_loss),"stop_loss_update_count":self.state.stop_updates,"take_profit_update_count":self.state.tp_updates,"position_reduction_count":self.state.reductions,"time_since_last_management_decision":since,"protection_status":prot,"connectivity_status":self.exchange.connectivity.value}
+        remaining_downside=0.0 if math.isnan(stop) else max(0.0,(float(mark_price)-stop)*qty*side)
+        remain_loss=remaining_downside+float(mark_price)*qty*2*(self.execution_config.taker_fee_per_side+self.execution_config.slippage_per_side)
+        initial_risk=max(1e-12,abs(entry-float(plan.initial_stop_loss))*float(self.state.original_quantity or qty)+entry*float(self.state.original_quantity or qty)*2*(self.execution_config.taker_fee_per_side+self.execution_config.slippage_per_side))
+        sl_distance=(float(mark_price)-stop)*side if not math.isnan(stop) else math.nan
+        tp_distance=(target-float(futures_price))*side if not math.isnan(target) else math.nan
+        return {"entry_price":entry,"current_futures_price":float(futures_price),"current_mark_price":float(mark_price),"initial_stop_loss":float(plan.initial_stop_loss),"current_stop_loss":stop,"initial_take_profit":float(plan.initial_take_profit),"current_take_profit":target,"distance_to_stop_loss":sl_distance,"distance_to_take_profit":tp_distance,"distance_to_stop_loss_atr":sl_distance/atr,"distance_to_take_profit_atr":tp_distance/atr,"initial_planned_loss":initial_risk,"remaining_planned_loss":remain_loss,"current_unrealized_pnl":unreal,"current_unrealized_pnl_fraction":unreal/max(1e-12,entry*qty),"realized_position_pnl":self.state.realized_pnl,"holding_duration":held,"maximum_favorable_excursion_so_far":self.state.max_favorable,"maximum_adverse_excursion_so_far":self.state.max_adverse,"profit_giveback_so_far":max(0.0,self.state.max_unrealized_pnl-unreal),"current_reward_to_risk_ratio":unreal/max(1e-12,remain_loss),"stop_loss_update_count":self.state.stop_updates,"take_profit_update_count":self.state.tp_updates,"position_reduction_count":self.state.reductions,"time_since_last_management_decision":since,"protection_status":prot,"connectivity_status":self.exchange.connectivity.value}
 
-    def detect_events(self, *, at, futures_price: float, mark_price: float, atr: float, scheduled=False, position_state_changed=False, protection_state_changed=False, connectivity_restored=False) -> list[dict[str, Any]]:
-        f=self.features(at=at,futures_price=futures_price,mark_price=mark_price,atr=atr); generated=[]
+    def detect_events(self, *, at, futures_price: float, mark_price: float, atr: float, observed_high: float | None = None, observed_low: float | None = None, scheduled=False, position_state_changed=False, protection_state_changed=False, connectivity_restored=False) -> list[dict[str, Any]]:
+        f=self.features(at=at,futures_price=futures_price,mark_price=mark_price,atr=atr,observed_high=observed_high,observed_low=observed_low); generated=[]
         def add(kind, detail=None):
             ts=pd.Timestamp(at).isoformat(); raw=f"{getattr(self.exchange.trade_plan, 'plan_id', self.exchange.position_id)}|{self.exchange.position_id}|{ts}|{kind}|{detail or ''}"; eid=sha256(raw.encode()).hexdigest()[:24]
             if eid not in self.state.seen_event_ids:
@@ -113,14 +119,15 @@ class DynamicManagementController:
         if scheduled: add("SCHEDULED_HOURLY_REVIEW")
         if f["distance_to_stop_loss_atr"]<=0.5: add("STOP_LOSS_APPROACH")
         if f["distance_to_take_profit_atr"]<=0.5: add("TAKE_PROFIT_APPROACH")
-        if self.state.reference_atr and abs(atr/self.state.reference_atr-1)>=0.25: add("VOLATILITY_CHANGE")
+        previous_atr=self.state.reference_atr
+        if previous_atr and abs(atr/previous_atr-1)>=0.25: add("VOLATILITY_CHANGE")
         if self.state.last_evaluation_price and abs(futures_price-self.state.last_evaluation_price)>=atr: add("MATERIAL_PRICE_MOVEMENT")
         if f["profit_giveback_so_far"]>0: add("PROFIT_GIVEBACK")
         if position_state_changed: add("POSITION_STATE_CHANGED")
         if protection_state_changed: add("PROTECTION_STATE_CHANGED")
         if connectivity_restored: add("CONNECTIVITY_RESTORED")
         for e in generated: self.state.seen_event_ids.add(e["event_id"]); self.state.last_event_by_type[e["event"]]=e["event_id"]
-        self.state.last_evaluation_price=float(futures_price); self.state.reference_atr=float(atr) if self.state.reference_atr is None else self.state.reference_atr
+        self.state.last_evaluation_price=float(futures_price); self.state.reference_atr=float(atr)
         return self.accept_events(generated, at=at)
 
     def accept_events(self, events: list[dict[str, Any]], *, at, mandatory=False) -> list[dict[str, Any]]:
