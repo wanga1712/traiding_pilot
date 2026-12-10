@@ -1,0 +1,12 @@
+{
+  "stage04c_claimed_scenarios": 32,
+  "stage04c_claimed_connectivity_branches": 96,
+  "stage04c_sl_executions": 57,
+  "stage04c_tp_executions": 39,
+  "recovered_source_path": "/var/tmp/traiding_pilot_ui_workspace/counterfactual_action_value_v2/market_cache_v3/ETHUSDT_1m_development_2020_v3.parquet",
+  "source_sha256": "482a45e7aeea1ea186b2cde67607e00f2d311602dcd8e14a95cbb9d2adca91c9",
+  "mark_provenance": "genuine Binance USD-M Mark Price candle acquisition implementation verified",
+  "original_stage04c_per_run_source_hash_present": false,
+  "stage04c_revalidation_required": true,
+  "reason": "preserve Stage04C evidence unchanged; original run artifacts do not bind each historical output to source SHA/input hash."
+}

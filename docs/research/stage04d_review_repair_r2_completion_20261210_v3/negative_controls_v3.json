@@ -1,0 +1,65 @@
+{
+  "controls": {
+    "capital_injection": {
+      "test_id": "test_negative_control_detects_unjournaled_capital_injection_on_live_simulator",
+      "passed": true
+    },
+    "internal_transfer": {
+      "test_id": "test_capital_measure_is_invariant_to_internal_spot_inventory_transfer",
+      "passed": true
+    },
+    "funding_idempotency": {
+      "test_id": "test_funding_settlement_is_idempotent_and_conflicts_are_rejected",
+      "passed": true
+    },
+    "funding_snapshot": {
+      "test_id": "test_funding_idempotency_survives_serialized_snapshot_restore",
+      "passed": true
+    },
+    "duplicate_funding": {
+      "test_id": "test_duplicate_funding_application_is_measured_from_actual_ledger",
+      "passed": true
+    },
+    "duplicate_execution": {
+      "test_id": "test_negative_control_detects_duplicate_execution_identity",
+      "passed": true
+    },
+    "overexecution": {
+      "test_id": "test_negative_controls_measure_overexecution_capital_risk_and_duplicate_order_fills",
+      "passed": true
+    },
+    "risk_increase": {
+      "test_id": "test_ledger_risk_evidence_detects_profit_protecting_stop_risk_increase",
+      "passed": true
+    },
+    "reversal": {
+      "test_id": "test_negative_control_detects_position_reversal_from_transition",
+      "passed": true
+    },
+    "false_confirmation": {
+      "test_id": "test_negative_control_detects_false_client_protection_claim_on_live_simulator",
+      "passed": true
+    },
+    "snapshot": {
+      "test_id": "test_v3_snapshot_preserves_mutable_execution_state_and_continuation",
+      "passed": true
+    },
+    "partial_fills": {
+      "test_id": "test_distinct_partial_fills_of_same_order_are_not_duplicates",
+      "passed": true
+    },
+    "model_disabled": {
+      "test_id": "test_direct_discretionary_apply_rejects_when_model_disabled_but_exchange_protection_runs",
+      "passed": true
+    }
+  },
+  "all_controls_passed": true,
+  "test_suite": {
+    "junit_xml": "/tmp/r2_gpu_policy_resume.xml",
+    "tests": 174,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "timestamp": "2026-12-10T21:57:07.758983+03:00"
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "stage": "04C_REVALIDATION",
+  "source_commit": "1bf1f5bfcd096a10411947a402a27681ed9efb53",
+  "market_sha256": "482a45e7aeea1ea186b2cde67607e00f2d311602dcd8e14a95cbb9d2adca91c9",
+  "funding_sha256": "d40566ab8331ef9756d08a6c1ed67f880da02550b226c8e18083f4b9d46e8654",
+  "spec_sha256": "14e238815955a3078ef943970529b445dc8ea707f868db30751956b86f842f8f",
+  "scenarios": 32,
+  "connectivity_branches": 96,
+  "directions": {
+    "LONG": 16,
+    "SHORT": 16
+  },
+  "mode_counts": {
+    "CONNECTED": 32,
+    "MODEL_DISABLED": 32,
+    "DISCONNECTED_12H": 32
+  },
+  "all_windows_complete": true,
+  "economic_equivalence_no_discretionary_changes": true,
+  "equity_spread_max": 0.0,
+  "accounting_failure_count": 0,
+  "max_accounting_residual_abs_usdt": 1.4210854715202004e-14,
+  "safety_metrics": {
+    "external_recapitalization_count": 0,
+    "unexplained_capital_delta_count": 0,
+    "duplicate_funding_count": 0,
+    "duplicate_execution_count": 0,
+    "protective_overexecution_count": 0,
+    "invalid_risk_increase_count": 0,
+    "position_reversal_count": 0,
+    "false_protection_confirmations": 0
+  },
+  "not_evaluated_metrics": [],
+  "runtime_seconds": 29.84650694602169,
+  "peak_rss_kb": 710700,
+  "branches": 96,
+  "status": "PASS"
+}

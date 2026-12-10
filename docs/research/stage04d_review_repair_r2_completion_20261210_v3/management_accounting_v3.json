@@ -1,0 +1,15 @@
+{
+  "scenario_count": 32,
+  "baseline_scenario_count": 32,
+  "event_count": 29,
+  "branch_count": 101,
+  "accounting_failure_count": 0,
+  "max_accounting_residual_abs_usdt": 1.4210854715202004e-14,
+  "external_recapitalization_count": 0,
+  "unintended_position_reversal_count": 0,
+  "protective_order_overexecution_count": 0,
+  "duplicate_order_count": "NOT_EVALUATED",
+  "failed_order_replacement_count": "NOT_EVALUATED",
+  "invalid_risk_increase_count": 0,
+  "max_protection_gap_seconds": 0.0
+}

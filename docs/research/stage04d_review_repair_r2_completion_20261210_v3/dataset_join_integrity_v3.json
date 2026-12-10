@@ -1,0 +1,9 @@
+{
+  "decision_groups": 20,
+  "feature_rows": 20,
+  "outcome_rows": 101,
+  "missing_feature_rows": 0,
+  "duplicate_feature_rows": 0,
+  "orphan_outcome_rows": 0,
+  "status": "PASS"
+}

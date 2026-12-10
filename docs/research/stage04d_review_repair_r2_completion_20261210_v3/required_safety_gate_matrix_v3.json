@@ -1,0 +1,154 @@
+{
+  "stage": "04D-R2-COMPLETION",
+  "gates": [
+    {
+      "gate_id": "CAPITAL_LEDGER_COVERAGE",
+      "test_id": "actual mutation-boundary ledger",
+      "actual_execution_count": 2258,
+      "expected_result": "13548 required capital cells populated; external flow rows carry deltas",
+      "observed_result": "13548/13548; external_flow_rows=0; deltas_covered=True",
+      "status": "PASS",
+      "failure_details": null
+    },
+    {
+      "gate_id": "CAPITAL_INJECTION_NEGATIVE_CONTROL",
+      "test_id": "test_negative_control_detects_unjournaled_capital_injection_on_live_simulator",
+      "actual_execution_count": 1,
+      "expected_result": "detect injected capital",
+      "observed_result": "test passed",
+      "status": "PASS",
+      "failure_details": null
+    },
+    {
+      "gate_id": "INTERNAL_TRANSFER_CONTROL",
+      "test_id": "test_capital_measure_is_invariant_to_internal_spot_inventory_transfer",
+      "actual_execution_count": 1,
+      "expected_result": "internal transfer is not recapitalization",
+      "observed_result": "test passed",
+      "status": "PASS",
+      "failure_details": null
+    },
+    {
+      "gate_id": "EXTERNAL_RECAPITALIZATION_COUNT",
+      "test_id": "ledger external_capital_delta",
+      "actual_execution_count": 2258,
+      "expected_result": "0",
+      "observed_result": "0",
+      "status": "PASS",
+      "failure_details": null
+    },
+    {
+      "gate_id": "UNEXPLAINED_CAPITAL_DELTA_COUNT",
+      "test_id": "ledger capital_delta_residual",
+      "actual_execution_count": 2258,
+      "expected_result": "0",
+      "observed_result": "0",
+      "status": "PASS",
+      "failure_details": null
+    },
+    {
+      "gate_id": "MARKET_EVENT_IDEMPOTENCY",
+      "test_id": "market event duplicate/conflict regression coverage",
+      "actual_execution_count": 2,
+      "expected_result": "repeat idempotent; conflict rejected",
+      "observed_result": "covered in passing regression suite",
+      "status": "PASS",
+      "failure_details": null
+    },
+    {
+      "gate_id": "FUNDING_IDEMPOTENCY",
+      "test_id": "test_funding_settlement_is_idempotent_and_conflicts_are_rejected; test_funding_idempotency_survives_serialized_snapshot_restore",
+      "actual_execution_count": 2,
+      "expected_result": "duplicate/replay applied once",
+      "observed_result": "both tests passed",
+      "status": "PASS",
+      "failure_details": null
+    },
+    {
+      "gate_id": "DUPLICATE_FUNDING_COUNT",
+      "test_id": "test_duplicate_funding_application_is_measured_from_actual_ledger",
+      "actual_execution_count": 0,
+      "expected_result": "0",
+      "observed_result": "0",
+      "status": "PASS",
+      "failure_details": null
+    },
+    {
+      "gate_id": "DUPLICATE_EXECUTION_COUNT",
+      "test_id": "test_negative_control_detects_duplicate_execution_identity; test_distinct_partial_fills_of_same_order_are_not_duplicates",
+      "actual_execution_count": 113,
+      "expected_result": "0 within branch",
+      "observed_result": "0",
+      "status": "PASS",
+      "failure_details": null
+    },
+    {
+      "gate_id": "PROTECTIVE_OVEREXECUTION_COUNT",
+      "test_id": "test_negative_controls_measure_overexecution_capital_risk_and_duplicate_order_fills",
+      "actual_execution_count": 113,
+      "expected_result": "0",
+      "observed_result": "0",
+      "status": "PASS",
+      "failure_details": null
+    },
+    {
+      "gate_id": "INVALID_RISK_INCREASE_COUNT",
+      "test_id": "test_ledger_risk_evidence_detects_profit_protecting_stop_risk_increase",
+      "actual_execution_count": 1859,
+      "expected_result": "0",
+      "observed_result": "0",
+      "status": "PASS",
+      "failure_details": null
+    },
+    {
+      "gate_id": "UNINTENDED_POSITION_REVERSAL_COUNT",
+      "test_id": "test_negative_control_detects_position_reversal_from_transition",
+      "actual_execution_count": 2258,
+      "expected_result": "0",
+      "observed_result": "0",
+      "status": "PASS",
+      "failure_details": null
+    },
+    {
+      "gate_id": "FALSE_PROTECTION_CONFIRMATIONS",
+      "test_id": "test_negative_control_detects_false_client_protection_claim_on_live_simulator",
+      "actual_execution_count": 133,
+      "expected_result": "0",
+      "observed_result": "0; independent verifier control passed",
+      "status": "PASS",
+      "failure_details": null
+    },
+    {
+      "gate_id": "SNAPSHOT_CONTINUATION_PARITY",
+      "test_id": "test_v3_snapshot_preserves_mutable_execution_state_and_continuation",
+      "actual_execution_count": 1,
+      "expected_result": "serialized continuation parity",
+      "observed_result": "test passed",
+      "status": "PASS",
+      "failure_details": null
+    },
+    {
+      "gate_id": "FEATURE_OUTCOME_JOIN_INTEGRITY",
+      "test_id": "decision_group_id feature/outcome join",
+      "actual_execution_count": 101,
+      "expected_result": "missing=0 duplicate=0 orphan=0",
+      "observed_result": "missing=0 duplicate=0 orphan=0",
+      "status": "PASS",
+      "failure_details": null
+    },
+    {
+      "gate_id": "ACCOUNTING_PARITY",
+      "test_id": "baseline and branch accounting reconciliation",
+      "actual_execution_count": 133,
+      "expected_result": "failures=0 residual<=1e-8",
+      "observed_result": "failures=0 residual=2.05e-14",
+      "status": "PASS",
+      "failure_details": null
+    }
+  ],
+  "total": 16,
+  "passed": 16,
+  "failed": 0,
+  "not_evaluated": 0,
+  "all_mandatory_gates_pass": true
+}

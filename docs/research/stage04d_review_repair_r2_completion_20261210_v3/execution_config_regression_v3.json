@@ -1,0 +1,10 @@
+{
+  "taker_fee_per_side": 0.0005,
+  "slippage_per_side": 0.0002,
+  "source": "Stage04C frozen config",
+  "nondefault_test_cases": [
+    "test_nondefault_execution_config_changes_entry_and_reduction_costs_and_snapshot_roundtrip",
+    "test_nondefault_execution_config_changes_breakeven_candidate"
+  ],
+  "test_suite_result": "see measured test log; not inferred by runner"
+}
