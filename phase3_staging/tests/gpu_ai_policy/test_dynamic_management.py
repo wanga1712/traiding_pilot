@@ -183,3 +183,48 @@ def test_stop_rejects_missing_execution_time_mark_price():
     x=make(); c=DynamicManagementController(x)
     with pytest.raises(ValueError,match="MARK_PRICE"):
         apply(c, "TIGHTEN_SL",at=T+pd.Timedelta(minutes=1),futures_price=100.,candidate_stop_loss=97.)
+
+
+def test_direct_discretionary_apply_rejects_when_model_disabled_but_exchange_protection_runs():
+    x=make(); c=DynamicManagementController(x); x.disable_model(T)
+    with pytest.raises(RuntimeError, match="model decision engine disabled"):
+        apply(c, "EXIT_MARKET",at=T+pd.Timedelta(minutes=1),futures_price=100.,liquidity_quantity=.1)
+    assert x.position is not None
+    assert x.process_minute(at=T+pd.Timedelta(minutes=2),futures_last={"FUTURES_LAST_PRICE":94.},futures_mark={"FUTURES_MARK_PRICE":94.})["reason"]=="STOP_LOSS"
+
+
+def test_accepted_review_references_accumulate_gradual_price_and_atr_changes():
+    x=make(); c=DynamicManagementController(x)
+    first=T+pd.Timedelta(minutes=1)
+    c.detect_events(at=first,futures_price=100.,mark_price=100.,atr=1.,scheduled=True)
+    apply(c,"HOLD",at=first,futures_price=100.)
+    for minute in range(2,7):
+        events=c.detect_events(at=T+pd.Timedelta(minutes=minute),futures_price=100.+0.2*(minute-1),mark_price=100.+0.2*(minute-1),atr=1.)
+        assert not any(e["event"]=="MATERIAL_PRICE_MOVEMENT" for e in events)
+    price_events=c.detect_events(at=T+pd.Timedelta(minutes=20),futures_price=101.2,mark_price=101.2,atr=1.)
+    assert any(e["event"]=="MATERIAL_PRICE_MOVEMENT" for e in price_events)
+    # The accepted evaluation above resets the reference; gradual ATR changes
+    # must accumulate against that accepted reference, not each candle.
+    for minute, atr in ((21,1.05),(22,1.10),(23,1.15),(24,1.20),(25,1.26)):
+        events=c.detect_events(at=T+pd.Timedelta(minutes=minute),futures_price=101.2,mark_price=101.2,atr=atr)
+    assert any(e["event"]=="VOLATILITY_CHANGE" for e in events)
+
+
+def test_requested_partial_reduction_reports_executed_when_fully_filled():
+    x=make(); c=DynamicManagementController(x)
+    r=apply(c, "REDUCE_25_PERCENT", at=T+pd.Timedelta(minutes=1), futures_price=101.)
+    assert r["execution_status"] == "EXECUTED"
+    assert abs(r["quantity_before"]-r["quantity_after"] - r["trades"][0]["quantity"]) < 1e-10
+
+def test_partial_reduction_fill_reports_partially_executed():
+    x=make(); c=DynamicManagementController(x); q=x.position.quantity
+    r=apply(c, "REDUCE_50_PERCENT", at=T+pd.Timedelta(minutes=1), futures_price=101., liquidity_quantity=q*.2)
+    assert r["execution_status"] == "PARTIALLY_EXECUTED"
+
+
+def test_tp_candidate_feasibility_uses_futures_last_not_mark_price():
+    x=make(); c=DynamicManagementController(x)
+    rows=c.enumerate_actions(at=T+pd.Timedelta(minutes=1), futures_price=101., mark_price=104., atr=1., event_triggered=True)
+    tp=next(a for a in rows if a["action"]=="ADJUST_TP")
+    assert tp["candidate_take_profit"] == x.position.average_entry + 2.
+    assert tp["feasible"]

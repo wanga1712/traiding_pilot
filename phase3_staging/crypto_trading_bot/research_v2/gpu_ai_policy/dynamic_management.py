@@ -127,8 +127,13 @@ class DynamicManagementController:
         if protection_state_changed: add("PROTECTION_STATE_CHANGED")
         if connectivity_restored: add("CONNECTIVITY_RESTORED")
         for e in generated: self.state.seen_event_ids.add(e["event_id"]); self.state.last_event_by_type[e["event"]]=e["event_id"]
-        self.state.last_evaluation_price=float(futures_price); self.state.reference_atr=float(atr)
-        return self.accept_events(generated, at=at)
+        accepted=self.accept_events(generated, at=at)
+        # Event references are anchored to the last accepted review, not every
+        # incoming candle. This preserves cumulative price and volatility changes.
+        if accepted or self.state.last_evaluation_price is None:
+            self.state.last_evaluation_price=float(futures_price)
+            self.state.reference_atr=float(atr)
+        return accepted
 
     def accept_events(self, events: list[dict[str, Any]], *, at, mandatory=False) -> list[dict[str, Any]]:
         accepted=[]; now=pd.Timestamp(at); last=None if self.state.last_decision_at is None else pd.Timestamp(self.state.last_decision_at)
@@ -165,8 +170,8 @@ class DynamicManagementController:
                 feasible=feasible and valid and risk<=self.exchange.trade_plan.maximum_planned_loss_usdt+1e-10; reason="FEASIBLE" if feasible else "INVALID_SIDE_OR_RISK"; params["candidate_stop_loss"]=candidate
             if a=="ADJUST_TP":
                 _,tp=self._orders(); candidate=(p.average_entry+(1 if p.side>0 else -1)*2*atr)
-                if (p.side>0 and candidate<=mark_price) or (p.side<0 and candidate>=mark_price): candidate=(p.average_entry+(1 if p.side>0 else -1)*3*atr)
-                feasible=feasible and ((candidate>mark_price) if p.side>0 else (candidate<mark_price)); reason="FEASIBLE" if feasible else "TP_ALREADY_TRIGGERED_OR_INVALID"; params["candidate_take_profit"]=candidate
+                if (p.side>0 and candidate<=futures_price) or (p.side<0 and candidate>=futures_price): candidate=(p.average_entry+(1 if p.side>0 else -1)*3*atr)
+                feasible=feasible and ((candidate>futures_price) if p.side>0 else (candidate<futures_price)); reason="FEASIBLE" if feasible else "TP_ALREADY_TRIGGERED_OR_INVALID"; params["candidate_take_profit"]=candidate
             rows.append({"action":a,"feasible":feasible,"reason":reason,**params})
         return rows
 
@@ -205,7 +210,7 @@ class DynamicManagementController:
             p=self.exchange.position; fraction=1.0 if action=="EXIT_MARKET" else (0.25 if action=="REDUCE_25_PERCENT" else 0.5)
             requested=p.quantity*fraction; avail=requested if liquidity_quantity is None else max(0.0,min(requested,float(liquidity_quantity)))
             if avail>0:
-                trade=self.exchange.account.futures.reduce_position("PRIMARY",time=pd.Timestamp(at),price=float(futures_price),fraction=avail/p.quantity,slippage=self.execution_config.slippage_per_side,fee_rate=self.execution_config.taker_fee_per_side,reason=f"MANAGEMENT_{action}"); self.exchange.account.trades.append(trade); self.exchange._event(at,"MANAGEMENT_REDUCTION_FILLED",action=action,quantity=trade["quantity"],execution_price=trade["exit_fill"]); trades.append(trade)
+                trade=self.exchange.account.futures.reduce_position("PRIMARY",time=pd.Timestamp(at),price=float(futures_price),fraction=avail/p.quantity,slippage=self.execution_config.slippage_per_side,fee_rate=self.execution_config.taker_fee_per_side,reason=f"MANAGEMENT_{action}"); self.exchange.account.trades.append(trade); self.exchange._event(at,"MANAGEMENT_REDUCTION_FILLED",action=action,quantity=trade["quantity"],execution_price=trade["exit_fill"],fee=trade["exit_fee"],expected_capital_delta=float(trade["gross_pnl"])-float(trade["exit_fee"]),capital_movement_type="REALIZED_TRADE_PNL_AND_EXIT_FEE"); trades.append(trade)
                 if self.exchange.position is None: self.exchange._cancel_siblings(at)
                 else: self.exchange._resize_orders(at)
                 if self.exchange.connectivity==Connectivity.CONNECTED:
@@ -218,9 +223,15 @@ class DynamicManagementController:
             ok=self.exchange.update_protection("UPDATE_TP",at=at,price=float(candidate_take_profit),mark_price=mark,futures_last_price=float(futures_price)); self.state.tp_updates+=int(ok)
         else:
             ok=True
-        if action in {"EXIT_MARKET","REDUCE_25_PERCENT","REDUCE_50_PERCENT"}:
+        if action == "HOLD":
+            status="NO_ACTION_REQUIRED"
+        elif action in {"EXIT_MARKET","REDUCE_25_PERCENT","REDUCE_50_PERCENT"}:
             ok=bool(trades)
-        self.state.last_decision_at=pd.Timestamp(at).isoformat(); rec={"at":self.state.last_decision_at,"action":action,"quantity_before":before,"quantity_after":0.0 if self.exchange.position is None else self.exchange.position.quantity,"trades":trades,"executed":bool(ok),"execution_status":("EXECUTED" if ok and (action not in {"REDUCE_25_PERCENT","REDUCE_50_PERCENT"} or trades[0]["quantity"]>=before*(1.0 if action=="EXIT_MARKET" else (0.25 if action=="REDUCE_25_PERCENT" else 0.5))-1e-10) else "PARTIALLY_EXECUTED" if ok else "NO_FILL" if action in {"EXIT_MARKET","REDUCE_25_PERCENT","REDUCE_50_PERCENT"} else "REJECTED")}; self.state.decisions.append(rec); return rec
+            executed_quantity=sum(float(t.get("quantity", 0.0)) for t in trades)
+            status=("NO_FILL" if not trades else "EXECUTED" if executed_quantity >= requested-1e-10 else "PARTIALLY_EXECUTED")
+        else:
+            status="EXECUTED" if ok else "REJECTED"
+        self.state.last_decision_at=pd.Timestamp(at).isoformat(); rec={"at":self.state.last_decision_at,"action":action,"quantity_before":before,"quantity_after":0.0 if self.exchange.position is None else self.exchange.position.quantity,"trades":trades,"executed":bool(ok),"execution_status":status}; self.state.decisions.append(rec); return rec
 
     def execution_snapshot(self) -> dict[str, Any]:
         return {"schema_version":"DYNAMIC_MANAGEMENT_EXECUTION_SNAPSHOT_V3","exchange_snapshot":self.exchange.execution_snapshot(),"management_state":self.state.snapshot()}

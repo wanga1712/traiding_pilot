@@ -154,6 +154,25 @@ def test_trade_plan_rejects_submission_after_expiration():
         x.submit_plan(plan,at=T+pd.Timedelta(hours=2))
     assert x.position is None and not x.orders
 
+def test_actual_fill_risk_rejection_has_reconciled_capital_ledger():
+    from crypto_trading_bot.research_v2.gpu_ai_policy.safety_evidence import measure_safety_evidence
+    plan=make_plan(plan_id='fill-risk-reject',qty=1.)
+    plan=TradePlan(**{**plan.__dict__,
+        'maximum_planned_loss_usdt':.17,
+        'decision_reference_price':100.,
+        'stop_distance_atr':.01,
+        'take_profit_distance_atr':.02,
+        'decision_time_atr':1.})
+    x=ExchangeSimulator(PolicyAccount(.6,'HOLD'))
+    with pytest.raises(ValueError,match='actual fill exceeds'):
+        x.submit_plan(plan,at=T,entry_fill=200.)
+    measured=measure_safety_evidence(x)
+    assert measured['capital_ledger_coverage']=='PASS'
+    assert measured['unexplained_capital_delta_count']==0
+    assert measured['external_recapitalization_count']==0
+    assert abs(x.execution_ledger[-1]['capital_delta_residual'])<1e-8
+
+
 
 def test_new_incompatible_plan_cannot_replace_open_primary():
     x=sim()
@@ -295,3 +314,67 @@ def test_partial_protective_stop_fill_preserves_triggered_remaining_quantity():
     sibling_tp=next(o for o in x.exchange_orders.values() if o.order_type=="TAKE_PROFIT" and o.order_status==OrderStatus.ACCEPTED.value)
     assert sibling_tp.quantity==pytest.approx(x.position.quantity)
     assert sibling_tp.remaining_quantity==pytest.approx(x.position.quantity)
+
+def test_funding_settlement_is_idempotent_and_conflicts_are_rejected():
+    x=sim(); bar(x,1,100,funding_rate=.001,funding_settlement_id='binance:2020-03-01T00:00:00Z')
+    before=x.account.futures.free_collateral
+    bar(x,2,100,funding_rate=.001,funding_settlement_id='binance:2020-03-01T00:00:00Z')
+    assert x.account.futures.free_collateral==before
+    assert x.duplicate_funding_delivery_count==1
+    event_count=len(x.events); market_ids=set(x.processed_market_event_ids)
+    with pytest.raises(ValueError,match='conflicting duplicate funding'):
+        bar(x,3,101,funding_rate=.002,funding_settlement_id='binance:2020-03-01T00:00:00Z')
+    assert len(x.events)==event_count
+    assert x.processed_market_event_ids==market_ids
+
+def test_funding_idempotency_survives_serialized_snapshot_restore():
+    x=sim(); bar(x,1,100,funding_rate=-.001,funding_settlement_id='funding-1')
+    before=x.account.futures.free_collateral
+    snap=x.execution_snapshot(); y=ExchangeSimulator.restore_snapshot(None,snap)
+    bar(y,2,100,funding_rate=-.001,funding_settlement_id='funding-1')
+    assert y.account.futures.free_collateral==before
+    assert y.duplicate_funding_delivery_count==1
+    assert y.processed_funding_payloads==x.processed_funding_payloads
+
+
+def test_negative_control_detects_unjournaled_capital_injection_on_live_simulator():
+    from crypto_trading_bot.research_v2.gpu_ai_policy.safety_evidence import measure_safety_evidence
+    x=sim()
+    x.account.spot.cash += 10.0  # Deliberately omit the capital movement journal event.
+    result=measure_safety_evidence(x)
+    assert result["unexplained_capital_delta_count"] >= 1
+    assert result["external_recapitalization_count"] >= 1
+    assert result["capital_ledger_coverage"] == "FAIL"
+
+
+def test_negative_control_detects_false_client_protection_claim_on_live_simulator():
+    from crypto_trading_bot.research_v2.gpu_ai_policy.safety_evidence import verify_protection_reconciliation
+    x=sim()
+    tp=next(o for o in x.exchange_orders.values() if o.order_type=="TAKE_PROFIT")
+    del x.exchange_orders[tp.order_id]  # Client still claims both acknowledged orders exist.
+    result=verify_protection_reconciliation(x)
+    assert result["client_confirmed"] is True
+    assert result["exchange_protected"] is False
+    assert result["false_confirmation"] is True
+
+def test_market_event_replay_is_economically_idempotent_after_restore():
+    x=sim(); bar(x,1,100,funding_rate=.001,funding_settlement_id="funding-stable",market_event_id="market-stable")
+    snap=x.execution_snapshot(); y=ExchangeSimulator.restore_snapshot(None,copy.deepcopy(snap))
+    before=(y.account.futures.free_collateral,len(y.events),len(y.execution_ledger),y.last_market_at)
+    assert bar(y,1,100,funding_rate=.001,funding_settlement_id="funding-stable",market_event_id="market-stable") is None
+    assert (y.account.futures.free_collateral,len(y.events),len(y.execution_ledger),y.last_market_at)==before
+
+def test_conflicting_market_event_payload_is_rejected_without_mutation():
+    x=sim(); bar(x,1,100,market_event_id="market-stable")
+    before=(x.account.futures.free_collateral,len(x.events),len(x.execution_ledger))
+    with pytest.raises(ValueError,match="conflicting duplicate market event payload"):
+        bar(x,1,101,market_event_id="market-stable")
+    assert (x.account.futures.free_collateral,len(x.events),len(x.execution_ledger))==before
+
+def test_legitimate_partial_protective_fills_have_distinct_execution_ids():
+    x=sim(); bar(x,1,94,liquidity_quantity=.04); bar(x,2,100,liquidity_quantity=.02)
+    fills=[e for e in x.execution_ledger if e.get("event_type")=="PROTECTIVE_ORDER_FILLED"]
+    ids=[e.get("execution_id") for e in fills]
+    assert len(fills)==2 and all(ids) and len(set(ids))==2
+    assert sum(float(e["executed_quantity"]) for e in fills)==pytest.approx(.06)
+

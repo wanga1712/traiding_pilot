@@ -19,8 +19,9 @@ FUND=ROOT/'capital_growth_experiment_v1/data/funding_ETHUSDT.parquet'
 S4C=ROOT/'counterfactual_action_value_v2/stage04c_exchange_native_protective_orders_v3/protective_order_historical_sample_v3.parquet'
 start=time.monotonic()
 def sha(p): return hashlib.sha256(Path(p).read_bytes()).hexdigest()
-raw=pd.read_parquet(DATA)
-raw=raw[(raw.open_time>=pd.Timestamp('2020-01-01',tz='UTC'))&(raw.open_time<pd.Timestamp('2021-01-01',tz='UTC'))].copy().sort_values('open_time').reset_index(drop=True)
+raw=pd.read_parquet(DATA, filters=[('open_time','>=',pd.Timestamp('2020-01-01',tz='UTC')),('open_time','<',pd.Timestamp('2021-01-01',tz='UTC'))]).copy().sort_values('open_time').reset_index(drop=True)
+if raw.empty or (raw.open_time<pd.Timestamp('2020-01-01',tz='UTC')).any() or (raw.open_time>=pd.Timestamp('2021-01-01',tz='UTC')).any():
+    raise RuntimeError('bounded DEVELOPMENT read returned out-of-range or empty rows')
 raw=raw.sort_values('open_time').reset_index(drop=True)
 # ATR uses only completed futures candles through the current decision candle.
 prev_close=raw.futures_close.shift(1)
@@ -109,7 +110,7 @@ for _,s in sc.iterrows():
             before=bs.account.equity(float(rr.mark_close))
             action=a['action']
             try:
-                action_result=branch.apply(action,at=exec_at,futures_price=float(next_rr.futures_open),mark_price=float(next_rr.mark_open),market_data_at=observed_at,candidate_stop_loss=a.get('candidate_stop_loss'),candidate_take_profit=a.get('candidate_take_profit'),liquidity_quantity=estimate_causal_liquidity_quantity(rr.futures_volume),expected_position_id=bs.position_id)
+                action_result=branch.apply(action,at=exec_at,futures_price=float(next_rr.futures_open),mark_price=float(next_rr.mark_open),market_data_at=observed_at,candidate_stop_loss=a.get('candidate_stop_loss'),candidate_take_profit=a.get('candidate_take_profit'),liquidity_quantity=estimate_causal_liquidity_quantity(rr.liquidity_reference_futures_volume),expected_position_id=bs.position_id)
                 execution_status=action_result.get('execution_status','NOT_EXECUTED')
                 reject=action_result.get('reason')
             except Exception as exc:
