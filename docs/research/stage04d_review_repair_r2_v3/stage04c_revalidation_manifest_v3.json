@@ -1,0 +1,7 @@
+{
+  "status": "NOT_RUN_BLOCKED",
+  "original_evidence_preserved": true,
+  "target_scenarios": 32,
+  "target_connectivity_branches": 96,
+  "reason": "full 04C revalidation is authorized only after all R2 mandatory safety gates pass; external recapitalization, duplicate funding, false protection confirmation not evaluated."
+}

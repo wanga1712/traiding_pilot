@@ -9,7 +9,7 @@ from typing import Any, Mapping
 
 import pandas as pd
 
-from .protective_orders import Connectivity, ExchangeSimulator, OrderStatus
+from .protective_orders import Connectivity, ExchangeSimulator, OrderStatus, directional_downside_risk
 from .feature_causality import feature_record
 from .config import ExecutionCostConfig, FROZEN_EXECUTION_COSTS
 
@@ -80,7 +80,7 @@ class DynamicManagementController:
     def _orders(self):
         # Feature extraction sees only protective orders acknowledged to the client.
         if self.exchange.connectivity!=Connectivity.CONNECTED or self.exchange.position_reconciliation_state!="RECONCILED": return None,None
-        active=[o for o in self.exchange.orders.values() if self.exchange.client_known.get(o.order_id)==OrderStatus.ACCEPTED.value and o.position_id==self.exchange.position_id]
+        active=[o for o in self.exchange.orders.values() if o.order_status==OrderStatus.ACCEPTED.value and self.exchange.client_known.get(o.order_id)==OrderStatus.ACCEPTED.value and o.position_id==self.exchange.position_id]
         return next((o for o in active if o.order_type=="STOP_LOSS"),None), next((o for o in active if o.order_type=="TAKE_PROFIT"),None)
 
     def features(self, *, at, futures_price: float, mark_price: float, atr: float, observed_high: float | None = None, observed_low: float | None = None) -> dict[str, Any]:
@@ -146,7 +146,7 @@ class DynamicManagementController:
         if market_data_at is not None and pd.Timestamp(at)-pd.Timestamp(market_data_at)>pd.Timedelta(minutes=2): return [{"action":a,"feasible":False,"reason":"STALE_MARKET_DATA"} for a in ACTIONS]
         unavailable=self.exchange.connectivity!=Connectivity.CONNECTED or self.exchange.position_reconciliation_state!="RECONCILED"
         if not self.exchange.model_enabled: unavailable=True
-        if not self.exchange.protected: unavailable=True
+        if self.exchange.protection_confirmation_state!="CONFIRMED": unavailable=True
         if futures_price<=0 or mark_price<=0 or atr<=0: unavailable=True
         rows=[{"action":"HOLD","feasible":True,"reason":"BASELINE"}]
         if unavailable:
@@ -161,7 +161,7 @@ class DynamicManagementController:
                 trail=(mark_price-1.5*atr) if side>0 else (mark_price+1.5*atr)
                 candidate=max(sl.trigger_price,breakeven,trail) if side>0 else min(sl.trigger_price,breakeven,trail)
                 valid=candidate<mark_price if side>0 else candidate>mark_price
-                risk=abs(p.average_entry-candidate)*p.quantity+p.average_entry*p.quantity*round_trip_cost
+                risk=directional_downside_risk(p.average_entry,candidate,side,p.quantity,self.execution_config)
                 feasible=feasible and valid and risk<=self.exchange.trade_plan.maximum_planned_loss_usdt+1e-10; reason="FEASIBLE" if feasible else "INVALID_SIDE_OR_RISK"; params["candidate_stop_loss"]=candidate
             if a=="ADJUST_TP":
                 _,tp=self._orders(); candidate=(p.average_entry+(1 if p.side>0 else -1)*2*atr)
@@ -170,12 +170,16 @@ class DynamicManagementController:
             rows.append({"action":a,"feasible":feasible,"reason":reason,**params})
         return rows
 
-    def apply(self, action: str, *, at, futures_price: float, liquidity_quantity: float | None=None, candidate_stop_loss: float | None=None, candidate_take_profit: float | None=None, market_data_at=None, mark_price: float | None=None) -> dict[str, Any]:
+    def apply(self, action: str, *, at, futures_price: float, liquidity_quantity: float | None=None, candidate_stop_loss: float | None=None, candidate_take_profit: float | None=None, market_data_at=None, mark_price: float | None=None, expected_position_id: str | None=None, recovery_authorized: bool=False) -> dict[str, Any]:
         if action not in ACTIONS: raise ValueError("unsupported management action")
         if action!="HOLD":
+            if not self.exchange.model_enabled and not recovery_authorized: raise RuntimeError("model decision engine disabled")
+            if recovery_authorized and action not in {"EXIT_MARKET","REDUCE_25_PERCENT","REDUCE_50_PERCENT"}: raise RuntimeError("recovery authorization permits risk-reducing recovery commands only")
             if self.exchange.position is None: raise ValueError("position is closed")
+            if expected_position_id is None or expected_position_id!=self.exchange.position_id: raise ValueError("missing or stale position identity")
+            if market_data_at is None: raise ValueError("market_data_at is required for discretionary submission")
             if self.exchange.connectivity!=Connectivity.CONNECTED or self.exchange.position_reconciliation_state!="RECONCILED": raise ConnectionError("management submission unavailable")
-            if not self.exchange.protected: raise RuntimeError("protection is not confirmed")
+            if self.exchange.protection_confirmation_state!="CONFIRMED": raise RuntimeError("client has not confirmed protection")
             if market_data_at is not None:
                 age=pd.Timestamp(at)-pd.Timestamp(market_data_at)
                 if age< pd.Timedelta(0) or age>pd.Timedelta(minutes=2): raise ValueError("stale or future market data")
@@ -204,6 +208,9 @@ class DynamicManagementController:
                 trade=self.exchange.account.futures.reduce_position("PRIMARY",time=pd.Timestamp(at),price=float(futures_price),fraction=avail/p.quantity,slippage=self.execution_config.slippage_per_side,fee_rate=self.execution_config.taker_fee_per_side,reason=f"MANAGEMENT_{action}"); self.exchange.account.trades.append(trade); self.exchange._event(at,"MANAGEMENT_REDUCTION_FILLED",action=action,quantity=trade["quantity"],execution_price=trade["exit_fill"]); trades.append(trade)
                 if self.exchange.position is None: self.exchange._cancel_siblings(at)
                 else: self.exchange._resize_orders(at)
+                if self.exchange.connectivity==Connectivity.CONNECTED:
+                    self.exchange.client_known_position_qty=0.0 if self.exchange.position is None else self.exchange.position.quantity
+                    self.exchange.client_known={oid:o.order_status for oid,o in self.exchange.orders.items()}
                 self.state.realized_pnl+=float(trade["net_pnl"]); self.state.reductions+=int(action!="EXIT_MARKET")
         elif action=="TIGHTEN_SL":
             ok=self.exchange.update_protection("TIGHTEN_SL",at=at,price=float(candidate_stop_loss),mark_price=mark,futures_last_price=float(futures_price)); self.state.stop_updates+=int(ok)
@@ -213,7 +220,7 @@ class DynamicManagementController:
             ok=True
         if action in {"EXIT_MARKET","REDUCE_25_PERCENT","REDUCE_50_PERCENT"}:
             ok=bool(trades)
-        self.state.last_decision_at=pd.Timestamp(at).isoformat(); rec={"at":self.state.last_decision_at,"action":action,"quantity_before":before,"quantity_after":0.0 if self.exchange.position is None else self.exchange.position.quantity,"trades":trades,"executed":bool(ok),"execution_status":"EXECUTED" if ok else "NOT_EXECUTED"}; self.state.decisions.append(rec); return rec
+        self.state.last_decision_at=pd.Timestamp(at).isoformat(); rec={"at":self.state.last_decision_at,"action":action,"quantity_before":before,"quantity_after":0.0 if self.exchange.position is None else self.exchange.position.quantity,"trades":trades,"executed":bool(ok),"execution_status":("EXECUTED" if ok and (action not in {"REDUCE_25_PERCENT","REDUCE_50_PERCENT"} or trades[0]["quantity"]>=before*(1.0 if action=="EXIT_MARKET" else (0.25 if action=="REDUCE_25_PERCENT" else 0.5))-1e-10) else "PARTIALLY_EXECUTED" if ok else "NO_FILL" if action in {"EXIT_MARKET","REDUCE_25_PERCENT","REDUCE_50_PERCENT"} else "REJECTED")}; self.state.decisions.append(rec); return rec
 
     def execution_snapshot(self) -> dict[str, Any]:
         return {"schema_version":"DYNAMIC_MANAGEMENT_EXECUTION_SNAPSHOT_V3","exchange_snapshot":self.exchange.execution_snapshot(),"management_state":self.state.snapshot()}

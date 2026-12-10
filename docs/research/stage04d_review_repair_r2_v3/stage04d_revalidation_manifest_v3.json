@@ -1,0 +1,8 @@
+{
+  "status": "NOT_RUN_BLOCKED",
+  "limited_smoke_scenarios": 4,
+  "limited_smoke_decision_groups": 2,
+  "limited_smoke_feature_rows": 2,
+  "limited_smoke_action_outcomes": 10,
+  "reason": "full 04D revalidation gated on complete mandatory safety evidence."
+}

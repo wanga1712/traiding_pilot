@@ -1,0 +1,14 @@
+{
+  "feature_rows": 2,
+  "unique_decision_groups": 2,
+  "duplicate_feature_rows": 0,
+  "outcome_rows": 10,
+  "missing_feature_rows": 0,
+  "duplicate_outcome_rows": 0,
+  "orphan_outcome_rows": 0,
+  "join_keys": [
+    "scenario_id",
+    "decision_group_id"
+  ],
+  "status": "SMOKE_JOIN_MEASURED"
+}

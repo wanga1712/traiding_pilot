@@ -1,0 +1,67 @@
+{
+  "stage": "04D-R2",
+  "source_head": "db6a405bd8c362090d9021a8c0a30052b6e6964d",
+  "findings": [
+    {
+      "finding_id": "R2-A",
+      "status": "PARTIAL",
+      "severity": "critical",
+      "verification": "ledger metrics derived per branch; positive/negative control suite passed; external capital and some metrics remain NOT_EVALUATED."
+    },
+    {
+      "finding_id": "R2-B",
+      "status": "PARTIAL",
+      "severity": "high",
+      "verification": "causal plan implementation retained; full historical revalidation not run."
+    },
+    {
+      "finding_id": "R2-C",
+      "status": "PARTIAL",
+      "severity": "high",
+      "verification": "idempotency implementation/tests retained; full requested retry matrix not executed in this stage smoke."
+    },
+    {
+      "finding_id": "R2-D",
+      "status": "PARTIAL",
+      "severity": "high",
+      "verification": "strict snapshot code/tests retained; full serialized continuation scenario matrix not run."
+    },
+    {
+      "finding_id": "R2-E",
+      "status": "PARTIAL",
+      "severity": "high",
+      "verification": "client/exchange separation implementation retained; aggregate false-confirmation/reconnect gate not measured."
+    },
+    {
+      "finding_id": "R2-F",
+      "status": "PARTIAL",
+      "severity": "high",
+      "verification": "limited actual branch ledger records protective lifecycle; not all required partial/zero-liquidity controls run historically."
+    },
+    {
+      "finding_id": "R2-G",
+      "status": "PARTIAL",
+      "severity": "high",
+      "verification": "management execution checks retained; full historical action status gate not run."
+    },
+    {
+      "finding_id": "R2-H",
+      "status": "REPAIRED_FOR_SMOKE",
+      "severity": "high",
+      "verification": "outcomes now preserve original decision_group_id; 2 feature rows joined by 10 outcomes, 0 missing/duplicate/orphan."
+    },
+    {
+      "finding_id": "R2-I",
+      "status": "PARTIAL",
+      "severity": "high",
+      "verification": "verified bounded 2020 cache/source hashes retained; full historical source gate not rerun."
+    },
+    {
+      "finding_id": "R2-J",
+      "status": "PARTIAL",
+      "severity": "high",
+      "verification": "GPU-policy suite 156 passed; smoke accounting measured; full branch reconciliation still pending."
+    }
+  ],
+  "full_revalidation": "BLOCKED: NOT_EVALUATED mandatory safety metrics remain; this artifact is limited smoke evidence."
+}

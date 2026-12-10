@@ -1,0 +1,17 @@
+{
+  "scope": "limited 4-scenario smoke only",
+  "ledger_rows": 166,
+  "executed_event_rows": 24,
+  "duplicate_execution_count": 0,
+  "duplicate_identity_scope": "scenario_id + decision_group_id + action + execution_id",
+  "position_reversal_count": 0,
+  "protective_overexecution_count": 0,
+  "external_recapitalization_count": "NOT_EVALUATED",
+  "invalid_risk_increase_count": 0,
+  "failed_replacement_count": 0,
+  "duplicate_funding_count": "NOT_EVALUATED",
+  "false_protection_confirmations": "NOT_EVALUATED",
+  "accounting_failure_count": 0,
+  "max_accounting_residual_abs_usdt": 1.4210854715202004e-14,
+  "not_full_stage_acceptance": true
+}

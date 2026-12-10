@@ -1,0 +1,81 @@
+{
+  "stage": "04D-R2",
+  "status": "BLOCKED_FOR_FULL_REVALIDATION",
+  "source_head": "db6a405bd8c362090d9021a8c0a30052b6e6964d",
+  "artifact_root": "/var/tmp/traiding_pilot_ui_workspace/counterfactual_action_value_v2/stage04d_review_repair_r2_v3",
+  "artifacts_sha256": {
+    "accounting_reconciliation_v3.json": "9238814442d8e3d530bdfb3b48eb37b5e7cddace01fe7a1063599906ec7512e6",
+    "dataset_join_integrity_v3.json": "8f50df8b7b59a0942eb97522f41789cdf0bdb47643806046874dbb70addfebb4",
+    "dynamic_management_spec_v3.json": "90ea46238a832d12ee22a93b541766b5fcc73b3edf89487fd05154a7475ee445",
+    "execution_config_regression_v3.json": "7867312fecea41a6f25b5f686622b70542a54525b0b1b80cfd41c8a162eb3323",
+    "execution_ledger_v3.parquet": "cfc194edbe114d838b637b35bd6a40ae12b1d2289c93e7af1ad0e4a7c1352322",
+    "management_accounting_v3.json": "1dd960063195c8a2784a7d833fb9daac118847126c4869e7369b857ceff38de8",
+    "management_action_feasibility_v3.parquet": "8f0086772b0c6dca3272a7d1ede4682b08f0e84016685ccf9bfdcbd1c2d1a8b0",
+    "management_action_outcomes_v3.parquet": "02230e6658b89446dad13bad66f149baa92fc99cb7487ae7851ec83cf7f9f463",
+    "management_event_trace_v3.parquet": "a7100680a95b5632cca2445e0cef4d01cbae6e435e969a66aa94aa763622a467",
+    "management_feature_registry_v3.parquet": "b5ae10804fe03777e8558f3d113e288836dc61202d8ffbcb2ed4a678b66feb01",
+    "management_feature_values_v3.parquet": "380aca6cdf9a6326db94855b582a76d591953144fca4def06c2ae286bf8f4356",
+    "management_historical_scenarios_v3.parquet": "2b82b6673dd7860d49da0ae352c142445ea9b7bca03c5946e28d3e7aeef1a244",
+    "management_safety_tests_v3.json": "6e2cd748f0f12c11fd341d0178fcae999ee5f0b790c185ed5f5846cab5108fbc",
+    "management_state_index_v3.parquet": "d36fa2f4b51dd72c27b59eaaa0c37996ab862945739146fc4035403f5c0a95fa",
+    "negative_controls_v3.json": "84c3dec29d7f294905dffe51204e1a82c192a8eba3ba9e78380c1758117bc437",
+    "review_resolution_matrix_r2_v3.json": "0d9d5d8cf40f42f89b73587b79e96fe9d385ce4bd407f1104f9c7d5ddd3a154b",
+    "safety_measurements_v3.json": "b4bca867fd4860a812b299c762a44a4986511943154e0feaabc1b8de776586f4",
+    "stage04c_market_source_reconciliation_v3.json": "53c849d29539fdc5a0ba651255ac476dd2e9f84863ec0e5ef69695cb5cca69f4",
+    "stage04c_revalidation_manifest_v3.json": "7405433b3eb8db656ddcc5b1bd3ca505956a61f3f87c25caa78a363153e4a53d",
+    "stage04d_manifest_v3.json": "0a578784a1df429070ada3126482c3c5b745c76f084376462e2436e690fc701e",
+    "stage04d_market_source_manifest_v3.json": "55a8d0a6dd22ad62b987e77ac55fe3dafec6e6e3c7585667a48dff274bc72daa",
+    "stage04d_revalidation_manifest_v3.json": "a98e083e8b6402ef4f034b05d4a9c580ff381de4784c82f3e36855724d858266"
+  },
+  "smoke": {
+    "scenarios": 4,
+    "decision_groups": 2,
+    "feature_rows": 2,
+    "action_outcomes": 10,
+    "ledger_rows": 166,
+    "branches": 10
+  },
+  "tests": {
+    "gpu_policy_passed": 156,
+    "failed": 0
+  },
+  "safety": {
+    "scope": "limited 4-scenario smoke only",
+    "ledger_rows": 166,
+    "executed_event_rows": 24,
+    "duplicate_execution_count": 0,
+    "duplicate_identity_scope": "scenario_id + decision_group_id + action + execution_id",
+    "position_reversal_count": 0,
+    "protective_overexecution_count": 0,
+    "external_recapitalization_count": "NOT_EVALUATED",
+    "invalid_risk_increase_count": 0,
+    "failed_replacement_count": 0,
+    "duplicate_funding_count": "NOT_EVALUATED",
+    "false_protection_confirmations": "NOT_EVALUATED",
+    "accounting_failure_count": 0,
+    "max_accounting_residual_abs_usdt": 1.4210854715202004e-14,
+    "not_full_stage_acceptance": true
+  },
+  "dataset_join": {
+    "feature_rows": 2,
+    "unique_decision_groups": 2,
+    "duplicate_feature_rows": 0,
+    "outcome_rows": 10,
+    "missing_feature_rows": 0,
+    "duplicate_outcome_rows": 0,
+    "orphan_outcome_rows": 0,
+    "join_keys": [
+      "scenario_id",
+      "decision_group_id"
+    ],
+    "status": "SMOKE_JOIN_MEASURED"
+  },
+  "stage04c_revalidation": "NOT_RUN_BLOCKED",
+  "stage04d_revalidation": "NOT_RUN_BLOCKED",
+  "oos_access_count": 0,
+  "run2_2021_access_count": 0,
+  "model_training_count": 0,
+  "real_exchange_api_requests": 0,
+  "live_trading": false,
+  "next_stage_started": false
+}

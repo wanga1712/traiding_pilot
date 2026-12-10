@@ -1,0 +1,5 @@
+{
+  "status": "PARTIAL",
+  "negative_control_suite": "156 GPU-policy tests passed, including safety evidence negative-control tests",
+  "scope": "does not assert full historical safety gates"
+}

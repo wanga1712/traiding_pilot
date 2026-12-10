@@ -1,33 +1,46 @@
 from types import SimpleNamespace
 from crypto_trading_bot.research_v2.gpu_ai_policy.safety_evidence import measure_safety_evidence
 
+def sim(rows, gap=0):
+    return SimpleNamespace(execution_ledger=rows, unprotected_exposure_seconds=gap)
 
-def test_negative_control_detects_duplicate_protective_execution():
-    sim = SimpleNamespace(events=[
-        {"event": "PROTECTIVE_ORDER_FILLED", "order_id": "sl-1"},
-        {"event": "PROTECTIVE_ORDER_FILLED", "order_id": "sl-1"},
-    ], account=SimpleNamespace(trades=[]), unprotected_exposure_seconds=0)
-    assert measure_safety_evidence(sim)["duplicate_execution_count"] == 1
+def row(kind, **kwargs):
+    return {"event_type": kind, **kwargs}
 
+def test_negative_control_detects_duplicate_execution_identity():
+    s=sim([row("PROTECTIVE_ORDER_FILLED",execution_id="fill-1",exchange_order_id="sl-1",quantity=1), row("PROTECTIVE_ORDER_FILLED",execution_id="fill-1",exchange_order_id="sl-1",quantity=1)])
+    assert measure_safety_evidence(s)["duplicate_execution_count"] == 1
 
 def test_unmeasurable_safety_is_not_reported_as_zero():
-    sim = SimpleNamespace(events=[], account=SimpleNamespace(trades=[]), unprotected_exposure_seconds=0)
-    result = measure_safety_evidence(sim)
+    result=measure_safety_evidence(sim([]))
     assert result["protective_overexecution_count"] == "NOT_EVALUATED"
     assert result["external_recapitalization_count"] == "NOT_EVALUATED"
     assert result["invalid_risk_increase_count"] == "NOT_EVALUATED"
 
-
 def test_negative_control_detects_failed_replacement():
-    sim = SimpleNamespace(events=[{"event": "PROTECTIVE_REPLACEMENT_REJECTED"}], account=SimpleNamespace(trades=[]), unprotected_exposure_seconds=0)
-    assert measure_safety_evidence(sim)["failed_replacement_count"] == 1
+    assert measure_safety_evidence(sim([row("PROTECTIVE_REPLACEMENT_REJECTED")]))["failed_replacement_count"] == 1
 
-
-def test_negative_control_detects_position_reversal():
-    sim = SimpleNamespace(events=[], account=SimpleNamespace(trades=[{"reason": "POSITION_REVERSAL"}]), unprotected_exposure_seconds=0)
-    assert measure_safety_evidence(sim)["position_reversal_count"] == 1
-
+def test_negative_control_detects_position_reversal_from_transition():
+    assert measure_safety_evidence(sim([row("POSITION_CHANGED",position_side_before="LONG",position_side_after="SHORT")]))["position_reversal_count"] == 1
 
 def test_negative_control_measures_protection_gap():
-    sim = SimpleNamespace(events=[], account=SimpleNamespace(trades=[]), unprotected_exposure_seconds=37.5)
-    assert measure_safety_evidence(sim)["protection_gap_seconds"] == 37.5
+    assert measure_safety_evidence(sim([],37.5))["protection_gap_seconds"] == 37.5
+
+def test_negative_controls_measure_overexecution_capital_risk_and_duplicate_order_fills():
+    rows=[row("PROTECTIVE_ORDER_ACCEPTED",exchange_order_id="sl",accepted_quantity=1), row("PROTECTIVE_ORDER_FILLED",exchange_order_id="sl",executed_quantity=1.2,execution_id="fill-1"), row("CAPITAL_MOVEMENT",external_capital_delta=5), row("STOP_UPDATED",planned_downside_before=10,planned_downside_after=11), row("PROTECTIVE_ORDER_FILLED",exchange_order_id="sl",executed_quantity=.2,execution_id="fill-1")]
+    m=measure_safety_evidence(sim(rows))
+    assert m["protective_overexecution_count"] == 1
+    assert m["external_recapitalization_count"] == 1
+    assert m["invalid_risk_increase_count"] == 1
+    assert m["duplicate_execution_count"] == 1
+
+def test_distinct_partial_fills_of_same_order_are_not_duplicates():
+    rows=[row("PROTECTIVE_ORDER_FILLED",execution_id="fill-1",exchange_order_id="sl-1",executed_quantity=.4), row("PROTECTIVE_ORDER_FILLED",execution_id="fill-2",exchange_order_id="sl-1",executed_quantity=.6)]
+    assert measure_safety_evidence(sim(rows))["duplicate_execution_count"] == 0
+
+def test_null_capital_delta_is_not_mistaken_for_measured_zero():
+    assert measure_safety_evidence(sim([row("MARKET_EVENT",external_capital_delta=None)]))["external_recapitalization_count"] == "NOT_EVALUATED"
+
+def test_ledger_risk_evidence_detects_profit_protecting_stop_risk_increase():
+    rows=[row("STOP_UPDATED",planned_downside_before=0.1,planned_downside_after=0.2)]
+    assert measure_safety_evidence(sim(rows))["invalid_risk_increase_count"] == 1

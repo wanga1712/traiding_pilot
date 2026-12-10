@@ -1,0 +1,8 @@
+{
+  "smoke_scenarios": 4,
+  "smoke_branches": 10,
+  "accounting_failure_count": 0,
+  "max_accounting_residual_abs_usdt": 1.4210854715202004e-14,
+  "external_recapitalization_count": "NOT_EVALUATED",
+  "status": "LIMITED_SMOKE_ONLY"
+}

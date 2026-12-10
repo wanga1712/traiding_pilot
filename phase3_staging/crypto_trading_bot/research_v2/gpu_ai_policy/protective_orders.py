@@ -13,6 +13,12 @@ from .backtest import PolicyAccount
 from .config import TAKER_FEE_PER_SIDE, SLIPPAGE_PER_SIDE, ExecutionCostConfig, FROZEN_EXECUTION_COSTS
 from .portfolio_snapshot import capture_execution_state, restore_execution_state, JOURNAL_FIELDS
 
+def directional_downside_risk(entry: float, stop: float, side: int, quantity: float, execution_config: ExecutionCostConfig) -> float:
+    """Remaining downside to the stop plus round-trip costs; profit-locking stops add costs only."""
+    downside=max(0.0,(float(entry)-float(stop))*int(side))*float(quantity)
+    costs=float(entry)*float(quantity)*2*(execution_config.taker_fee_per_side+execution_config.slippage_per_side)
+    return downside+costs
+
 class Connectivity(StrEnum):
     CONNECTED = "CONNECTED"
     DISCONNECTED = "DISCONNECTED"
@@ -88,7 +94,7 @@ class TradePlan:
         ordered = stop < reference < tp if self.direction == "LONG" else tp < reference < stop
         if not ordered:
             raise ValueError("protective prices violate direction ordering")
-        risk = abs(reference-stop)*self.requested_quantity + reference*self.requested_quantity*2*(execution_config.taker_fee_per_side+execution_config.slippage_per_side)
+        risk = directional_downside_risk(reference, stop, 1 if self.direction == "LONG" else -1, self.requested_quantity, execution_config)
         if risk > self.maximum_planned_loss_usdt + 1e-10:
             raise ValueError("planned stop exceeds approved risk budget")
         if self.trigger_price_type not in {"SPOT_PRICE", "FUTURES_LAST_PRICE", "FUTURES_MARK_PRICE", "INDEX_PRICE"}:
@@ -150,12 +156,49 @@ class ExchangeSimulator:
     maximum_unprotected_notional: float = 0.0
     resulting_unprotected_loss: float = 0.0
     plan_identity_records: dict[str, str] = field(default_factory=dict)
+    execution_ledger: list[dict[str, Any]] = field(default_factory=list)
+    processed_market_event_ids: set[str] = field(default_factory=set)
+    _ledger_state: dict[str, Any] = field(default_factory=dict)
 
     @staticmethod
     def _time(t) -> str: return pd.Timestamp(t).tz_convert("UTC").isoformat() if pd.Timestamp(t).tzinfo else pd.Timestamp(t).tz_localize("UTC").isoformat()
+
+    def _ledger_downside(self):
+        p=self.position
+        if p is None or self.trade_plan is None:
+            return 0.0
+        active=[o for o in self.exchange_orders.values() if o.order_type=="STOP_LOSS" and o.order_status in {OrderStatus.ACCEPTED.value,OrderStatus.TRIGGERED.value,OrderStatus.PARTIALLY_FILLED.value} and o.position_id==self.position_id]
+        if not active:
+            return None
+        stop=active[-1].trigger_price
+        return directional_downside_risk(p.average_entry,stop,p.side,min(float(p.quantity),float(active[-1].remaining_quantity or 0.0)),self.execution_config)
+
+    def __post_init__(self):
+        if not self._ledger_state:
+            p=self.position; qty=0.0 if p is None else float(p.quantity)
+            side="FLAT" if p is None else ("LONG" if p.side>0 else "SHORT")
+            active=[o for o in self.exchange_orders.values() if o.order_type=="STOP_LOSS" and o.order_status in {OrderStatus.ACCEPTED.value,OrderStatus.TRIGGERED.value,OrderStatus.PARTIALLY_FILLED.value}]
+            self._ledger_state={"side":side,"qty":qty,"collateral":float(getattr(self.account.futures,"free_collateral",0.0)),"margin":float(getattr(self.account.futures,"used_margin",0.0)),"stop":None if not active else float(active[-1].trigger_price),"downside":self._ledger_downside()}
+
     def _event(self, t, kind, **data):
-        eid = sha256(f"{self._time(t)}|{len(self.events)}|{kind}".encode()).hexdigest()[:20]
-        self.last_event_id = eid; self.events.append({"event_id":eid,"time":self._time(t),"event":kind,**data})
+        eid = sha256(f"{self._time(t)}|{len(self.events)}|{kind}|{data.get('execution_id','')}".encode()).hexdigest()[:20]
+        self.last_event_id = eid
+        event={"event_id":eid,"time":self._time(t),"event":kind,**data}
+        self.events.append(event)
+        # Capture state at the mutation boundary; these are source observations, not
+        # metrics reconstructed after a branch has completed.
+        p=self.position; qty=0.0 if p is None else float(p.quantity)
+        side="FLAT" if p is None else ("LONG" if p.side>0 else "SHORT")
+        collateral=float(getattr(self.account.futures,"free_collateral",0.0))
+        margin=float(getattr(self.account.futures,"used_margin",0.0))
+        active=[o for o in self.exchange_orders.values() if o.order_type=="STOP_LOSS" and o.order_status in {OrderStatus.ACCEPTED.value,OrderStatus.TRIGGERED.value,OrderStatus.PARTIALLY_FILLED.value}]
+        stop=None if not active else float(active[-1].trigger_price)
+        previous=self._ledger_state or {"side":"FLAT","qty":0.0,"collateral":collateral,"margin":margin,"stop":None,"downside":0.0}
+        execution_id=data.get("execution_id")
+        if execution_id is None and kind in {"PROTECTIVE_ORDER_FILLED","MANAGEMENT_REDUCTION_FILLED","LIQUIDATION_EXECUTED","ENTRY_FILLED","ENTRY_PARTIALLY_FILLED"}:
+            execution_id=sha256(f"{eid}|{data.get('order_id','')}|{data.get('quantity',0)}|{data.get('execution_price',data.get('price',''))}".encode()).hexdigest()[:24]
+        self.execution_ledger.append({"event_id":eid,"market_event_id":getattr(self,"_active_market_event_id",None),"execution_id":execution_id,"client_order_id":data.get("order_id"),"exchange_order_id":data.get("exchange_order_id",data.get("order_id")),"plan_id":data.get("plan_id",None if self.trade_plan is None else self.trade_plan.plan_id),"position_id":data.get("position_id",self.position_id),"cycle_id":str(getattr(self.account,"cycle_id","")),"event_type":kind,"position_side_before":previous["side"],"position_side_after":side,"position_quantity_before":previous["qty"],"position_quantity_after":qty,"requested_quantity":data.get("requested_quantity"),"accepted_quantity":data.get("accepted_quantity"),"executed_quantity":data.get("quantity",0.0) if "FILL" in kind or kind=="LIQUIDATION_EXECUTED" else 0.0,"remaining_order_quantity":data.get("remaining_quantity"),"stop_price_before":previous["stop"],"stop_price_after":stop,"approved_risk_budget":None if self.trade_plan is None else self.trade_plan.maximum_planned_loss_usdt,"planned_downside_before":previous.get("downside"),"planned_downside_after":self._ledger_downside(),"free_collateral_before":previous["collateral"],"free_collateral_after":collateral,"used_margin_before":previous["margin"],"used_margin_after":margin,"external_capital_delta":data.get("external_capital_delta"),"capital_movement_type":data.get("capital_movement_type"),"execution_price":data.get("execution_price",data.get("price")),"fee":data.get("fee"),"slippage":data.get("slippage"),"funding_cashflow":data.get("funding_cashflow")})
+        self._ledger_state={"side":side,"qty":qty,"collateral":collateral,"margin":margin,"stop":stop,"downside":self._ledger_downside()}
 
     @property
     def position(self): return self.account.futures.primary
@@ -238,7 +281,7 @@ class ExchangeSimulator:
             actual_tp = pos.average_entry + tp_distance if side > 0 else pos.average_entry - tp_distance
         else:
             actual_stop, actual_tp = float(plan.initial_stop_loss), float(plan.initial_take_profit)
-        loss=abs(pos.average_entry-actual_stop)*pos.quantity + pos.average_entry*pos.quantity*2*(self.execution_config.taker_fee_per_side+self.execution_config.slippage_per_side)
+        loss=directional_downside_risk(pos.average_entry,actual_stop,side,pos.quantity,self.execution_config)
         if loss > approved_loss+1e-10:
             self.account.futures.close_position("PRIMARY",time=pd.Timestamp(at),price=fill,slippage=self.execution_config.slippage_per_side,fee_rate=self.execution_config.taker_fee_per_side,reason="RISK_FILL_REJECTED")
             self._event(at,"ENTRY_REJECTED",reason="ACTUAL_FILL_RISK")
@@ -251,13 +294,15 @@ class ExchangeSimulator:
             if client_id in self._seen_client_ids: continue
             self._seen_client_ids.add(client_id)
             order=ProtectiveOrder(client_id,client_id,plan.plan_id,pos.metadata["position_id"],str(self.account.cycle_id),kind,plan.direction,"SELL" if side>0 else "BUY",pos.quantity,price,source,True,self._time(at),requested_stop_price=price)
-            order.order_status=OrderStatus.SUBMITTED.value; self.orders[order.order_id]=order
+            order.order_status=OrderStatus.SUBMITTED.value; self.orders[order.order_id]=copy.deepcopy(order)
             if accept_protection:
-                order.order_status=OrderStatus.ACCEPTED.value; order.accepted_at=self._time(at); self.exchange_orders[order.order_id]=order
+                order.order_status=OrderStatus.ACCEPTED.value; order.accepted_at=self._time(at); self.exchange_orders[order.order_id]=copy.deepcopy(order)
+                self.orders[order.order_id].order_status=OrderStatus.ACCEPTED.value
+                self.orders[order.order_id].accepted_at=order.accepted_at
                 self.client_known[order.order_id]=OrderStatus.UNKNOWN.value if lose_ack else OrderStatus.ACCEPTED.value
-                self._event(at,"PROTECTIVE_ORDER_ACCEPTED",order_id=order.order_id,order_type=kind,quantity=order.quantity)
+                self._event(at,"PROTECTIVE_ORDER_ACCEPTED",order_id=order.order_id,order_type=kind,quantity=order.quantity,accepted_quantity=order.quantity)
             else:
-                order.order_status=OrderStatus.REJECTED.value; self.client_known[order.order_id]=OrderStatus.REJECTED.value
+                order.order_status=OrderStatus.REJECTED.value; self.orders[order.order_id].order_status=OrderStatus.REJECTED.value; self.client_known[order.order_id]=OrderStatus.REJECTED.value
                 self._event(at,"PROTECTIVE_ORDER_REJECTED",order_id=order.order_id,order_type=kind)
         if lose_ack:
             self.connectivity=Connectivity.DISCONNECTED
@@ -303,7 +348,13 @@ class ExchangeSimulator:
     def process_minute(self, *, at, futures_last: Mapping[str,float], futures_mark: Mapping[str,float], spot: Mapping[str,float]|None=None, index: Mapping[str,float]|None=None, funding_rate: float=0.0, liquidity_quantity: float|None=None, ai_enabled: bool|None=None, futures_last_open: float|None=None, futures_last_high: float|None=None, futures_last_low: float|None=None, futures_mark_high: float|None=None, futures_mark_low: float|None=None):
         """Independent exchange clock: accepted orders/funding/liquidation progress without client/model."""
         if ai_enabled is not None: self.model_enabled=ai_enabled
-        t=pd.Timestamp(at); self._event(t,"MARKET_EVENT")
+        t=pd.Timestamp(at)
+        event_id=sha256(f"{self._time(t)}|{sorted(futures_last.items())}|{sorted(futures_mark.items())}|{funding_rate}".encode()).hexdigest()
+        if event_id in self.processed_market_event_ids:
+            self._event(t,"MARKET_EVENT_DUPLICATE_SUPPRESSED",market_event_id=event_id)
+            return None
+        self.processed_market_event_ids.add(event_id); self._active_market_event_id=event_id
+        self._event(t,"MARKET_EVENT",market_event_id=event_id)
         pos=self.position
         if pos is not None and self.last_market_at is not None:
             elapsed=max(0.0,(t-pd.Timestamp(self.last_market_at)).total_seconds())
@@ -320,7 +371,11 @@ class ExchangeSimulator:
             self.unsupported=True; self._event(t,"SCENARIO_UNSUPPORTED",reason="TRIGGER_SOURCE_UNAVAILABLE"); return None
         m=futures_mark["FUTURES_MARK_PRICE"]; last=futures_last["FUTURES_LAST_PRICE"]
         self._last_mark_price=float(m); self._last_futures_last_price=float(last)
-        if funding_rate: self.account.futures.apply_funding(m,funding_rate); self._event(t,"FUNDING_APPLIED",rate=funding_rate)
+        if funding_rate:
+            cash_before=float(self.account.futures.free_collateral)
+            self.account.futures.apply_funding(m,funding_rate)
+            cash_after=float(self.account.futures.free_collateral)
+            self._event(t,"FUNDING_APPLIED",rate=funding_rate,funding_cashflow=cash_after-cash_before)
         liq=pos.liquidation_price(0.004,self.execution_config.taker_fee_per_side)
         mark_low=m if futures_mark_low is None else float(futures_mark_low)
         mark_high=m if futures_mark_high is None else float(futures_mark_high)
@@ -384,6 +439,11 @@ class ExchangeSimulator:
         if self.position is None: self._cancel_siblings(t)
         else: self._resize_orders(t)
         if self.connectivity==Connectivity.CONNECTED:
+            for oid, ex_order in self.exchange_orders.items():
+                if oid in self.orders:
+                    self.orders[oid]=copy.deepcopy(ex_order)
+                    self.client_known[oid]=ex_order.order_status
+        if self.connectivity==Connectivity.CONNECTED:
             self.client_known_position_qty=0.0 if self.position is None else self.position.quantity
             self.client_known[order.order_id]=order.order_status
         if not self.protected and self.position is None:
@@ -423,7 +483,7 @@ class ExchangeSimulator:
                 raise ValueError("current MARK_PRICE is required for stop replacement")
             if (p.side>0 and price>=current_mark) or (p.side<0 and price<=current_mark):
                 raise ValueError("stop must remain on the protective side of current mark")
-            risk=max(0.0,(p.average_entry-price)*p.side)*p.quantity + p.average_entry*p.quantity*2*(self.execution_config.taker_fee_per_side+self.execution_config.slippage_per_side)
+            risk=directional_downside_risk(p.average_entry,price,p.side,p.quantity,self.execution_config)
             if risk > self.trade_plan.maximum_planned_loss_usdt+1e-10: raise ValueError("updated SL exceeds risk budget")
             old=sl
         else:
@@ -436,12 +496,12 @@ class ExchangeSimulator:
         seq=sum(o.plan_id==sl.plan_id and o.order_type==old.order_type for o in self.orders.values())+1
         cid=f"{self.trade_plan.plan_id}:{self.position_id}:{old.order_type}:{seq}"
         new=ProtectiveOrder(cid,cid,old.plan_id,old.position_id,old.cycle_id,old.order_type,old.position_side,old.close_side, self.position.quantity,float(price),old.trigger_price_type,True,self._time(at),requested_stop_price=float(price),replacement_of=old.order_id)
-        new.order_status=OrderStatus.SUBMITTED.value; self.orders[cid]=new; self._event(at,"PROTECTIVE_REPLACEMENT_SUBMITTED",order_id=cid,replaces=old.order_id)
+        new.order_status=OrderStatus.SUBMITTED.value; self.orders[cid]=copy.deepcopy(new); self._event(at,"PROTECTIVE_REPLACEMENT_SUBMITTED",order_id=cid,replaces=old.order_id)
         if not accept:
-            new.order_status=OrderStatus.REJECTED.value; self._event(at,"PROTECTIVE_REPLACEMENT_REJECTED",order_id=cid); return False
-        new.order_status=OrderStatus.ACCEPTED.value; new.accepted_at=self._time(at); self.exchange_orders[cid]=new; self.client_known[cid]=new.order_status
-        self._event(at,"PROTECTIVE_REPLACEMENT_ACCEPTED",order_id=cid)
-        old.order_status=OrderStatus.CANCELLED.value; self._event(at,"PREDECESSOR_PROTECTION_CANCELLED",order_id=old.order_id)
+            new.order_status=OrderStatus.REJECTED.value; self.orders[cid].order_status=OrderStatus.REJECTED.value; self.client_known[cid]=OrderStatus.REJECTED.value; self._event(at,"PROTECTIVE_REPLACEMENT_REJECTED",order_id=cid); return False
+        new.order_status=OrderStatus.ACCEPTED.value; new.accepted_at=self._time(at); self.exchange_orders[cid]=copy.deepcopy(new); self.orders[cid]=copy.deepcopy(new); self.client_known[cid]=new.order_status
+        self._event(at,"PROTECTIVE_REPLACEMENT_ACCEPTED",order_id=cid,accepted_quantity=new.quantity)
+        old.order_status=OrderStatus.CANCELLED.value; self.orders[old.order_id].order_status=OrderStatus.CANCELLED.value; self.client_known[old.order_id]=OrderStatus.CANCELLED.value; self._event(at,"PREDECESSOR_PROTECTION_CANCELLED",order_id=old.order_id)
         return True
 
     def execution_snapshot(self):
@@ -455,6 +515,7 @@ class ExchangeSimulator:
             "account_output_journals": journal,
             "active_trade_plan": None if self.trade_plan is None else asdict(self.trade_plan),
             "protective_orders": [copy.deepcopy(asdict(x)) for x in self.orders.values()],
+            "exchange_orders": [copy.deepcopy(asdict(x)) for x in self.exchange_orders.values()],
             "exchange_confirmed_order_state": {k: v.order_status for k, v in self.exchange_orders.items()},
             "client_known_order_state": copy.deepcopy(self.client_known),
             "connectivity_state": self.connectivity.value,
@@ -475,6 +536,9 @@ class ExchangeSimulator:
             "plan_identity_records": copy.deepcopy(self.plan_identity_records),
             "last_mark_price": getattr(self,"_last_mark_price",None),
             "last_futures_last_price": getattr(self,"_last_futures_last_price",None),
+            "execution_ledger": copy.deepcopy(self.execution_ledger),
+            "processed_market_event_ids": sorted(self.processed_market_event_ids),
+            "ledger_state": copy.deepcopy(self._ledger_state),
         }
         return state
 
@@ -482,6 +546,8 @@ class ExchangeSimulator:
     def restore_snapshot(cls, account: PolicyAccount | None, snapshot: Mapping[str, Any]):
         if snapshot.get("schema_version") != "PORTFOLIO_EXECUTION_STATE_V3":
             raise ValueError("unsupported V3 snapshot")
+        required={"schema_version","execution_config","portfolio_execution_state","account_output_journals","active_trade_plan","protective_orders","exchange_orders","exchange_confirmed_order_state","client_known_order_state","connectivity_state","model_enabled","unsupported","ambiguous_count","liquidation_count","last_processed_event_id","position_reconciliation_state","last_market_at","client_known_position_qty","unprotected_exposure_seconds","unknown_protection_seconds","maximum_unprotected_notional","resulting_unprotected_loss","events","seen_client_order_ids","plan_identity_records","last_mark_price","last_futures_last_price","execution_ledger","processed_market_event_ids","ledger_state"}
+        if set(snapshot)!=required: raise ValueError(f"V3 snapshot field coverage mismatch: missing={sorted(required-set(snapshot))}, extra={sorted(set(snapshot)-required)}")
         payload = snapshot["portfolio_execution_state"]
         journals = snapshot.get("account_output_journals")
         if journals is None:
@@ -498,25 +564,25 @@ class ExchangeSimulator:
             for name in JOURNAL_FIELDS:
                 if list(getattr(account, name)) != journals[name]:
                     raise ValueError(f"external account journal does not match snapshot: {name}")
-        cfg = ExecutionCostConfig(**snapshot.get("execution_config", {"taker_fee_per_side": TAKER_FEE_PER_SIDE, "slippage_per_side": SLIPPAGE_PER_SIDE}))
+        cfg = ExecutionCostConfig(**snapshot["execution_config"])
         sim = cls(account=restored, execution_config=cfg,
                   connectivity=Connectivity(snapshot["connectivity_state"]),
-                  model_enabled=snapshot.get("model_enabled", True),
+                  model_enabled=snapshot["model_enabled"],
                   last_event_id=snapshot.get("last_processed_event_id"),
-                  position_reconciliation_state=snapshot.get("position_reconciliation_state", "RECONCILED"),
+                  position_reconciliation_state=snapshot["position_reconciliation_state"],
                   last_market_at=snapshot.get("last_market_at"),
-                  client_known_position_qty=snapshot.get("client_known_position_qty", 0.0),
+                  client_known_position_qty=snapshot["client_known_position_qty"],
                   unprotected_exposure_seconds=snapshot.get("unprotected_exposure_seconds", 0.0),
                   unknown_protection_seconds=snapshot.get("unknown_protection_seconds", 0.0),
                   maximum_unprotected_notional=snapshot.get("maximum_unprotected_notional", 0.0),
                   resulting_unprotected_loss=snapshot.get("resulting_unprotected_loss", 0.0),
-                  unsupported=snapshot.get("unsupported", False),
-                  ambiguous_count=snapshot.get("ambiguous_count", 0),
-                  liquidation_count=snapshot.get("liquidation_count", 0),
-                  plan_identity_records=copy.deepcopy(snapshot.get("plan_identity_records", {})))
+                  unsupported=snapshot["unsupported"],
+                  ambiguous_count=snapshot["ambiguous_count"],
+                  liquidation_count=snapshot["liquidation_count"],
+                  plan_identity_records=copy.deepcopy(snapshot["plan_identity_records"]), execution_ledger=copy.deepcopy(snapshot["execution_ledger"]), processed_market_event_ids=set(snapshot["processed_market_event_ids"]), _ledger_state=copy.deepcopy(snapshot["ledger_state"]))
         sim.trade_plan = None if snapshot.get("active_trade_plan") is None else TradePlan(**snapshot["active_trade_plan"])
         sim.orders = {raw["order_id"]: ProtectiveOrder(**copy.deepcopy(raw)) for raw in snapshot["protective_orders"]}
-        sim.exchange_orders = {k: sim.orders[k] for k, v in snapshot["exchange_confirmed_order_state"].items() if k in sim.orders}
+        sim.exchange_orders = {raw["order_id"]: ProtectiveOrder(**copy.deepcopy(raw)) for raw in snapshot["exchange_orders"]}
         sim.client_known = copy.deepcopy(snapshot["client_known_order_state"])
         sim.events = copy.deepcopy(snapshot["events"])
         sim._seen_client_ids = set(snapshot["seen_client_order_ids"])
