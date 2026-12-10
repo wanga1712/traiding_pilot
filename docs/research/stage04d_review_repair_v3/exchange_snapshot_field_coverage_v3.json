@@ -1,0 +1,151 @@
+{
+  "execution_snapshot_fields": [
+    {
+      "classification": "SERIALIZED",
+      "field": "account",
+      "justification": "Included in V3 execution snapshot and restored by restore_snapshot.",
+      "snapshot_key": "portfolio_execution_state + account_output_journals"
+    },
+    {
+      "classification": "SERIALIZED",
+      "field": "execution_config",
+      "justification": "Included in V3 execution snapshot and restored by restore_snapshot.",
+      "snapshot_key": "execution_config"
+    },
+    {
+      "classification": "SERIALIZED",
+      "field": "connectivity",
+      "justification": "Included in V3 execution snapshot and restored by restore_snapshot.",
+      "snapshot_key": "connectivity_state"
+    },
+    {
+      "classification": "SERIALIZED",
+      "field": "model_enabled",
+      "justification": "Included in V3 execution snapshot and restored by restore_snapshot.",
+      "snapshot_key": "model_enabled"
+    },
+    {
+      "classification": "SERIALIZED",
+      "field": "unsupported",
+      "justification": "Included in V3 execution snapshot and restored by restore_snapshot.",
+      "snapshot_key": "unsupported"
+    },
+    {
+      "classification": "SERIALIZED",
+      "field": "ambiguous_count",
+      "justification": "Included in V3 execution snapshot and restored by restore_snapshot.",
+      "snapshot_key": "ambiguous_count"
+    },
+    {
+      "classification": "SERIALIZED",
+      "field": "liquidation_count",
+      "justification": "Included in V3 execution snapshot and restored by restore_snapshot.",
+      "snapshot_key": "liquidation_count"
+    },
+    {
+      "classification": "SERIALIZED",
+      "field": "last_event_id",
+      "justification": "Included in V3 execution snapshot and restored by restore_snapshot.",
+      "snapshot_key": "last_processed_event_id"
+    },
+    {
+      "classification": "SERIALIZED",
+      "field": "position_reconciliation_state",
+      "justification": "Included in V3 execution snapshot and restored by restore_snapshot.",
+      "snapshot_key": "position_reconciliation_state"
+    },
+    {
+      "classification": "SERIALIZED",
+      "field": "last_market_at",
+      "justification": "Included in V3 execution snapshot and restored by restore_snapshot.",
+      "snapshot_key": "last_market_at"
+    },
+    {
+      "classification": "SERIALIZED",
+      "field": "client_known_position_qty",
+      "justification": "Included in V3 execution snapshot and restored by restore_snapshot.",
+      "snapshot_key": "client_known_position_qty"
+    },
+    {
+      "classification": "SERIALIZED",
+      "field": "unprotected_exposure_seconds",
+      "justification": "Included in V3 execution snapshot and restored by restore_snapshot.",
+      "snapshot_key": "unprotected_exposure_seconds"
+    },
+    {
+      "classification": "SERIALIZED",
+      "field": "unknown_protection_seconds",
+      "justification": "Included in V3 execution snapshot and restored by restore_snapshot.",
+      "snapshot_key": "unknown_protection_seconds"
+    },
+    {
+      "classification": "SERIALIZED",
+      "field": "maximum_unprotected_notional",
+      "justification": "Included in V3 execution snapshot and restored by restore_snapshot.",
+      "snapshot_key": "maximum_unprotected_notional"
+    },
+    {
+      "classification": "SERIALIZED",
+      "field": "resulting_unprotected_loss",
+      "justification": "Included in V3 execution snapshot and restored by restore_snapshot.",
+      "snapshot_key": "resulting_unprotected_loss"
+    },
+    {
+      "classification": "SERIALIZED",
+      "field": "trade_plan",
+      "justification": "Included in V3 execution snapshot and restored by restore_snapshot.",
+      "snapshot_key": "active_trade_plan"
+    },
+    {
+      "classification": "SERIALIZED",
+      "field": "orders",
+      "justification": "Included in V3 execution snapshot and restored by restore_snapshot.",
+      "snapshot_key": "protective_orders"
+    },
+    {
+      "classification": "SERIALIZED",
+      "field": "exchange_orders",
+      "justification": "Included in V3 execution snapshot and restored by restore_snapshot.",
+      "snapshot_key": "exchange_confirmed_order_state"
+    },
+    {
+      "classification": "SERIALIZED",
+      "field": "client_known",
+      "justification": "Included in V3 execution snapshot and restored by restore_snapshot.",
+      "snapshot_key": "client_known_order_state"
+    },
+    {
+      "classification": "SERIALIZED",
+      "field": "events",
+      "justification": "Included in V3 execution snapshot and restored by restore_snapshot.",
+      "snapshot_key": "events"
+    },
+    {
+      "classification": "SERIALIZED",
+      "field": "_seen_client_ids",
+      "justification": "Included in V3 execution snapshot and restored by restore_snapshot.",
+      "snapshot_key": "seen_client_order_ids"
+    },
+    {
+      "classification": "SERIALIZED",
+      "field": "plan_identity_records",
+      "justification": "Included in V3 execution snapshot and restored by restore_snapshot.",
+      "snapshot_key": "plan_identity_records"
+    },
+    {
+      "classification": "SERIALIZED",
+      "field": "_last_mark_price",
+      "justification": "Included in V3 execution snapshot and restored by restore_snapshot.",
+      "snapshot_key": "last_mark_price"
+    },
+    {
+      "classification": "SERIALIZED",
+      "field": "_last_futures_last_price",
+      "justification": "Included in V3 execution snapshot and restored by restore_snapshot.",
+      "snapshot_key": "last_futures_last_price"
+    }
+  ],
+  "roundtrip_and_independent_continuation_tests": "PASS_covered_by_regression_suite",
+  "schema_version": "exchange_snapshot_field_coverage_v3",
+  "unclassified_execution_fields": 0
+}

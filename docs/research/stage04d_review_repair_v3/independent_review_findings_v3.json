@@ -1,0 +1,99 @@
+{
+  "findings": [
+    {
+      "defect_description": "Safety counters were assigned zero without deriving evidence; replaced with event/ledger measurements and explicit NOT_EVALUATED for unavailable fields.",
+      "finding_id": "IR-A",
+      "regression_test": "test_safety_evidence_negative_controls.py",
+      "repair_commit": "97b5589",
+      "severity": "HIGH",
+      "source_location": "run_stage04d_historical_verification.py:97-125",
+      "verification_status": "PASS"
+    },
+    {
+      "defect_description": "Plan protection levels were tied to next execution fill; relative plan parameters now freeze at decision time and exchange computes fill-relative levels.",
+      "finding_id": "IR-B",
+      "regression_test": "test_protective_orders.py::test_relative_plan_is_decision_time_fixed_but_protection_uses_actual_fill",
+      "repair_commit": "93712ee",
+      "severity": "HIGH",
+      "source_location": "protective_orders.py; run_stage04d_historical_verification.py",
+      "verification_status": "PASS"
+    },
+    {
+      "defect_description": "Active-plan-only identity allowed retry/replacement hazards; durable identity and open-primary guard added.",
+      "finding_id": "IR-C",
+      "regression_test": "test_protective_orders.py idempotency/retry tests",
+      "repair_commit": "7a47ab2",
+      "severity": "HIGH",
+      "source_location": "protective_orders.py::submit_plan",
+      "verification_status": "PASS"
+    },
+    {
+      "defect_description": "V3 omitted mutable simulator state and could accept unrelated account; full snapshot and independent restore checks added.",
+      "finding_id": "IR-D",
+      "regression_test": "test_protective_orders.py snapshot continuation tests",
+      "repair_commit": "4360b5d",
+      "severity": "HIGH",
+      "source_location": "protective_orders.py::execution_snapshot/restore_snapshot",
+      "verification_status": "PASS"
+    },
+    {
+      "defect_description": "Client features could infer exchange acceptance; separate client-known state and reconciliation rules added.",
+      "finding_id": "IR-E",
+      "regression_test": "test_protective_orders.py and test_dynamic_management.py reconciliation tests",
+      "repair_commit": "756e282",
+      "severity": "HIGH",
+      "source_location": "protective_orders.py; dynamic_management.py",
+      "verification_status": "PASS"
+    },
+    {
+      "defect_description": "Partial triggered protection could lose executable remainder; triggered quantities and sibling coverage now resize with remaining position.",
+      "finding_id": "IR-F",
+      "regression_test": "test_protective_orders.py partial protective fill lifecycle",
+      "repair_commit": "d47aa11",
+      "severity": "HIGH",
+      "source_location": "protective_orders.py::process_minute/update_protection/_resize_orders",
+      "verification_status": "PASS"
+    },
+    {
+      "defect_description": "Actions were not revalidated at submission; execution-time connectivity, identity, trigger and directional-risk validation added.",
+      "finding_id": "IR-G",
+      "regression_test": "test_dynamic_management.py execution validation tests",
+      "repair_commit": "9636f4c",
+      "severity": "HIGH",
+      "source_location": "dynamic_management.py; protective_orders.py",
+      "verification_status": "PASS"
+    },
+    {
+      "defect_description": "Static ATR/event references and weak prefix check; causal dynamic features/events plus future mutation coverage added.",
+      "finding_id": "IR-H",
+      "regression_test": "test_dynamic_management.py prefix and future mutation tests",
+      "repair_commit": "0449add",
+      "severity": "HIGH",
+      "source_location": "dynamic_management.py; historical runner",
+      "verification_status": "PASS"
+    },
+    {
+      "defect_description": "Unbounded/future liquidity leakage and lost futures volume; bounded source cache, provenance, prior-volume proxy and separated volume fields added.",
+      "finding_id": "IR-I",
+      "regression_test": "market source manifest and causal liquidity tests",
+      "repair_commit": [
+        "e644a8a",
+        "d1d575c"
+      ],
+      "severity": "HIGH",
+      "source_location": "runner; capital_growth/data.py; single_historical_proof.py; action_feasibility.py",
+      "verification_status": "PASS"
+    },
+    {
+      "defect_description": "Partial-fill/causality checks could pass without exercising intended behavior; tests strengthened, executable negative controls added, smoke/accounting evidence regenerated.",
+      "finding_id": "IR-J",
+      "regression_test": "complete tests/gpu_ai_policy (152 passed)",
+      "repair_commit": "d7b5092",
+      "severity": "HIGH",
+      "source_location": "test_protective_orders.py:61-62; test_dynamic_management.py:52-53; runner",
+      "verification_status": "PASS_152_TESTS_AND_MEASURED_SMOKE"
+    }
+  ],
+  "published_authority": "f7ed4243532f2ea1db74336bc303d2b2c208b7e6",
+  "schema_version": "independent_review_findings_v3"
+}

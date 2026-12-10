@@ -1,0 +1,38 @@
+{
+  "acquisition_code_path": "/var/tmp/traiding_pilot_ui_workspace/capital_growth_experiment_v1/code/crypto_trading_bot/research_v2/capital_growth/data.py",
+  "acquisition_code_sha256": "d5801c413c5d5995fafa09e57cac9397d0ce48cd3149cd40a487452c9e0c5347",
+  "bounded_cache": true,
+  "cache_source_combined_path": "/var/tmp/traiding_pilot_ui_workspace/capital_growth_experiment_v1/data/ETHUSDT_1m_combined.parquet",
+  "cache_source_combined_sha256": "7ce4044ff159c87251650a98925ee4519dfc06745a9e2810b39e86bcc8f9f3c0",
+  "dataset_path": "/var/tmp/traiding_pilot_ui_workspace/counterfactual_action_value_v2/market_cache_v3/ETHUSDT_1m_development_2020_v3.parquet",
+  "dataset_sha256": "482a45e7aeea1ea186b2cde67607e00f2d311602dcd8e14a95cbb9d2adca91c9",
+  "exchange": "Binance USD-M Futures",
+  "funding_path": "/var/tmp/traiding_pilot_ui_workspace/capital_growth_experiment_v1/data/funding_ETHUSDT.parquet",
+  "funding_sha256": "d40566ab8331ef9756d08a6c1ed67f880da02550b226c8e18083f4b9d46e8654",
+  "futures_last_columns": [
+    "futures_open",
+    "futures_high",
+    "futures_low",
+    "futures_close"
+  ],
+  "futures_non_null": 525734,
+  "futures_volume_column": "volume",
+  "futures_volume_source_path": "/var/tmp/traiding_pilot_ui_workspace/capital_growth_experiment_v1/data/futures_ETHUSDT_1m.parquet",
+  "futures_volume_source_sha256": "fe2cc1795c366b6b3de8004300b5452fd55b45eaa9f7747483809d79ad1bb125",
+  "instrument": "ETHUSDT",
+  "liquidity_model": "0.01 * prior completed futures base volume; execution-only proxy, not order-book depth",
+  "liquidity_reference_column": "liquidity_reference_futures_volume",
+  "mark_columns": [
+    "mark_open",
+    "mark_high",
+    "mark_low",
+    "mark_close"
+  ],
+  "mark_non_null": 525734,
+  "market_rows": 525734,
+  "period_end_exclusive": "2021-01-01T00:00:00Z",
+  "period_start": "2020-01-01T00:00:00Z",
+  "provenance": "Acquisition code calls Binance USD-M /fapi/v1/klines and /fapi/v1/markPriceKlines; futures base volume is from the genuine USD-M klines file.",
+  "timestamp_duplicates": 0,
+  "timestamp_gap_intervals": 10
+}

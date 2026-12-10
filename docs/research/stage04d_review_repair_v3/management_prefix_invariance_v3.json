@@ -1,0 +1,7 @@
+{
+  "management_feature_rows_in_smoke": 1,
+  "method": "same observed prefix; mutate subsequent execution prices; compare emitted feature state",
+  "result": "PASS",
+  "schema_version": "management_prefix_invariance_v3",
+  "test": "test_management_feature_prefix_invariance_and_registry_artifact"
+}

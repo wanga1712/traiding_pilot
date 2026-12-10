@@ -1,0 +1,15 @@
+{
+  "false_protection_confirmations": "0 in modeled tests; historical smoke not independently exhaustive",
+  "reconciliation_checks": [
+    "position identity",
+    "actual position quantity",
+    "accepted SL",
+    "accepted TP",
+    "protective quantities",
+    "fills while disconnected",
+    "pending/stale requests"
+  ],
+  "schema_version": "client_exchange_reconciliation_v3",
+  "test_suite": "152 passed",
+  "unknown_until_ack_or_reconciliation": true
+}

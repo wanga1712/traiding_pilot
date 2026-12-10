@@ -1,0 +1,10 @@
+{
+  "decision_parameters_frozen_before_execution_fill": true,
+  "negative_control": "execution-bar mutation leaves decision plan unchanged; actual fill and fill-relative levels may change under frozen contract",
+  "schema_version": "trade_plan_causality_evidence_v3",
+  "status": "PASS_TESTED",
+  "test_references": [
+    "test_relative_plan_is_decision_time_fixed_but_protection_uses_actual_fill",
+    "test_trade_plan_rejects_expired_or_unavailable_plan"
+  ]
+}

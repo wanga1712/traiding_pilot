@@ -1,0 +1,22 @@
+{
+  "measured_smoke": {
+    "accounting_failure_count": 0,
+    "branch_count": 10,
+    "duplicate_order_count": 0,
+    "event_count": 2,
+    "external_recapitalization_count": "NOT_EVALUATED",
+    "failed_order_replacement_count": 0,
+    "invalid_risk_increase_count": "NOT_EVALUATED",
+    "max_accounting_residual_abs_usdt": 1.4210854715202004e-14,
+    "max_protection_gap_seconds": 0.0,
+    "protective_order_overexecution_count": "NOT_EVALUATED",
+    "scenario_count": 4,
+    "unintended_position_reversal_count": 0
+  },
+  "partial_triggered_fill_test": "test_partial_protective_stop_fill_preserves_triggered_remaining_quantity",
+  "schema_version": "protective_lifecycle_evidence_v3",
+  "status": "PASS_TESTED_WITH_LIMITATION",
+  "unmeasurable_metrics": [
+    "overexecution count (source journal lacks accepted original quantity linkage)"
+  ]
+}
