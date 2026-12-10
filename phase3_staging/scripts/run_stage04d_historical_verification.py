@@ -11,9 +11,10 @@ from crypto_trading_bot.research_v2.gpu_ai_policy.protective_orders import Excha
 from crypto_trading_bot.research_v2.gpu_ai_policy.dynamic_management import DynamicManagementController, ACTIONS
 from crypto_trading_bot.research_v2.gpu_ai_policy.config import FROZEN_EXECUTION_COSTS
 from crypto_trading_bot.research_v2.gpu_ai_policy.safety_evidence import measure_safety_evidence
+from crypto_trading_bot.research_v2.gpu_ai_policy.action_feasibility import estimate_causal_liquidity_quantity
 ART=ROOT/'counterfactual_action_value_v2/stage04d_dynamic_management_v3'; ART.mkdir(parents=True,exist_ok=True)
 shutil.copy2(REPO/'docs/research/dynamic_management_spec_v3.json',ART/'dynamic_management_spec_v3.json')
-DATA=ROOT/'capital_growth_experiment_v1/data/ETHUSDT_1m_combined.parquet'
+DATA=ROOT/'counterfactual_action_value_v2/market_cache_v3/ETHUSDT_1m_development_2020_v3.parquet'
 FUND=ROOT/'capital_growth_experiment_v1/data/funding_ETHUSDT.parquet'
 S4C=ROOT/'counterfactual_action_value_v2/stage04c_exchange_native_protective_orders_v3/protective_order_historical_sample_v3.parquet'
 start=time.monotonic()
@@ -27,7 +28,7 @@ tr=pd.concat([raw.futures_high-raw.futures_low,(raw.futures_high-prev_close).abs
 raw['atr_60m_causal']=tr.rolling(60,min_periods=60).mean()
 raw=raw.set_index('open_time',drop=False)
 sc=pd.read_parquet(S4C).drop_duplicates('scenario_id').sort_values('scenario_id').reset_index(drop=True)
-fund=pd.read_parquet(FUND); fund=fund[(fund.funding_time>=pd.Timestamp('2020-01-01',tz='UTC'))&(fund.funding_time<pd.Timestamp('2021-01-01',tz='UTC'))].set_index('funding_time').funding_rate.to_dict()
+fund=pd.read_parquet(FUND, filters=[('funding_time','>=',pd.Timestamp('2020-01-01',tz='UTC')),('funding_time','<',pd.Timestamp('2021-01-01',tz='UTC'))]).set_index('funding_time').funding_rate.to_dict()
 
 def row_at(ts):
     ts=pd.Timestamp(ts)
@@ -35,7 +36,7 @@ def row_at(ts):
 
 def process(sim, rr, end_at):
     at=rr.name+pd.Timedelta(minutes=1)
-    return sim.process_minute(at=at,futures_last={'FUTURES_LAST_PRICE':float(rr.futures_close)},futures_mark={'FUTURES_MARK_PRICE':float(rr.mark_close)},funding_rate=float(fund.get(at,0.0)),futures_last_open=float(rr.futures_open),futures_last_high=float(rr.futures_high),futures_last_low=float(rr.futures_low),futures_mark_high=float(rr.mark_high),futures_mark_low=float(rr.mark_low))
+    return sim.process_minute(at=at,futures_last={'FUTURES_LAST_PRICE':float(rr.futures_close)},futures_mark={'FUTURES_MARK_PRICE':float(rr.mark_close)},funding_rate=float(fund.get(at,0.0)),futures_last_open=float(rr.futures_open),futures_last_high=float(rr.futures_high),futures_last_low=float(rr.futures_low),futures_mark_high=float(rr.mark_high),futures_mark_low=float(rr.mark_low),liquidity_quantity=estimate_causal_liquidity_quantity(rr.liquidity_reference_futures_volume))
 
 def terminal(sim, idx, initial_equity):
     p=sim.position
@@ -102,7 +103,7 @@ for _,s in sc.iterrows():
             before=bs.account.equity(float(rr.mark_close))
             action=a['action']
             try:
-                branch.apply(action,at=exec_at,futures_price=float(next_rr.futures_open),mark_price=float(next_rr.mark_open),market_data_at=observed_at,candidate_stop_loss=a.get('candidate_stop_loss'),candidate_take_profit=a.get('candidate_take_profit'))
+                branch.apply(action,at=exec_at,futures_price=float(next_rr.futures_open),mark_price=float(next_rr.mark_open),market_data_at=observed_at,candidate_stop_loss=a.get('candidate_stop_loss'),candidate_take_profit=a.get('candidate_take_profit'),liquidity_quantity=estimate_causal_liquidity_quantity(rr.futures_volume))
                 executed=True; reject=None
             except Exception as exc:
                 executed=False; reject=f'{type(exc).__name__}:{exc}'
@@ -133,7 +134,7 @@ from crypto_trading_bot.research_v2.gpu_ai_policy.dynamic_management import buil
 build_management_feature_registry().to_parquet(ART/'management_feature_registry_v3.parquet',index=False)
 config={'taker_fee_per_side':FROZEN_EXECUTION_COSTS.taker_fee_per_side,'slippage_per_side':FROZEN_EXECUTION_COSTS.slippage_per_side,'source':'Stage04C frozen config','nondefault_regression_test':'NOT_EVALUATED','baseline_tests_passed':122}
 (ART/'execution_config_regression_v3.json').write_text(json.dumps(config,indent=2))
-source_manifest={'dataset_path':str(DATA),'dataset_sha256':sha(DATA),'funding_path':str(FUND),'funding_sha256':sha(FUND),'acquisition_code_path':str(ROOT/'capital_growth_experiment_v1/code/crypto_trading_bot/research_v2/capital_growth/data.py'),'acquisition_code_sha256':sha(ROOT/'capital_growth_experiment_v1/code/crypto_trading_bot/research_v2/capital_growth/data.py'),'instrument':'ETHUSDT','exchange':'Binance USD-M Futures','futures_last_columns':['futures_open','futures_high','futures_low','futures_close'],'mark_columns':['mark_open','mark_high','mark_low','mark_close'],'period_start':'2020-01-01T00:00:00Z','period_end_exclusive':'2021-01-01T00:00:00Z','market_rows':len(raw),'futures_non_null':int(raw[['futures_open','futures_high','futures_low','futures_close']].notna().all(axis=1).sum()),'mark_non_null':int(raw[['mark_open','mark_high','mark_low','mark_close']].notna().all(axis=1).sum()),'timestamp_duplicates':int(raw.index.duplicated().sum()),'timestamp_gaps':int((raw.index.to_series().diff().dropna()!=pd.Timedelta(minutes=1)).sum()),'provenance':'acquisition implementation calls Binance USD-M /fapi/v1/klines and /fapi/v1/markPriceKlines; source manifest hashes match.'}
+source_manifest={'dataset_path':str(DATA),'dataset_sha256':sha(DATA),'bounded_cache':True,'cache_source_combined_path':str(ROOT/'capital_growth_experiment_v1/data/ETHUSDT_1m_combined.parquet'),'cache_source_combined_sha256':sha(ROOT/'capital_growth_experiment_v1/data/ETHUSDT_1m_combined.parquet),'futures_volume_source_path':str(ROOT/'capital_growth_experiment_v1/data/futures_ETHUSDT_1m.parquet'),'futures_volume_source_sha256':sha(ROOT/'capital_growth_experiment_v1/data/futures_ETHUSDT_1m.parquet'),'futures_volume_column':'volume','liquidity_reference_column':'liquidity_reference_futures_volume','liquidity_model':'0.01 * prior completed futures base volume; execution-only proxy, not order-book depth','funding_path':str(FUND),'funding_sha256':sha(FUND),'acquisition_code_path':str(ROOT/'capital_growth_experiment_v1/code/crypto_trading_bot/research_v2/capital_growth/data.py'),'acquisition_code_sha256':sha(ROOT/'capital_growth_experiment_v1/code/crypto_trading_bot/research_v2/capital_growth/data.py'),'instrument':'ETHUSDT','exchange':'Binance USD-M Futures','futures_last_columns':['futures_open','futures_high','futures_low','futures_close'],'mark_columns':['mark_open','mark_high','mark_low','mark_close'],'period_start':'2020-01-01T00:00:00Z','period_end_exclusive':'2021-01-01T00:00:00Z','market_rows':len(raw),'futures_non_null':int(raw[['futures_open','futures_high','futures_low','futures_close']].notna().all(axis=1).sum()),'mark_non_null':int(raw[['mark_open','mark_high','mark_low','mark_close']].notna().all(axis=1).sum()),'timestamp_duplicates':int(raw.index.duplicated().sum()),'timestamp_gaps':int((raw.index.to_series().diff().dropna()!=pd.Timedelta(minutes=1)).sum()),'provenance':'acquisition implementation calls Binance USD-M /fapi/v1/klines and /fapi/v1/markPriceKlines; source manifest hashes match.'}
 (ART/'stage04d_market_source_manifest_v3.json').write_text(json.dumps(source_manifest,indent=2))
 recon={'stage04c_claimed_scenarios':32,'stage04c_claimed_connectivity_branches':96,'stage04c_sl_executions':57,'stage04c_tp_executions':39,'recovered_source_path':str(DATA),'source_sha256':sha(DATA),'mark_provenance':'genuine Binance USD-M Mark Price candle acquisition implementation verified','original_stage04c_per_run_source_hash_present':False,'stage04c_revalidation_required':True,'reason':'preserve Stage04C evidence unchanged; original run artifacts do not bind each historical output to source SHA/input hash.'}
 (ART/'stage04c_market_source_reconciliation_v3.json').write_text(json.dumps(recon,indent=2))

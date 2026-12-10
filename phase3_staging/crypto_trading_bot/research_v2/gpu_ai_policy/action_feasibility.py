@@ -64,3 +64,21 @@ def enumerate_action_feasibility(account, context, event=None, *, min_notional=5
         rows.append({"action": action, "feasible_at_decision": bool(feasible), "infeasibility_reason": reason, "state_category": category})
     return rows
 
+
+
+def estimate_causal_liquidity_quantity(previous_completed_futures_volume, participation_rate: float = 0.01) -> float:
+    """Frozen execution proxy: 1% of the prior completed USD-M kline base volume.
+
+    This is not order-book liquidity and must only bound execution quantity; it
+    is never an input to retrospective decision-time feasibility.
+    """
+    import math
+    rate = float(participation_rate)
+    if not math.isfinite(rate) or rate < 0 or rate > 1:
+        raise ValueError("participation_rate must be finite and between 0 and 1")
+    if previous_completed_futures_volume is None:
+        return 0.0
+    volume = float(previous_completed_futures_volume)
+    if not math.isfinite(volume) or volume <= 0:
+        return 0.0
+    return volume * rate
