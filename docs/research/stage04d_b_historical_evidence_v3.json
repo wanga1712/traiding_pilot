@@ -1,9 +1,9 @@
 {
   "accounting_and_safety": {
     "accounting_failure_count": 0,
-    "branch_count": 178,
+    "branch_count": 324,
     "duplicate_order_count": 0,
-    "event_count": 49,
+    "event_count": 89,
     "external_recapitalization_count": 0,
     "max_accounting_residual_abs_usdt": 1.4210854715202004e-14,
     "max_protection_gap_seconds": 0.0,
@@ -12,17 +12,19 @@
     "unintended_position_reversal_count": 0
   },
   "artifact_hashes": {
+    "dynamic_management_spec_v3.json": "90ea46238a832d12ee22a93b541766b5fcc73b3edf89487fd05154a7475ee445",
     "execution_config_regression_v3.json": "6f70d3760719c90b1fbaf4a972cc09486a17b8eb8d4e451052bb3ae596384a6b",
-    "management_accounting_v3.json": "a6141524dcb317f7960fd69f9961f87c55523ea8502ef8753b7c4407f3f21e14",
-    "management_action_feasibility_v3.parquet": "c054193ff8336db03d264e41a3556508c4f4e6e2c8dd91403d566281701774d0",
+    "management_accounting_v3.json": "c3611da315bccee399e461994ea1166bacf211ef5439510e2fcbe53e2df60faf",
+    "management_action_feasibility_v3.parquet": "56645891761aac438016d28e8a01a729146559534fec606cad095030479657bb",
     "management_action_schema_v3.json": "a542df2186f77cb42537430a63e8dd21d721a28669413a5ca3b8a1fc145c4b0f",
     "management_event_spec_v3.json": "c4ad23d1c10815885888b1c640bacf76d248294c348d251cfe0b4e2cc2edd035",
-    "management_event_trace_v3.parquet": "c0ab93eb671fb15cbbb2e8e7f4c5912964ea611c8b641aa747cee72cd017c92f",
+    "management_event_trace_v3.parquet": "1d7c4857160280260cede9bbce0327c2e059bd72b580008e6e0afe1eb170e17c",
     "management_feature_registry_v3.parquet": "b5ae10804fe03777e8558f3d113e288836dc61202d8ffbcb2ed4a678b66feb01",
     "management_historical_scenarios_v3.parquet": "8a8ff5a420f14d898e4f8a5c0b6ea05d405d2bbf3268e39f09bdf3df987b2d50",
-    "management_safety_tests_v3.json": "5f892f7422bc89b9d9af1ef52abde13f9375b19a172b9ef4ecb404f8bf1eb173",
-    "management_sample_outcomes_v3.parquet": "de1ddf4cea924331b86556a0147c2938eb7674853acc0a2f2e4fd7039795bffa",
+    "management_safety_tests_v3.json": "086092072812c00a15ad5c178ac96cedd74b91ba714d09ca66dd0e5e6029d591",
+    "management_sample_outcomes_v3.parquet": "584331839f113f5527c15a9239994c887dd50bcd4e4885673bfe96c8c90d1bb4",
     "stage04c_market_source_reconciliation_v3.json": "eb19c3ba6a819bd2ed18ad2f8025bbae16238806b6abd4809396c8ee7d186506",
+    "stage04d_manifest_v3.json": "dd42996a8eb645b5e8f9c9e4cfc68b4fd7e8ed7e15d24ca1b51f4d6e1fc88977",
     "stage04d_market_source_manifest_v3.json": "e8e7e2f3e62256e783e833c9c1ebb57ebda3e0637514d054590e9e069ecdd14a"
   },
   "artifact_root": "/var/tmp/traiding_pilot_ui_workspace/counterfactual_action_value_v2/stage04d_dynamic_management_v3",
@@ -36,42 +38,46 @@
   },
   "frozen_spec_sha256": "90ea46238a832d12ee22a93b541766b5fcc73b3edf89487fd05154a7475ee445",
   "historical_sample": {
-    "candidate_actions": 210,
-    "decision_groups": 35,
-    "event_trigger_records": 49,
+    "candidate_actions": 378,
+    "decision_groups": 63,
+    "event_trigger_records": 89,
     "event_types": {
-      "MATERIAL_PRICE_MOVEMENT": 8,
-      "PROFIT_GIVEBACK": 28,
-      "STOP_LOSS_APPROACH": 10,
-      "TAKE_PROFIT_APPROACH": 3
+      "MATERIAL_PRICE_MOVEMENT": 13,
+      "PROFIT_GIVEBACK": 52,
+      "STOP_LOSS_APPROACH": 17,
+      "TAKE_PROFIT_APPROACH": 7
     },
-    "executed_branches": 178,
+    "executed_branches": 324,
     "executed_by_action": {
-      "ADJUST_TP": 35,
-      "EXIT_MARKET": 35,
-      "HOLD": 35,
-      "REDUCE_25_PERCENT": 35,
-      "REDUCE_50_PERCENT": 35,
-      "TIGHTEN_SL": 3
+      "ADJUST_TP": 63,
+      "EXIT_MARKET": 63,
+      "HOLD": 63,
+      "REDUCE_25_PERCENT": 63,
+      "REDUCE_50_PERCENT": 63,
+      "TIGHTEN_SL": 9
     },
-    "feasible_actions": 178,
+    "feasible_actions": 324,
     "initial_protected_scenarios": 32,
     "liquidations_across_counterfactual_branches": 0,
     "long_scenarios": 16,
     "period": "2020 DEVELOPMENT only",
     "protection_fills_across_counterfactual_branches": {
-      "stop_loss": 78,
-      "take_profit": 51
+      "stop_loss": 150,
+      "take_profit": 87
     },
-    "sample_limit": "64 genuine management events were targeted where available; 49 event trigger records (35 decision groups) existed in this frozen 32-scenario sample before positions exited. No synthetic events were added.",
+    "sample_limit": "Frozen sample contains 89 accepted trigger records across 63 decision groups (event records are not decision groups); all available causal triggers were consumed before exits or the 12-hour window ended. No synthetic events or per-scenario cap.",
     "short_scenarios": 16,
-    "unique_event_ids": 40
+    "unique_event_ids": 89
   },
   "host": "sergey-System-Product-Name",
   "implementation": {
+    "config": "7970bf7f8bd9d5c13361a5f61a54d268c2bf7e0e60c0dc9155e76d44b42c3ee9",
     "config_sha256": "7970bf7f8bd9d5c13361a5f61a54d268c2bf7e0e60c0dc9155e76d44b42c3ee9",
+    "dynamic_management": "65cf6196ca47d87e6826dbd57e1187a93797e02539c025194a69d24596c591b6",
     "dynamic_management_sha256": "d387ef819c8be9596a57db59fe9759aec9b8dc68d44126110867be49b5ea518c",
+    "protective_orders": "b5f257c6e7f90ff3d16e74236b1bd4b400c4622706e2b16c6c0bbe89aaa2924c",
     "protective_orders_sha256": "b5f257c6e7f90ff3d16e74236b1bd4b400c4622706e2b16c6c0bbe89aaa2924c",
+    "runner": "539436c69680c98c5aa39b754ae75b271a1af0a5e6295dbbed726b5dffc169ad",
     "runner_path": "phase3_staging/scripts/run_stage04d_historical_verification.py",
     "runner_sha256": "14fcf0ed30d56c37d0df6bf6eeb60a0d3a074e1492ee135bbe7b580d7eb1bca4"
   },
@@ -132,7 +138,7 @@
   "tests": {
     "command": "PYTHONPATH=phase3_staging python -m pytest -q phase3_staging/tests/gpu_ai_policy",
     "failed": 0,
-    "passed": 121,
+    "passed": 122,
     "warnings": 16
   },
   "user": "sergey",
@@ -142,8 +148,8 @@
     "management_snapshot_branches_independent": true,
     "market_source_gate": "PASS",
     "new_management_features": 27,
-    "peak_rss_kb": 1178792,
-    "runtime_seconds": 5.929205854889005,
+    "peak_rss_kb": 1130472,
+    "runtime_seconds": 6.653623637044802,
     "stage04c_artifacts_modified": false
   },
   "worktree": "/home/sergey/projects/traiding_pilot_stage04c_clean"

@@ -102,7 +102,7 @@ class DynamicManagementController:
     def detect_events(self, *, at, futures_price: float, mark_price: float, atr: float, scheduled=False, position_state_changed=False, protection_state_changed=False, connectivity_restored=False) -> list[dict[str, Any]]:
         f=self.features(at=at,futures_price=futures_price,mark_price=mark_price,atr=atr); generated=[]
         def add(kind, detail=None):
-            ts=pd.Timestamp(at).isoformat(); raw=f"{ts}|{kind}|{detail or ''}"; eid=sha256(raw.encode()).hexdigest()[:24]
+            ts=pd.Timestamp(at).isoformat(); raw=f"{getattr(self.exchange.trade_plan, 'plan_id', self.exchange.position_id)}|{self.exchange.position_id}|{ts}|{kind}|{detail or ''}"; eid=sha256(raw.encode()).hexdigest()[:24]
             if eid not in self.state.seen_event_ids:
                 e={"event_id":eid,"event":kind,"at":ts,"detail":detail}; self.state.generated_events.append(e); generated.append(e)
             else: self.state.suppressed_events.append({"event_id":eid,"event":kind,"reason":"DUPLICATE"})

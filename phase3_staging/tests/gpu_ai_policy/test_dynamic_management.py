@@ -7,9 +7,9 @@ from crypto_trading_bot.research_v2.gpu_ai_policy.protective_orders import Excha
 from crypto_trading_bot.research_v2.gpu_ai_policy.dynamic_management import DynamicManagementController, FEATURES, build_management_feature_registry
 
 T=pd.Timestamp("2020-03-01T00:00:00Z")
-def make(direction="LONG"):
+def make(direction="LONG", plan_id="mp"):
     x=ExchangeSimulator(PolicyAccount(.6,"HOLD")); sl,tp=(95.,110.) if direction=="LONG" else (105.,90.)
-    plan=TradePlan("mp",T.isoformat(),T.isoformat(),direction,"MARKET",100.,.1,sl,tp,20.,.2,"FUTURES_MARK_PRICE",(T+pd.Timedelta(days=1)).isoformat(),"APPROVED"); x.submit_plan(plan,at=T); return x
+    plan=TradePlan(plan_id,T.isoformat(),T.isoformat(),direction,"MARKET",100.,.1,sl,tp,20.,.2,"FUTURES_MARK_PRICE",(T+pd.Timedelta(days=1)).isoformat(),"APPROVED"); x.submit_plan(plan,at=T); return x
 def test_hold_preserves_protection_and_actual_exposure():
     x=make(); c=DynamicManagementController(x); c.apply("HOLD",at=T,futures_price=100.); assert x.protected and x.position.quantity>0
 def test_exit_closes_only_primary_position():
@@ -119,3 +119,12 @@ def test_nondefault_execution_config_changes_breakeven_candidate():
     be = next(a["candidate_stop_loss"] for a in rows if a["action"] == "TIGHTEN_SL")
     assert be >= x.position.average_entry * (1 + 2 * (cfg.taker_fee_per_side + cfg.slippage_per_side))
     assert be > 100.2
+
+
+def test_event_identity_is_scoped_to_position():
+    a=make("LONG","mp-long"); b=make("SHORT","mp-short")
+    ca=DynamicManagementController(a); cb=DynamicManagementController(b)
+    at=T+pd.Timedelta(minutes=1)
+    ea=ca.detect_events(at=at,futures_price=100.,mark_price=100.,atr=1.,scheduled=True)
+    eb=cb.detect_events(at=at,futures_price=100.,mark_price=100.,atr=1.,scheduled=True)
+    assert ea and eb and ea[0]["event_id"] != eb[0]["event_id"]
