@@ -1,0 +1,40 @@
+{
+  "specification_id": "stage04e-management-outage-experiment-b-revision2b-v3",
+  "version": 1,
+  "status": "FROZEN_BEFORE_NEW_EXPERIMENT_B_OUTCOMES",
+  "source_spec": "connectivity_stress_spec_revision2_v3.json",
+  "selection": {
+    "cohort": "original_32_scenarios",
+    "decision_event": "first causal eligible management event while position remains open and exchange protection is accepted",
+    "selection_inputs": "information available at decision event only",
+    "selection_by_future_pnl_or_survival": false
+  },
+  "policy": {
+    "controller": "existing event-driven DynamicManagementController",
+    "action": "REDUCE_25_PERCENT",
+    "parameter_optimization": false,
+    "candidate_must_be_feasible_at_decision": true,
+    "connected_execution": "next permissible minute open after decision candle completion using prior-completed futures-volume liquidity proxy",
+    "disconnected_execution": "no client-originated request during outage; exchange protection continues"
+  },
+  "fork": {
+    "snapshot": "immutable pre-action execution snapshot after event eligibility, before action submission",
+    "branches": ["CONNECTED_CONTROLLER", "DISCONNECTED_CONTROLLER"],
+    "same_market_path": true,
+    "same_measurement_endpoint": true
+  },
+  "timeline": {
+    "decision_candle": "completed candle is observed only at its end timestamp",
+    "execution": "next permissible causal opportunity; never retrospectively at observed close",
+    "outage_interval": "[outage_start, outage_end)",
+    "outage_start": "management event decision timestamp",
+    "outage_end": "outage_start plus configured duration",
+    "reconciliation": "after processing all exchange events before outage_end; process event exactly at outage_end only after reconnect",
+    "measurement_endpoint": "outage_end plus 15 minutes; no forced position close"
+  },
+  "outage_durations_minutes": [5, 15, 60, 180, 360, 720, 1440],
+  "event_rules": ["STOP_LOSS_APPROACH", "TAKE_PROFIT_APPROACH", "MATERIAL_PRICE_MOVEMENT", "VOLATILITY_CHANGE", "SCHEDULED_HOURLY_REVIEW"],
+  "no_reentry": true,
+  "incomplete_or_gap_windows": "censor with explicit reason",
+  "synthetic_fault_injection_is_historical_evidence": false
+}
