@@ -49,32 +49,42 @@ def measure_safety_evidence(sim):
 
 
 def verify_protection_reconciliation(sim):
-    """Independently compare client claims with exchange-side position/orders."""
+    """Compare client-only knowledge with independently observed exchange truth."""
+    from datetime import datetime, timezone
     position=sim.account.futures.primary
-    qty=0.0 if position is None else float(position.quantity)
-    pid=None if position is None else str(position.metadata.get("position_id", f"{position.role}:{position.entry_time.isoformat()}:{position.side}"))
-    valid_status={"ACCEPTED","TRIGGERED","PARTIALLY_FILLED"}
-    exchange=[o for o in sim.exchange_orders.values() if o.position_id==pid and o.order_status in valid_status] if pid else []
-    per_type={kind:sum(float(o.remaining_quantity if o.remaining_quantity is not None else o.quantity) for o in exchange if o.order_type==kind) for kind in ("STOP_LOSS","TAKE_PROFIT")}
-    exchange_protected=qty<=1e-12 or all(abs(per_type[kind]-qty)<=1e-10 for kind in per_type)
-    client=[o for o in sim.orders.values() if o.position_id==pid and o.order_type in per_type] if pid else []
-    # Reconstruct the client claim from client-visible order acknowledgments and
-    # quantities. Do not call the simulator's protected/confirmation properties:
-    # those are the implementation being checked.
-    client_states=getattr(sim,"client_known",{})
-    client_active=[o for o in client if client_states.get(o.order_id) in valid_status]
-    client_remaining={kind:sum(float(o.remaining_quantity if o.remaining_quantity is not None else o.quantity) for o in client_active if o.order_type==kind) for kind in per_type}
+    exchange_qty=0.0 if position is None else float(position.quantity)
+    exchange_pid=None if position is None else str(position.metadata.get("position_id", f"{position.role}:{position.entry_time.isoformat()}:{position.side}"))
+    valid={"ACCEPTED","TRIGGERED","PARTIALLY_FILLED"}
+    exchange=[o for o in sim.exchange_orders.values() if o.position_id==exchange_pid and o.order_status in valid] if exchange_pid else []
+    kinds=("STOP_LOSS","TAKE_PROFIT")
+    exchange_remaining={k:sum(float(o.remaining_quantity if o.remaining_quantity is not None else o.quantity) for o in exchange if o.order_type==k) for k in kinds}
+    exchange_protected=exchange_qty<=1e-12 or all(abs(exchange_remaining[k]-exchange_qty)<=1e-10 for k in kinds)
+
+    # Do not use exchange_pid/quantity to reconstruct what the client knows.
+    client_pid=getattr(sim,"client_known_position_id",None)
     client_qty=float(getattr(sim,"client_known_position_qty",0.0))
-    client_claims_confirmed=(
-        qty>1e-12
-        and abs(client_qty-qty)<=1e-10
-        and set(o.order_type for o in client_active)==set(per_type)
-        and all(abs(client_remaining[kind]-client_qty)<=1e-10 for kind in per_type)
-    )
-    client_state=("CONFIRMED" if client_claims_confirmed else "NO_OPEN_POSITION" if qty<=1e-12 and client_qty<=1e-12 else "UNKNOWN")
-    # A client claim is false whenever it says CONFIRMED but diverges from
-    # exchange truth, including a stale non-zero position after exchange exit.
-    false_confirmed=bool(client_claims_confirmed and (
-        qty<=1e-12 or not exchange_protected
+    client_orders=[o for o in sim.orders.values() if o.position_id==client_pid and o.order_type in kinds] if client_pid else []
+    known=getattr(sim,"client_known",{})
+    client_active=[o for o in client_orders if known.get(o.order_id) in valid]
+    client_remaining={k:sum(float(o.remaining_quantity if o.remaining_quantity is not None else o.quantity) for o in client_active if o.order_type==k) for k in kinds}
+    client_claim=bool(client_pid and client_qty>1e-12 and all(abs(client_remaining[k]-client_qty)<=1e-10 for k in kinds))
+    connected=getattr(getattr(sim,"connectivity",None),"value",None)=="CONNECTED"
+    reconciled=getattr(sim,"position_reconciliation_state",None)=="RECONCILED"
+    # A reconciled, connected client with a non-flat local position is
+    # asserting that its position/protection view is current. Evaluate that
+    # assertion independently of exchange state, then compare it to exchange
+    # truth. This catches wrong client quantities and stale order identities.
+    current_assertion=bool(connected and reconciled and client_pid and client_qty>1e-12)
+    false_confirmed=bool(current_assertion and (
+        not client_claim or exchange_pid!=client_pid
+        or abs(exchange_qty-client_qty)>1e-10 or not exchange_protected
     ))
-    return {"exchange_protected":exchange_protected,"client_state":client_state,"client_confirmed":client_claims_confirmed,"false_confirmation":false_confirmed,"position_id":pid,"exchange_position_quantity":qty,"client_position_quantity":float(getattr(sim,"client_known_position_qty",0.0)),"accepted_protective_remaining":per_type,"client_order_count":len(client)}
+    current_claim=bool(current_assertion and client_claim and not false_confirmed)
+    state_freshness="CURRENT" if connected and reconciled else "STALE_LAST_KNOWN" if client_pid or client_qty else "NO_CLIENT_STATE"
+    ack_times=[o.accepted_at for o in client_active if getattr(o,"accepted_at",None)]
+    ack=max(ack_times) if ack_times else None
+    if client_claim and not current_claim: client_state="STALE_LAST_KNOWN"
+    elif current_claim and not false_confirmed: client_state="CONFIRMED"
+    elif not client_pid and client_qty<=1e-12: client_state="NO_OPEN_POSITION"
+    else: client_state="UNKNOWN"
+    return {"exchange_protected":exchange_protected,"client_state":client_state,"client_confirmed":current_claim,"client_current_confirmation_claim":current_assertion,"false_confirmation":false_confirmed,"last_known_client_state":{"position_id":client_pid,"quantity":client_qty,"orders":{k:client_remaining[k] for k in kinds}},"actual_exchange_state":{"position_id":exchange_pid,"quantity":exchange_qty,"orders":exchange_remaining,"protected":exchange_protected},"acknowledgment_timestamp":ack,"state_freshness":state_freshness,"position_id":exchange_pid,"exchange_position_quantity":exchange_qty,"client_position_quantity":client_qty,"accepted_protective_remaining":exchange_remaining,"client_order_count":len(client_orders)}

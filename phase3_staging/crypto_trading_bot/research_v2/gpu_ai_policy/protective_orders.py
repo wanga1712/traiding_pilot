@@ -153,6 +153,7 @@ class ExchangeSimulator:
     position_reconciliation_state: str = "RECONCILED"
     last_market_at: str | None = None
     client_known_position_qty: float = 0.0
+    client_known_position_id: str | None = None
     maximum_unprotected_notional: float = 0.0
     resulting_unprotected_loss: float = 0.0
     plan_identity_records: dict[str, str] = field(default_factory=dict)
@@ -203,6 +204,12 @@ class ExchangeSimulator:
                 self.execution_ledger.append({"event_id":baseline_id,"market_event_id":None,"execution_id":None,"client_order_id":None,"exchange_order_id":None,"plan_id":None if self.trade_plan is None else self.trade_plan.plan_id,"position_id":self.position_id,"cycle_id":str(self.account.cycle_id),"event_type":"INITIAL_CAPITAL_RECORDED","position_side_before":side,"position_side_after":side,"position_quantity_before":qty,"position_quantity_after":qty,"requested_quantity":None,"accepted_quantity":None,"executed_quantity":0.0,"remaining_order_quantity":None,"stop_price_before":None if not active else float(active[-1].trigger_price),"stop_price_after":None if not active else float(active[-1].trigger_price),"approved_risk_budget":None if self.trade_plan is None else self.trade_plan.maximum_planned_loss_usdt,"planned_downside_before":self._ledger_downside(),"planned_downside_after":self._ledger_downside(),"free_collateral_before":float(getattr(self.account.futures,"free_collateral",0.0)),"free_collateral_after":float(getattr(self.account.futures,"free_collateral",0.0)),"used_margin_before":float(self.account.futures.margin_used()),"used_margin_after":float(self.account.futures.margin_used()),"initial_capital":capital,"capital_before":capital,"capital_after":capital,"actual_capital_delta":0.0,"expected_capital_delta":0.0,"capital_delta_residual":0.0,"external_capital_delta":None,"capital_movement_type":"INITIAL_CAPITAL","execution_price":None,"fee":None,"slippage":None,"funding_cashflow":None,"funding_settlement_id":None})
 
 
+    def _allocate_execution_id(self, kind, t, identity, quantity, price):
+        """Allocate immutable identity exactly at an economic execution boundary."""
+        self._execution_sequence += 1
+        material = f"{kind}|{identity}|{self._time(t)}|{self._execution_sequence}|{float(quantity):.16g}|{float(price):.16g}"
+        return sha256(material.encode()).hexdigest()[:24]
+
     def _event(self, t, kind, **data):
         eid = sha256(f"{self._time(t)}|{len(self.events)}|{kind}|{data.get('execution_id','')}".encode()).hexdigest()[:20]
         self.last_event_id = eid
@@ -221,7 +228,7 @@ class ExchangeSimulator:
         execution_id=data.get("execution_id")
         actual_delta=capital-float(previous.get("capital",capital))
         expected_delta=float(data.get("expected_capital_delta",data.get("funding_cashflow",0.0) if kind=="FUNDING_APPLIED" else 0.0))
-        self.execution_ledger.append({"event_id":eid,"market_event_id":getattr(self,"_active_market_event_id",None),"execution_id":execution_id,"client_order_id":data.get("order_id"),"exchange_order_id":data.get("exchange_order_id",data.get("order_id")),"plan_id":data.get("plan_id",None if self.trade_plan is None else self.trade_plan.plan_id),"position_id":data.get("position_id",self.position_id),"cycle_id":str(getattr(self.account,"cycle_id","")),"event_type":kind,"position_side_before":previous["side"],"position_side_after":side,"position_quantity_before":previous["qty"],"position_quantity_after":qty,"requested_quantity":data.get("requested_quantity"),"accepted_quantity":data.get("accepted_quantity"),"executed_quantity":data.get("quantity",0.0) if "FILL" in kind or kind=="LIQUIDATION_EXECUTED" else 0.0,"remaining_order_quantity":data.get("remaining_quantity"),"stop_price_before":previous["stop"],"stop_price_after":stop,"approved_risk_budget":None if self.trade_plan is None else self.trade_plan.maximum_planned_loss_usdt,"planned_downside_before":previous.get("downside"),"planned_downside_after":self._ledger_downside(),"free_collateral_before":previous["collateral"],"free_collateral_after":collateral,"used_margin_before":previous["margin"],"used_margin_after":margin,"initial_capital":previous.get("initial_capital",capital),"capital_before":previous.get("capital",capital),"capital_after":capital,"actual_capital_delta":actual_delta,"expected_capital_delta":expected_delta,"capital_delta_residual":actual_delta-expected_delta,"external_capital_delta":data.get("external_capital_delta"),"capital_movement_type":data.get("capital_movement_type","INTERNAL_OR_TRADING_FLOW"),"execution_price":data.get("execution_price",data.get("price")),"fee":data.get("fee"),"slippage":data.get("slippage"),"funding_cashflow":data.get("funding_cashflow"),"funding_settlement_id":data.get("settlement_id")})
+        self.execution_ledger.append({"event_id":eid,"market_event_id":getattr(self,"_active_market_event_id",None),"execution_id":execution_id,"client_order_id":data.get("order_id"),"exchange_order_id":data.get("exchange_order_id",data.get("order_id")),"plan_id":data.get("plan_id",None if self.trade_plan is None else self.trade_plan.plan_id),"position_id":data.get("position_id",self.position_id),"cycle_id":str(getattr(self.account,"cycle_id","")),"event_type":kind,"order_type":data.get("order_type"),"execution_timestamp":self._time(t) if execution_id else None,"connectivity_at_execution":getattr(self,"connectivity",None).value if execution_id and getattr(self,"connectivity",None) is not None else None,"position_side_before":previous["side"],"position_side_after":side,"position_quantity_before":previous["qty"],"position_quantity_after":qty,"requested_quantity":data.get("requested_quantity"),"accepted_quantity":data.get("accepted_quantity"),"executed_quantity":data.get("executed_quantity",data.get("quantity",0.0) if execution_id else 0.0),"remaining_order_quantity":data.get("remaining_quantity"),"stop_price_before":previous["stop"],"stop_price_after":stop,"approved_risk_budget":None if self.trade_plan is None else self.trade_plan.maximum_planned_loss_usdt,"planned_downside_before":previous.get("downside"),"planned_downside_after":self._ledger_downside(),"free_collateral_before":previous["collateral"],"free_collateral_after":collateral,"used_margin_before":previous["margin"],"used_margin_after":margin,"initial_capital":previous.get("initial_capital",capital),"capital_before":previous.get("capital",capital),"capital_after":capital,"actual_capital_delta":actual_delta,"expected_capital_delta":expected_delta,"capital_delta_residual":actual_delta-expected_delta,"external_capital_delta":data.get("external_capital_delta"),"capital_movement_type":data.get("capital_movement_type","INTERNAL_OR_TRADING_FLOW"),"execution_price":data.get("execution_price",data.get("price")),"fee":data.get("fee"),"slippage":data.get("slippage"),"funding_cashflow":data.get("funding_cashflow"),"funding_settlement_id":data.get("settlement_id")})
         self._ledger_state={"side":side,"qty":qty,"collateral":collateral,"margin":margin,"capital":capital,"initial_capital":previous.get("initial_capital",capital),"stop":stop,"downside":self._ledger_downside()}
 
     @property
@@ -313,7 +320,10 @@ class ExchangeSimulator:
 
             raise ValueError("actual fill exceeds approved risk budget")
         self.client_known_position_qty=pos.quantity
-        self._event(at,"ENTRY_PARTIALLY_FILLED" if qty+1e-10<plan.requested_quantity else "ENTRY_FILLED",quantity=pos.quantity,fee=pos.entry_fees,expected_capital_delta=-float(pos.entry_fees),capital_movement_type="ENTRY_FEE")
+        self.client_known_position_id=self.position_id
+        entry_kind="ENTRY_PARTIALLY_FILLED" if qty+1e-10<plan.requested_quantity else "ENTRY_FILLED"
+        entry_execution_id=self._allocate_execution_id(entry_kind,at,plan.plan_id,pos.quantity,fill)
+        self._event(at,entry_kind,execution_id=entry_execution_id,position_id=pos.metadata["position_id"],requested_quantity=plan.requested_quantity,accepted_quantity=qty,quantity=pos.quantity,executed_quantity=pos.quantity,remaining_quantity=max(0.0,plan.requested_quantity-qty),execution_price=fill,fee=pos.entry_fees,expected_capital_delta=-float(pos.entry_fees),capital_movement_type="ENTRY_FEE")
         self._event(at,"PROTECTION_PENDING",quantity=pos.quantity)
         for kind,price,source in (("STOP_LOSS",actual_stop,"FUTURES_MARK_PRICE"),("TAKE_PROFIT",actual_tp,"FUTURES_LAST_PRICE")):
             client_id=f"{plan.plan_id}:{pos.metadata['position_id']}:{kind}:1"
@@ -364,6 +374,7 @@ class ExchangeSimulator:
             self.position_reconciliation_state="UNRESOLVED"; return False
         self.client_known={oid:o.order_status for oid,o in self.exchange_orders.items()}
         self.client_known_position_qty=exchange_qty
+        self.client_known_position_id=self.position_id
         self._event(at,"POSITION_RECONCILED",position_id=position_id,position_qty=exchange_qty,accepted_orders=len(accepted))
         self.position_reconciliation_state="RECONCILED"; self.connectivity=Connectivity.CONNECTED
         if exchange_qty and self.protection_confirmation_state!="CONFIRMED":
@@ -458,7 +469,8 @@ class ExchangeSimulator:
         if liq_touched:
             trade=self.account.futures.liquidate("PRIMARY",time=t,liquidation_price=liq,liquidation_fee_rate=0.0005)
             self.account.trades.append(trade); self.liquidation_count+=1; self._cancel_siblings(t)
-            self._event(t,"LIQUIDATION_EXECUTED",price=liq,loss=max(0,-trade["net_pnl"]),quantity=trade["quantity"],execution_price=trade["exit_fill"],fee=trade["exit_fee"],expected_capital_delta=max(0.0,float(trade["margin"])+float(trade["gross_pnl"])-float(trade["exit_fee"]))-float(trade["margin"]),capital_movement_type="LIQUIDATION_WITH_ISOLATED_DEFICIT" if trade.get("isolated_deficit",0)>0 else "LIQUIDATION_REALIZED_PNL"); return trade
+            liq_execution_id=self._allocate_execution_id("LIQUIDATION_EXECUTED",t,self.position_id,trade["quantity"],trade["exit_fill"])
+            self._event(t,"LIQUIDATION_EXECUTED",execution_id=liq_execution_id,position_id=self.position_id,requested_quantity=trade["quantity"],accepted_quantity=trade["quantity"],executed_quantity=trade["quantity"],quantity=trade["quantity"],execution_price=trade["exit_fill"],fee=trade["exit_fee"],loss=max(0,-trade["net_pnl"]),expected_capital_delta=max(0.0,float(trade["margin"])+float(trade["gross_pnl"])-float(trade["exit_fee"]))-float(trade["margin"]),capital_movement_type="LIQUIDATION_WITH_ISOLATED_DEFICIT" if trade.get("isolated_deficit",0)>0 else "LIQUIDATION_REALIZED_PNL"); return trade
         sl=[x for x in triggered if x[0].order_type=="STOP_LOSS"]; tp=[x for x in triggered if x[0].order_type=="TAKE_PROFIT"]
         if sl and tp:
             self.ambiguous_count+=1; self._event(t,"AMBIGUOUS_INTRABAR",primary="STOP_LOSS_FIRST",alternatives=["STOP_LOSS","TAKE_PROFIT"])
@@ -476,11 +488,10 @@ class ExchangeSimulator:
         if quantity<=1e-12:
             self._cancel_siblings(t); return None
         fraction=quantity/pos.quantity
-        self._execution_sequence+=1
-        execution_id=sha256(f"{order.order_id}|{self._time(t)}|{self._execution_sequence}|{quantity:.16g}|{execution:.16g}".encode()).hexdigest()[:24]
+        execution_id=self._allocate_execution_id("PROTECTIVE_ORDER_FILLED",t,order.order_id,quantity,execution)
         trade=self.account.futures.reduce_position("PRIMARY",time=t,price=execution,fraction=fraction,slippage=self.execution_config.slippage_per_side,fee_rate=self.execution_config.taker_fee_per_side,reason=order.order_type)
         self.account.trades.append(trade); order.executed_quantity+=float(trade["quantity"]); order.remaining_quantity=max(0.0,float(order.remaining_quantity or 0.0)-float(trade["quantity"])); order.order_status=OrderStatus.FILLED.value if order.remaining_quantity<=1e-10 or self.position is None else OrderStatus.PARTIALLY_FILLED.value; order.executed_at=self._time(t)
-        self._event(t,"PROTECTIVE_ORDER_FILLED",execution_id=execution_id,order_id=order.order_id,exchange_order_id=order.order_id,execution_price=trade["exit_fill"],quantity=trade["quantity"],fee=trade["exit_fee"],slippage=abs(execution-trade["exit_fill"]),realized_loss=max(0,-trade["net_pnl"]),expected_capital_delta=float(trade["gross_pnl"])-float(trade["exit_fee"]),capital_movement_type="REALIZED_TRADE_PNL_AND_EXIT_FEE")
+        self._event(t,"PROTECTIVE_ORDER_FILLED",execution_id=execution_id,order_id=order.order_id,exchange_order_id=order.order_id,position_id=order.position_id,order_type=order.order_type,requested_quantity=order.quantity,accepted_quantity=order.quantity,executed_quantity=trade["quantity"],remaining_quantity=order.remaining_quantity,execution_price=trade["exit_fill"],quantity=trade["quantity"],fee=trade["exit_fee"],slippage=abs(execution-trade["exit_fill"]),realized_loss=max(0,-trade["net_pnl"]),expected_capital_delta=float(trade["gross_pnl"])-float(trade["exit_fee"]),capital_movement_type="REALIZED_TRADE_PNL_AND_EXIT_FEE")
         if self.position is None: self._cancel_siblings(t)
         else: self._resize_orders(t)
         if self.connectivity==Connectivity.CONNECTED:
@@ -490,6 +501,7 @@ class ExchangeSimulator:
                     self.client_known[oid]=ex_order.order_status
         if self.connectivity==Connectivity.CONNECTED:
             self.client_known_position_qty=0.0 if self.position is None else self.position.quantity
+            self.client_known_position_id=self.position_id if self.position is not None else None
             self.client_known[order.order_id]=order.order_status
         if not self.protected and self.position is None:
             self.resulting_unprotected_loss=max(0.0,-float(trade.get("net_pnl",0.0)))
@@ -572,6 +584,7 @@ class ExchangeSimulator:
             "position_reconciliation_state": self.position_reconciliation_state,
             "last_market_at": self.last_market_at,
             "client_known_position_qty": self.client_known_position_qty,
+            "client_known_position_id": self.client_known_position_id,
             "unprotected_exposure_seconds": self.unprotected_exposure_seconds,
             "unknown_protection_seconds": self.unknown_protection_seconds,
             "maximum_unprotected_notional": self.maximum_unprotected_notional,
@@ -596,7 +609,7 @@ class ExchangeSimulator:
     def restore_snapshot(cls, account: PolicyAccount | None, snapshot: Mapping[str, Any]):
         if snapshot.get("schema_version") != "PORTFOLIO_EXECUTION_STATE_V3":
             raise ValueError("unsupported V3 snapshot")
-        required={"schema_version","execution_config","portfolio_execution_state","account_output_journals","active_trade_plan","protective_orders","exchange_orders","exchange_confirmed_order_state","client_known_order_state","connectivity_state","model_enabled","unsupported","ambiguous_count","liquidation_count","last_processed_event_id","position_reconciliation_state","last_market_at","client_known_position_qty","unprotected_exposure_seconds","unknown_protection_seconds","maximum_unprotected_notional","resulting_unprotected_loss","events","seen_client_order_ids","plan_identity_records","last_mark_price","last_futures_last_price","execution_ledger","processed_market_event_ids","processed_market_payloads","processed_funding_settlement_ids","processed_funding_payloads","duplicate_funding_delivery_count","execution_sequence","ledger_state"}
+        required={"schema_version","execution_config","portfolio_execution_state","account_output_journals","active_trade_plan","protective_orders","exchange_orders","exchange_confirmed_order_state","client_known_order_state","connectivity_state","model_enabled","unsupported","ambiguous_count","liquidation_count","last_processed_event_id","position_reconciliation_state","last_market_at","client_known_position_qty","client_known_position_id","unprotected_exposure_seconds","unknown_protection_seconds","maximum_unprotected_notional","resulting_unprotected_loss","events","seen_client_order_ids","plan_identity_records","last_mark_price","last_futures_last_price","execution_ledger","processed_market_event_ids","processed_market_payloads","processed_funding_settlement_ids","processed_funding_payloads","duplicate_funding_delivery_count","execution_sequence","ledger_state"}
         if set(snapshot)!=required: raise ValueError(f"V3 snapshot field coverage mismatch: missing={sorted(required-set(snapshot))}, extra={sorted(set(snapshot)-required)}")
         payload = snapshot["portfolio_execution_state"]
         journals = snapshot.get("account_output_journals")
@@ -622,6 +635,7 @@ class ExchangeSimulator:
                   position_reconciliation_state=snapshot["position_reconciliation_state"],
                   last_market_at=snapshot.get("last_market_at"),
                   client_known_position_qty=snapshot["client_known_position_qty"],
+                  client_known_position_id=snapshot["client_known_position_id"],
                   unprotected_exposure_seconds=snapshot.get("unprotected_exposure_seconds", 0.0),
                   unknown_protection_seconds=snapshot.get("unknown_protection_seconds", 0.0),
                   maximum_unprotected_notional=snapshot.get("maximum_unprotected_notional", 0.0),

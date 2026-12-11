@@ -68,8 +68,41 @@ def test_stage04e_serialized_restart_continues_same_economics_independently():
 
 def test_stage04e_partial_fills_have_distinct_stable_execution_ids():
     x=make_sim()
-    event(x,1,100,liquidity_quantity=.04)
-    event(x,2,100,liquidity_quantity=.04)
-    ids=[e['execution_id'] for e in x.execution_ledger if e.get('execution_id')]
-    assert len(ids)==len(set(ids))
+    first=event(x,1,94,liquidity_quantity=.04)
+    second=event(x,2,94,liquidity_quantity=.04)
+    fills=[e for e in x.execution_ledger if e.get('event_type')=='PROTECTIVE_ORDER_FILLED']
+    ids=[e.get('execution_id') for e in fills]
+    assert first is not None and second is not None
+    assert len(fills)==2
+    assert fills[0]['executed_quantity'] > 0 and fills[1]['executed_quantity'] > 0
+    assert len(ids)==len(set(ids)) and all(ids)
+    entry_qty=next(float(e['executed_quantity']) for e in x.execution_ledger if e.get('event_type')=='ENTRY_FILLED')
+    remaining=entry_qty-sum(float(e['executed_quantity']) for e in fills)
+    assert abs(x.position.quantity-remaining)<1e-10 and remaining>0
+    active=[o for o in x.exchange_orders.values() if o.order_type=='STOP_LOSS' and o.order_status in {'ACCEPTED','TRIGGERED','PARTIALLY_FILLED'}]
+    assert active and all(abs(o.remaining_quantity-remaining)<1e-10 for o in active)
+    assert abs(x._capital_measure()-x.execution_ledger[-1]['capital_after'])<1e-10
+
+
+
+def test_stage04e_false_confirmation_negative_controls_detect_wrong_client_quantity_and_order_identity():
+    x=make_sim()
+    x.client_known_position_qty += .01
+    report=verify_protection_reconciliation(x)
+    assert report['client_current_confirmation_claim'] is True
+    assert report['false_confirmation'] is True
+    x=make_sim()
+    sl=next(o for o in x.orders.values() if o.order_type=='STOP_LOSS')
+    sl.position_id='stale-client-position'
+    report=verify_protection_reconciliation(x)
+    assert report['client_current_confirmation_claim'] is True
+    assert report['false_confirmation'] is True
+
+def test_stage04e_stale_last_known_state_is_not_false_current_confirmation():
+    x=make_sim()
+    x.disconnect(T)
+    report=verify_protection_reconciliation(x)
+    assert report['state_freshness']=='STALE_LAST_KNOWN'
+    assert report['client_current_confirmation_claim'] is False
+    assert report['false_confirmation'] is False
 
