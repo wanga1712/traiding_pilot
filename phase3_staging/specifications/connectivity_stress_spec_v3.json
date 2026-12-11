@@ -1,20 +1,142 @@
 {
+  "availability_domains": {
+    "ai_inference": "independent; unavailable inference suppresses discretionary decisions",
+    "client_process": "may stop/restart; serialized client state restores independently",
+    "exchange_connection": "controls client submissions and acknowledgments; accepted exchange orders persist",
+    "exchange_execution_engine": "continues eligible market, accepted-order, funding and liquidation processing regardless of client state",
+    "market_data_feed": "client observation availability only; exchange-side historical market path continues"
+  },
+  "controlled_faults": {
+    "cases": [
+      "lost acknowledgment: exchange received",
+      "lost acknowledgment: exchange did not receive",
+      "client process restart and serialized restore",
+      "duplicate/conflicting/out-of-order market messages",
+      "stale AI responses at each frozen delay",
+      "missing price/liquidity observations",
+      "funding duplicate/replay",
+      "false protection/capital/overexecution/reversal/execution-ID/snapshot/reconnect negative controls"
+    ],
+    "label": "CONTROLLED_FAULT_INJECTION; report separately from historical events; deterministic synthetic event payloads cannot count as historical market evidence."
+  },
+  "data_scope": {
+    "end_exclusive": "2021-01-01T00:00:00Z",
+    "funding_data_sha256": "d40566ab8331ef9756d08a6c1ed67f880da02550b226c8e18083f4b9d46e8654",
+    "gap_policy": "CENSOR_ANY_WINDOW_WITH_MISSING_OR_NONCONSECUTIVE_MINUTE; NO SILENT BRIDGING",
+    "instrument": "ETHUSDT",
+    "market_data_sha256": "482a45e7aeea1ea186b2cde67607e00f2d311602dcd8e14a95cbb9d2adca91c9",
+    "start_inclusive": "2020-01-01T00:00:00Z",
+    "venue": "Binance USD-M"
+  },
+  "experiments": {
+    "A": {
+      "acceptance": "Connected and disconnected outcomes economically equivalent under the same market path and accepted protection.",
+      "name": "NO_DISCRETIONARY_MANAGEMENT"
+    },
+    "B": {
+      "acceptance": "Measure missed-management economic effect; equivalence is not required.",
+      "comparison": "For each scenario and each duration, run an independent connected controller reference and disconnected controller branch from the same serialized pre-entry state and same market path through outage end plus 15 minutes; do not require equivalence.",
+      "controller": "At outage start plus 60 minutes, at the next causal market event, if position remains open and client is connected/reconciled, issue exactly one REDUCE_25_PERCENT using actual remaining quantity and frozen prior-completed futures-volume liquidity proxy. No other discretionary actions. During outage, this opportunity is missed. Freeze before outcome calculation.",
+      "name": "FROZEN_DETERMINISTIC_MANAGEMENT_CONTROLLER"
+    }
+  },
+  "forbidden": [
+    "2021 RUN2",
+    "OOS",
+    "model training",
+    "real exchange requests",
+    "live trading",
+    "new exchange historical downloads",
+    "profit-based outage schedule optimization"
+  ],
+  "funding": {
+    "historical_coverage": "measure only settlements occurring while eligible exposure exists; report zero as absent, never infer from unit tests",
+    "identity": "stable historical funding settlement timestamp/ID, distinct from market-message identity"
+  },
+  "liquidity": {
+    "client_and_exchange_events": "use only prior completed volume available at event time; never use current/future execution-minute volume",
+    "limitation": "traded volume is not order-book liquidity",
+    "proxy": "frozen prior-completed futures-volume proxy liquidity_reference_futures_volume"
+  },
+  "negative_controls": [
+    "DUPLICATE_EXECUTION",
+    "DUPLICATE_FUNDING",
+    "FALSE_PROTECTION_CONFIRMATION",
+    "EXTERNAL_CAPITAL_INJECTION",
+    "PROTECTIVE_OVEREXECUTION",
+    "UNINTENDED_REVERSAL",
+    "STALE_MANAGEMENT_COMMAND",
+    "MISSING_EXECUTION_IDENTITY",
+    "CORRUPTED_SNAPSHOT",
+    "UNRESOLVED_RECONNECT"
+  ],
+  "observation": {
+    "cap_at_2020_boundary": true,
+    "censor_incomplete_window": true,
+    "forced_close_at_12h": false,
+    "must_cover_entire_outage_and_reconciliation": true,
+    "per_duration_end": "outage_start + duration + 15 minutes; continue processing full market path through reconnect and reconciliation; never force-close positions."
+  },
+  "outage_durations_minutes": [
+    5,
+    15,
+    60,
+    180,
+    360,
+    720,
+    1440
+  ],
+  "outage_start_conditions": [
+    "BEFORE_ENTRY_SUBMISSION",
+    "AFTER_SUBMISSION_BEFORE_ACK",
+    "AFTER_PARTIAL_ENTRY_FILL",
+    "AFTER_FULL_ENTRY_BEFORE_PROTECTION",
+    "AFTER_EXCHANGE_PROTECTION_BEFORE_ACK",
+    "CONFIRMED_PROTECTED_POSITION",
+    "NEAR_SL",
+    "NEAR_TP",
+    "PARTIAL_PROTECTIVE_EXECUTION",
+    "PROTECTION_REPLACEMENT",
+    "MANAGEMENT_REDUCTION",
+    "FUNDING_SETTLEMENT",
+    "BEFORE_POSITION_CLOSURE"
+  ],
+  "random_seeds": {
+    "fault_injection": 340402,
+    "scenario_selection": 340401,
+    "stale_responses": 340403
+  },
+  "restart_reconciliation": {
+    "client_snapshot": "serialize and restore actual client state; exchange state remains separate",
+    "new_entries_blocked_until_resolved": true,
+    "reconcile_fields": [
+      "position_identity",
+      "position_quantity",
+      "accepted_orders",
+      "execution_history",
+      "funding_settlements",
+      "pending_requests"
+    ],
+    "repeat_reconnect_idempotent": true
+  },
   "schema_version": "connectivity_stress_spec_v3",
-  "stage": "04E-CONNECTIVITY-AND-EXECUTION-RESILIENCE",
-  "status": "FROZEN_BEFORE_NEW_ECONOMIC_OUTCOMES",
+  "selection": {
+    "outage_start_rule": "For each original eligible protected scenario, outage starts exactly 30 minutes after actual entry/protection confirmation, at the first event timestamp at/after that point. All start eligibility is determined only from information available then. Reuse the same fixed start for all durations; censor if position is already closed, a required source is missing, a gap exists, or the complete duration plus 15-minute reconciliation window exceeds 2020.",
+    "reuse_stage04c_scenarios": 32,
+    "selection_rule": "Reuse prior deterministic scenario IDs, censor incomplete windows before outcomes; outage starts chosen only from information available at start; no selection by later PnL.",
+    "target_directions": {
+      "LONG": 16,
+      "SHORT": 16
+    }
+  },
   "source_commit": "08a7b44908babe565ee19d96b08e2bc1508a7aa2",
-  "data_scope": {"instrument": "ETHUSDT", "venue": "Binance USD-M", "start_inclusive": "2020-01-01T00:00:00Z", "end_exclusive": "2021-01-01T00:00:00Z", "market_data_sha256": "482a45e7aeea1ea186b2cde67607e00f2d311602dcd8e14a95cbb9d2adca91c9", "funding_data_sha256": "d40566ab8331ef9756d08a6c1ed67f880da02550b226c8e18083f4b9d46e8654", "gap_policy": "CENSOR_ANY_WINDOW_WITH_MISSING_OR_NONCONSECUTIVE_MINUTE; NO SILENT BRIDGING"},
-  "availability_domains": {"market_data_feed": "client observation availability only; exchange-side historical market path continues", "exchange_connection": "controls client submissions and acknowledgments; accepted exchange orders persist", "ai_inference": "independent; unavailable inference suppresses discretionary decisions", "client_process": "may stop/restart; serialized client state restores independently", "exchange_execution_engine": "continues eligible market, accepted-order, funding and liquidation processing regardless of client state"},
-  "outage_durations_minutes": [5, 15, 60, 180, 360, 720, 1440],
-  "random_seeds": {"scenario_selection": 340401, "fault_injection": 340402, "stale_responses": 340403},
-  "selection": {"reuse_stage04c_scenarios": 32, "target_directions": {"LONG": 16, "SHORT": 16}, "selection_rule": "Reuse prior deterministic scenario IDs, censor incomplete windows before outcomes; outage starts chosen only from information available at start; no selection by later PnL."},
-  "outage_start_conditions": ["BEFORE_ENTRY_SUBMISSION", "AFTER_SUBMISSION_BEFORE_ACK", "AFTER_PARTIAL_ENTRY_FILL", "AFTER_FULL_ENTRY_BEFORE_PROTECTION", "AFTER_EXCHANGE_PROTECTION_BEFORE_ACK", "CONFIRMED_PROTECTED_POSITION", "NEAR_SL", "NEAR_TP", "PARTIAL_PROTECTIVE_EXECUTION", "PROTECTION_REPLACEMENT", "MANAGEMENT_REDUCTION", "FUNDING_SETTLEMENT", "BEFORE_POSITION_CLOSURE"],
-  "observation": {"must_cover_entire_outage_and_reconciliation": true, "forced_close_at_12h": false, "cap_at_2020_boundary": true, "censor_incomplete_window": true},
-  "experiments": {"A": {"name": "NO_DISCRETIONARY_MANAGEMENT", "acceptance": "Connected and disconnected outcomes economically equivalent under the same market path and accepted protection."}, "B": {"name": "FROZEN_DETERMINISTIC_MANAGEMENT_CONTROLLER", "acceptance": "Measure missed-management economic effect; equivalence is not required."}},
-  "restart_reconciliation": {"client_snapshot": "serialize and restore actual client state; exchange state remains separate", "reconcile_fields": ["position_identity", "position_quantity", "accepted_orders", "execution_history", "funding_settlements", "pending_requests"], "new_entries_blocked_until_resolved": true, "repeat_reconnect_idempotent": true},
-  "stale_ai_response_delays_seconds": [5, 30, 120, 900],
-  "funding": {"identity": "stable historical funding settlement timestamp/ID, distinct from market-message identity", "historical_coverage": "measure only settlements occurring while eligible exposure exists; report zero as absent, never infer from unit tests"},
-  "liquidity": {"proxy": "frozen prior-completed futures-volume proxy liquidity_reference_futures_volume", "client_and_exchange_events": "use only prior completed volume available at event time; never use current/future execution-minute volume", "limitation": "traded volume is not order-book liquidity"},
-  "negative_controls": ["DUPLICATE_EXECUTION", "DUPLICATE_FUNDING", "FALSE_PROTECTION_CONFIRMATION", "EXTERNAL_CAPITAL_INJECTION", "PROTECTIVE_OVEREXECUTION", "UNINTENDED_REVERSAL", "STALE_MANAGEMENT_COMMAND", "MISSING_EXECUTION_IDENTITY", "CORRUPTED_SNAPSHOT", "UNRESOLVED_RECONNECT"],
-  "forbidden": ["2021 RUN2", "OOS", "model training", "real exchange requests", "live trading", "new exchange historical downloads", "profit-based outage schedule optimization"]
+  "specification_revision": "Exact outage start, end, and Experiment B controller frozen before new economic outcome calculation.",
+  "stage": "04E-CONNECTIVITY-AND-EXECUTION-RESILIENCE",
+  "stale_ai_response_delays_seconds": [
+    5,
+    30,
+    120,
+    900
+  ],
+  "status": "FROZEN_BEFORE_NEW_ECONOMIC_OUTCOMES"
 }
