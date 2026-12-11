@@ -1,0 +1,197 @@
+{
+  "schema_version": "stage04e_manifest_v3",
+  "stage": "04E-CONNECTIVITY-AND-EXECUTION-RESILIENCE",
+  "implementation_head": "ed1c3d799a27992a09899e742c0594664a94a00c",
+  "spec_sha256": "468648de2a2dc31da9c9e9d22e43bd76782cfc936c733a4398fff1bef514b50f",
+  "market_sha256": "482a45e7aeea1ea186b2cde67607e00f2d311602dcd8e14a95cbb9d2adca91c9",
+  "funding_sha256": "d40566ab8331ef9756d08a6c1ed67f880da02550b226c8e18083f4b9d46e8654",
+  "eligible_scenarios": 0,
+  "eligible_long": 0,
+  "eligible_short": 0,
+  "scenario_count": 32,
+  "exclusions": [
+    {
+      "scenario_id": "hist04c-long-00",
+      "reason": "position_closed_before_outage"
+    },
+    {
+      "scenario_id": "hist04c-long-01",
+      "reason": "position_closed_before_outage"
+    },
+    {
+      "scenario_id": "hist04c-long-02",
+      "reason": "position_closed_before_outage"
+    },
+    {
+      "scenario_id": "hist04c-long-03",
+      "reason": "position_closed_before_outage"
+    },
+    {
+      "scenario_id": "hist04c-long-04",
+      "reason": "position_closed_before_outage"
+    },
+    {
+      "scenario_id": "hist04c-long-05",
+      "reason": "position_closed_before_outage"
+    },
+    {
+      "scenario_id": "hist04c-long-06",
+      "reason": "position_closed_before_outage"
+    },
+    {
+      "scenario_id": "hist04c-long-07",
+      "reason": "position_closed_before_outage"
+    },
+    {
+      "scenario_id": "hist04c-long-08",
+      "reason": "position_closed_before_outage"
+    },
+    {
+      "scenario_id": "hist04c-long-09",
+      "reason": "position_closed_before_outage"
+    },
+    {
+      "scenario_id": "hist04c-long-10",
+      "reason": "position_closed_before_outage"
+    },
+    {
+      "scenario_id": "hist04c-long-11",
+      "reason": "position_closed_before_outage"
+    },
+    {
+      "scenario_id": "hist04c-long-12",
+      "reason": "position_closed_before_outage"
+    },
+    {
+      "scenario_id": "hist04c-long-13",
+      "reason": "position_closed_before_outage"
+    },
+    {
+      "scenario_id": "hist04c-long-14",
+      "reason": "position_closed_before_outage"
+    },
+    {
+      "scenario_id": "hist04c-long-15",
+      "reason": "position_closed_before_outage"
+    },
+    {
+      "scenario_id": "hist04c-short-00",
+      "reason": "position_closed_before_outage"
+    },
+    {
+      "scenario_id": "hist04c-short-01",
+      "reason": "position_closed_before_outage"
+    },
+    {
+      "scenario_id": "hist04c-short-02",
+      "reason": "position_closed_before_outage"
+    },
+    {
+      "scenario_id": "hist04c-short-03",
+      "reason": "position_closed_before_outage"
+    },
+    {
+      "scenario_id": "hist04c-short-04",
+      "reason": "position_closed_before_outage"
+    },
+    {
+      "scenario_id": "hist04c-short-05",
+      "reason": "position_closed_before_outage"
+    },
+    {
+      "scenario_id": "hist04c-short-06",
+      "reason": "position_closed_before_outage"
+    },
+    {
+      "scenario_id": "hist04c-short-07",
+      "reason": "position_closed_before_outage"
+    },
+    {
+      "scenario_id": "hist04c-short-08",
+      "reason": "position_closed_before_outage"
+    },
+    {
+      "scenario_id": "hist04c-short-09",
+      "reason": "position_closed_before_outage"
+    },
+    {
+      "scenario_id": "hist04c-short-10",
+      "reason": "position_closed_before_outage"
+    },
+    {
+      "scenario_id": "hist04c-short-11",
+      "reason": "position_closed_before_outage"
+    },
+    {
+      "scenario_id": "hist04c-short-12",
+      "reason": "position_closed_before_outage"
+    },
+    {
+      "scenario_id": "hist04c-short-13",
+      "reason": "position_closed_before_outage"
+    },
+    {
+      "scenario_id": "hist04c-short-14",
+      "reason": "position_closed_before_outage"
+    },
+    {
+      "scenario_id": "hist04c-short-15",
+      "reason": "position_closed_before_outage"
+    }
+  ],
+  "historical_branch_outcomes": 0,
+  "historical_outage_branches": 0,
+  "experiment_A_equivalence": "NOT_EVALUATED",
+  "experiment_A_comparison_rows": 0,
+  "experiment_A_mismatches": "NOT_EVALUATED",
+  "duration_counts": {
+    "5": "NOT_EVALUATED",
+    "15": "NOT_EVALUATED",
+    "60": "NOT_EVALUATED",
+    "180": "NOT_EVALUATED",
+    "360": "NOT_EVALUATED",
+    "720": "NOT_EVALUATED",
+    "1440": "NOT_EVALUATED"
+  },
+  "stop_while_disconnected": "NOT_EVALUATED",
+  "tp_while_disconnected": "NOT_EVALUATED",
+  "historical_funding_settlements_with_exposure": "NOT_EVALUATED",
+  "accounting_failure_count": "NOT_EVALUATED",
+  "false_protection_confirmation_count": "NOT_EVALUATED",
+  "confirmation_trace_violation_count": "NOT_EVALUATED",
+  "execution_trace_rows": 0,
+  "confirmation_trace_rows": 0,
+  "runtime_seconds": 4.29548603692092,
+  "peak_rss_kb": 778940,
+  "data_rows": 525734,
+  "funding_rows_2020": 1098,
+  "historical_status": "NO_ELIGIBLE_SCENARIOS_AT_FROZEN_OUTAGE_START",
+  "limitations": [
+    "All 32 prior cases exited before the fixed +30-minute outage start; no historical branches are inferred.",
+    "Controlled outage/fault matrix remains separate and is not certified by this historical runner.",
+    "Futures volume proxy is not order-book liquidity."
+  ],
+  "forbidden_access": {
+    "oos": 0,
+    "run2_2021": 0,
+    "model_training": 0,
+    "real_exchange_requests": 0,
+    "live_trading": false
+  },
+  "artifact_sha256": {
+    "connectivity_stress_spec_v3.json": "468648de2a2dc31da9c9e9d22e43bd76782cfc936c733a4398fff1bef514b50f",
+    "funding_coverage_v3.json": "7eb86beb458cc7a8e836ee81661cb851bf8f4f1589c25c8ebebb06ae0dfa7ed3",
+    "negative_controls_v3.json": "73d2f4a8069ca1c819a1551e193396e6532fa0a2fd6ebca9e0b089e101c5be9f",
+    "outage_economic_comparison_v3.csv": "8aa309c5ed676a7eee028172874d08d093f9ea847a0eaba202973b5add874850",
+    "outage_execution_trace_v3.parquet": "2f33328adea411c7ac477fe8df436fbf1716812f8ca9bcaa4e5e9edebd025390",
+    "outage_historical_outcomes_v3.parquet": "b9c045e608cbee33201ab634c0ca59a8a5d012bbc277b86d4acc153c11cc67c0",
+    "outage_safety_ledger_v3.parquet": "de35822febfcd4402ba6a2e3ce813e39d7989f7d1753b6d6c37634c9a8c5dcf5",
+    "outage_scenario_matrix_v3.csv": "0ad9d6d447d50795d456f739c755250616e65cd96855503433b615f9535ed35b",
+    "preflight_exclusions.json": "e8424968d79f0674da74c5dfac73d5b4a06a17b648bfbf0dcead61b2f7b81eb8",
+    "process_restart_parity_v3.json": "cb0f21fe6fc6154557fb2d9f9c1a0301c27f437e5a2af9d98ab461e95c17c07f",
+    "protection_confirmation_trace_v3.parquet": "ccd35fcdaaa83c828afb691288918bf1a444ee48285305afa1c8482e5d0e6644",
+    "reconnect_results_v3.json": "1967eef62ff7a03813fd877c3349abf28030973673e2cdfe0023d743956f12cb",
+    "runner.log": "4a551ab944c958faff4bb700d404df67399fa738d1ad4f3c948e2337fd1b6453",
+    "stale_response_tests_v3.json": "8fbbc42ddd81ae51e6c140a047be39eb64857482e425172d5e8534863d365f69"
+  }
+}
