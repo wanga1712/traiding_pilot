@@ -250,11 +250,11 @@ class ExchangeSimulator:
         orders=[o for o in self.orders.values() if o.position_id==self.position_id and o.order_type in {"STOP_LOSS","TAKE_PROFIT"}]
         known=[self.client_known.get(o.order_id, OrderStatus.UNKNOWN.value) for o in orders]
         if any(v==OrderStatus.REJECTED.value for v in known): return "REJECTED"
-        accepted=[o for o,v in zip(orders,known) if v==OrderStatus.ACCEPTED.value]
+        accepted=[o for o,v in zip(orders,known) if v in {OrderStatus.ACCEPTED.value,OrderStatus.TRIGGERED.value,OrderStatus.PARTIALLY_FILLED.value}]
         if any(v in {OrderStatus.UNKNOWN.value,OrderStatus.PENDING_SUBMISSION.value,OrderStatus.SUBMITTED.value} for v in known): return "UNKNOWN"
         required={"STOP_LOSS","TAKE_PROFIT"}
         if {o.order_type for o in accepted} != required: return "UNKNOWN"
-        if any(abs(o.quantity-self.client_known_position_qty)>1e-10 for o in accepted): return "UNKNOWN"
+        if any(abs(float(o.remaining_quantity or 0.0)-self.client_known_position_qty)>1e-10 for o in accepted): return "UNKNOWN"
         return "CONFIRMED"
     @property
     def position_id(self):
@@ -358,11 +358,11 @@ class ExchangeSimulator:
         if not reconciliation_ok: return False
         exchange_qty=0.0 if self.position is None else float(self.position.quantity)
         position_id=self.position_id
-        accepted=[o for o in self.exchange_orders.values() if o.order_status==OrderStatus.ACCEPTED.value and o.position_id==position_id]
+        accepted=[o for o in self.exchange_orders.values() if o.order_status in {OrderStatus.ACCEPTED.value,OrderStatus.TRIGGERED.value,OrderStatus.PARTIALLY_FILLED.value} and o.position_id==position_id]
         pending=[o for o in self.orders.values() if o.order_status in {OrderStatus.PENDING_SUBMISSION.value,OrderStatus.SUBMITTED.value,OrderStatus.UNKNOWN.value}]
         if exchange_qty > 1e-12:
             types={o.order_type for o in accepted}
-            if types != {"STOP_LOSS","TAKE_PROFIT"} or any(abs(o.quantity-exchange_qty)>1e-10 for o in accepted):
+            if types != {"STOP_LOSS","TAKE_PROFIT"} or any(abs(float(o.remaining_quantity or 0.0)-exchange_qty)>1e-10 for o in accepted):
                 self._event(at,"RECONCILIATION_MISMATCH",exchange_qty=exchange_qty,reason="POSITION_OR_PROTECTION")
                 self.position_reconciliation_state="UNRESOLVED"; return False
         elif accepted:
@@ -372,6 +372,7 @@ class ExchangeSimulator:
         if pending:
             self._event(at,"RECONCILIATION_MISMATCH",reason="PENDING_REQUESTS",order_ids=[o.order_id for o in pending])
             self.position_reconciliation_state="UNRESOLVED"; return False
+        self.orders=copy.deepcopy(self.exchange_orders)
         self.client_known={oid:o.order_status for oid,o in self.exchange_orders.items()}
         self.client_known_position_qty=exchange_qty
         self.client_known_position_id=self.position_id
@@ -467,10 +468,13 @@ class ExchangeSimulator:
         if liq_touched and triggered:
             self.ambiguous_count+=1; self._event(t,"AMBIGUOUS_LIQUIDATION_PROTECTION",primary="LIQUIDATION_FIRST")
         if liq_touched:
+            liquidated_position_id=self.position_id
             trade=self.account.futures.liquidate("PRIMARY",time=t,liquidation_price=liq,liquidation_fee_rate=0.0005)
-            self.account.trades.append(trade); self.liquidation_count+=1; self._cancel_siblings(t)
-            liq_execution_id=self._allocate_execution_id("LIQUIDATION_EXECUTED",t,self.position_id,trade["quantity"],trade["exit_fill"])
-            self._event(t,"LIQUIDATION_EXECUTED",execution_id=liq_execution_id,position_id=self.position_id,requested_quantity=trade["quantity"],accepted_quantity=trade["quantity"],executed_quantity=trade["quantity"],quantity=trade["quantity"],execution_price=trade["exit_fill"],fee=trade["exit_fee"],loss=max(0,-trade["net_pnl"]),expected_capital_delta=max(0.0,float(trade["margin"])+float(trade["gross_pnl"])-float(trade["exit_fee"]))-float(trade["margin"]),capital_movement_type="LIQUIDATION_WITH_ISOLATED_DEFICIT" if trade.get("isolated_deficit",0)>0 else "LIQUIDATION_REALIZED_PNL"); return trade
+            self.account.trades.append(trade); self.liquidation_count+=1
+            liq_execution_id=self._allocate_execution_id("LIQUIDATION_EXECUTED",t,liquidated_position_id,trade["quantity"],trade["exit_fill"])
+            self._event(t,"LIQUIDATION_EXECUTED",execution_id=liq_execution_id,position_id=liquidated_position_id,requested_quantity=trade["quantity"],accepted_quantity=trade["quantity"],executed_quantity=trade["quantity"],quantity=trade["quantity"],execution_price=trade["exit_fill"],fee=trade["exit_fee"],loss=max(0,-trade["net_pnl"]),expected_capital_delta=max(0.0,float(trade["margin"])+float(trade["gross_pnl"])-float(trade["exit_fee"]))-float(trade["margin"]),capital_movement_type="LIQUIDATION_WITH_ISOLATED_DEFICIT" if trade.get("isolated_deficit",0)>0 else "LIQUIDATION_REALIZED_PNL")
+            self._cancel_siblings(t)
+            return trade
         sl=[x for x in triggered if x[0].order_type=="STOP_LOSS"]; tp=[x for x in triggered if x[0].order_type=="TAKE_PROFIT"]
         if sl and tp:
             self.ambiguous_count+=1; self._event(t,"AMBIGUOUS_INTRABAR",primary="STOP_LOSS_FIRST",alternatives=["STOP_LOSS","TAKE_PROFIT"])
