@@ -21,7 +21,10 @@ def make_request(exchange,at):
 def validate_request(exchange,request,at):
     t=pd.Timestamp(at)
     if t<pd.Timestamp(request.requested_at) or t>pd.Timestamp(request.expires_at):return 'EXPIRED_RESPONSE'
-    if t-pd.Timestamp(request.market_data_at)>pd.Timedelta(minutes=2):return 'STALE_MARKET_OBSERVATION'
+    observation=pd.Timestamp(request.market_data_at)
+    if observation>t:return 'FUTURE_MARKET_OBSERVATION'
+    if t-observation>pd.Timedelta(minutes=2):return 'STALE_MARKET_OBSERVATION'
+    if not exchange.model_enabled:return 'MODEL_DISABLED'
     if exchange.position is None:return 'CLOSED_POSITION'
     if exchange.position_id!=request.position_id:return 'PREVIOUS_POSITION'
     if exchange.trade_plan is None or exchange.trade_plan.plan_id!=request.plan_id:return 'PREVIOUS_PLAN'

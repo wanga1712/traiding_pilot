@@ -175,7 +175,20 @@ class DynamicManagementController:
             rows.append({"action":a,"feasible":feasible,"reason":reason,**params})
         return rows
 
-    def apply(self, action: str, *, at, futures_price: float, liquidity_quantity: float | None=None, candidate_stop_loss: float | None=None, candidate_take_profit: float | None=None, market_data_at=None, mark_price: float | None=None, expected_position_id: str | None=None, recovery_authorized: bool=False) -> dict[str, Any]:
+    def submit_request(self, request, *, at, futures_price: float, mark_price: float | None=None, liquidity_quantity: float | None=None):
+        """Canonical submission boundary for delayed discretionary client requests."""
+        return self.apply(request.action,at=at,futures_price=futures_price,mark_price=mark_price,
+                          liquidity_quantity=liquidity_quantity,market_data_at=request.market_data_at,
+                          expected_position_id=request.position_id,request=request)
+
+    def apply(self, action: str, *, at, futures_price: float, liquidity_quantity: float | None=None, candidate_stop_loss: float | None=None, candidate_take_profit: float | None=None, market_data_at=None, mark_price: float | None=None, expected_position_id: str | None=None, recovery_authorized: bool=False, request=None) -> dict[str, Any]:
+        if request is not None and not recovery_authorized:
+            from .stale_requests import validate_request
+            reason=validate_request(self.exchange,request,at)
+            if reason!="VALID": raise ValueError(f"management request rejected: {reason}")
+            if action!=request.action: raise ValueError("management action differs from request")
+            if expected_position_id!=request.position_id or pd.Timestamp(market_data_at)!=pd.Timestamp(request.market_data_at):
+                raise ValueError("submission context differs from request")
         if action not in ACTIONS: raise ValueError("unsupported management action")
         if action!="HOLD":
             if not self.exchange.model_enabled and not recovery_authorized: raise RuntimeError("model decision engine disabled")

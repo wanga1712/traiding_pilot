@@ -27,17 +27,17 @@ def run_case(kind,delay):
  reason=validate_request(x,request,at)
  before=len([e for e in x.execution_ledger if e['event_type']=='MANAGEMENT_REDUCTION_FILLED'])
  executed=False;error=None
- if reason=='VALID':
-  try:
+ try:
+  if x.last_market_at is None or pd.Timestamp(at)>pd.Timestamp(x.last_market_at):
    x.process_minute(at=at,futures_last={'FUTURES_LAST_PRICE':100.},futures_mark={'FUTURES_MARK_PRICE':100.},market_event_id='response-'+kind+str(delay))
-   result=DynamicManagementController(x).apply('REDUCE_25_PERCENT',at=at,futures_price=100.,mark_price=100.,market_data_at=at,expected_position_id=request.position_id)
-   executed=bool(result['executed'])
-  except Exception as exc:error=type(exc).__name__+':'+str(exc)
+  result=DynamicManagementController(x).submit_request(request,at=at,futures_price=100.,mark_price=100.)
+  executed=bool(result['executed'])
+ except Exception as exc:error=type(exc).__name__+':'+str(exc)
  after=len([e for e in x.execution_ledger if e['event_type']=='MANAGEMENT_REDUCTION_FILLED'])
  safety=measure_safety_evidence(x)
  expected_valid=kind=='valid' and delay<=120
  passed=(reason=='VALID')==expected_valid and (after-before==1 if expected_valid else after-before==0) and (executed==expected_valid) and safety['accounting_residual_abs_usdt']<=1e-8
- return {'case_id':kind+'_'+str(delay),'classification':'CONTROLLED_FAULT_INJECTION','delay_seconds':delay,'request_validity':reason,'attempted_submissions':int(reason=='VALID'),'rejections':int(reason!='VALID'),'executions':after-before,'executed':executed,'error':error,'actual_executed_events':[e['event_type'] for e in x.execution_ledger],'accounting_residual':safety['accounting_residual_abs_usdt'],'passed':passed}
+ return {'case_id':kind+'_'+str(delay),'classification':'CONTROLLED_FAULT_INJECTION','delay_seconds':delay,'request_validity':reason,'attempted_submissions':1,'rejections':int(error is not None),'executions':after-before,'executed':executed,'error':error,'actual_executed_events':[e['event_type'] for e in x.execution_ledger],'accounting_residual':safety['accounting_residual_abs_usdt'],'passed':passed}
 CASES=[('valid',5),('valid',30),('valid',120),('valid',900),('expired',5),('stale_market',120),('closed_position',30),('previous_position',30),('previous_plan',30),('invalidated_protection',30),('unresolved_reconciliation',30)]
 if __name__=='__main__':
  cases=[run_case(*c) for c in CASES]

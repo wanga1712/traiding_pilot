@@ -78,9 +78,23 @@ def verify_protection_reconciliation(sim):
     # assertion independently of exchange state, then compare it to exchange
     # truth. This catches wrong client quantities and stale order identities.
     current_assertion=bool(connected and reconciled and client_pid and client_qty>1e-12 and client_active)
+    def order_record(order, status):
+        return {"position_id":order.position_id,"order_id":order.order_id,
+                "order_type":order.order_type,"trigger_price":float(order.trigger_price),
+                "remaining_quantity":float(order.remaining_quantity if order.remaining_quantity is not None else order.quantity),
+                "order_status":status}
+    client_order_records=sorted((order_record(o,known.get(o.order_id)) for o in client_active),key=lambda r:r["order_id"])
+    exchange_order_records=sorted((order_record(o,o.order_status) for o in exchange if o.order_type in kinds),key=lambda r:r["order_id"])
+    order_identity_match=(len(client_order_records)==len(exchange_order_records) and
+                          all(c["position_id"]==e["position_id"] and c["order_id"]==e["order_id"] and
+                              c["order_type"]==e["order_type"] and
+                              abs(c["trigger_price"]-e["trigger_price"])<=1e-10 and
+                              abs(c["remaining_quantity"]-e["remaining_quantity"])<=1e-10 and
+                              c["order_status"]==e["order_status"]
+                              for c,e in zip(client_order_records,exchange_order_records)))
     false_confirmed=bool(current_assertion and (
         not client_claim or exchange_pid!=client_pid
-        or abs(exchange_qty-client_qty)>1e-10 or not exchange_protected
+        or abs(exchange_qty-client_qty)>1e-10 or not exchange_protected or not order_identity_match
     ))
     current_claim=bool(current_assertion and client_claim and not false_confirmed)
     state_freshness="CURRENT" if connected and reconciled else "STALE_LAST_KNOWN" if client_pid or client_qty else "NO_CLIENT_STATE"
@@ -90,4 +104,4 @@ def verify_protection_reconciliation(sim):
     elif current_claim and not false_confirmed: client_state="CONFIRMED"
     elif not client_pid and client_qty<=1e-12: client_state="NO_OPEN_POSITION"
     else: client_state="UNKNOWN"
-    return {"exchange_protected":exchange_protected,"client_state":client_state,"client_confirmed":current_claim,"client_current_confirmation_claim":current_assertion,"false_confirmation":false_confirmed,"last_known_client_state":{"position_id":client_pid,"quantity":client_qty,"orders":{k:client_remaining[k] for k in kinds}},"actual_exchange_state":{"position_id":exchange_pid,"quantity":exchange_qty,"orders":exchange_remaining,"protected":exchange_protected},"acknowledgment_timestamp":ack,"state_freshness":state_freshness,"position_id":exchange_pid,"exchange_position_quantity":exchange_qty,"client_position_quantity":client_qty,"accepted_protective_remaining":exchange_remaining,"client_order_count":len(client_orders)}
+    return {"exchange_protected":exchange_protected,"client_state":client_state,"client_confirmed":current_claim,"client_current_confirmation_claim":current_assertion,"false_confirmation":false_confirmed,"last_known_client_state":{"position_id":client_pid,"quantity":client_qty,"orders":{k:client_remaining[k] for k in kinds},"order_details":client_order_records},"actual_exchange_state":{"position_id":exchange_pid,"quantity":exchange_qty,"orders":exchange_remaining,"order_details":exchange_order_records,"protected":exchange_protected},"acknowledgment_timestamp":ack,"state_freshness":state_freshness,"position_id":exchange_pid,"exchange_position_quantity":exchange_qty,"client_position_quantity":client_qty,"accepted_protective_remaining":exchange_remaining,"client_order_count":len(client_orders)}
