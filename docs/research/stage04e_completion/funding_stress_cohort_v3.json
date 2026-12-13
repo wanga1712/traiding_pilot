@@ -1,0 +1,153 @@
+{
+  "classification": "ADDITIONAL_HISTORICAL_STRESS_COHORT",
+  "selection_rule": "first 24 every 45th 2020 scheduled funding row; enter one minute before settlement; alternate LONG SHORT; no future outcome filter",
+  "source_events": 1098,
+  "market_sha256": "482a45e7aeea1ea186b2cde67607e00f2d311602dcd8e14a95cbb9d2adca91c9",
+  "funding_sha256": "d40566ab8331ef9756d08a6c1ed67f880da02550b226c8e18083f4b9d46e8654",
+  "selected": [
+    {
+      "funding_time": "2020-01-16T00:00:00+00:00",
+      "funding_rate": 0.00017165,
+      "side": "LONG",
+      "entry_at": "2020-01-15T23:59:00+00:00"
+    },
+    {
+      "funding_time": "2020-01-31T00:00:00+00:00",
+      "funding_rate": 0.00082589,
+      "side": "SHORT",
+      "entry_at": "2020-01-30T23:59:00+00:00"
+    },
+    {
+      "funding_time": "2020-02-15T00:00:00+00:00",
+      "funding_rate": 0.00084363,
+      "side": "LONG",
+      "entry_at": "2020-02-14T23:59:00+00:00"
+    },
+    {
+      "funding_time": "2020-03-01T00:00:00+00:00",
+      "funding_rate": 0.00032216,
+      "side": "SHORT",
+      "entry_at": "2020-02-29T23:59:00+00:00"
+    },
+    {
+      "funding_time": "2020-03-16T00:00:00+00:00",
+      "funding_rate": 0.0001,
+      "side": "LONG",
+      "entry_at": "2020-03-15T23:59:00+00:00"
+    },
+    {
+      "funding_time": "2020-03-31T00:00:00+00:00",
+      "funding_rate": 0.0001,
+      "side": "SHORT",
+      "entry_at": "2020-03-30T23:59:00+00:00"
+    },
+    {
+      "funding_time": "2020-04-15T00:00:00+00:00",
+      "funding_rate": 0.0001,
+      "side": "LONG",
+      "entry_at": "2020-04-14T23:59:00+00:00"
+    },
+    {
+      "funding_time": "2020-04-30T00:00:00+00:00",
+      "funding_rate": 0.0001,
+      "side": "SHORT",
+      "entry_at": "2020-04-29T23:59:00+00:00"
+    },
+    {
+      "funding_time": "2020-05-15T00:00:00+00:00",
+      "funding_rate": 4.486e-05,
+      "side": "LONG",
+      "entry_at": "2020-05-14T23:59:00+00:00"
+    },
+    {
+      "funding_time": "2020-05-30T00:00:00+00:00",
+      "funding_rate": 0.0001,
+      "side": "SHORT",
+      "entry_at": "2020-05-29T23:59:00+00:00"
+    },
+    {
+      "funding_time": "2020-06-14T00:00:00.007000+00:00",
+      "funding_rate": 0.0001,
+      "side": "LONG",
+      "entry_at": "2020-06-13T23:59:00.007000+00:00"
+    },
+    {
+      "funding_time": "2020-06-29T00:00:00+00:00",
+      "funding_rate": 0.0001,
+      "side": "SHORT",
+      "entry_at": "2020-06-28T23:59:00+00:00"
+    },
+    {
+      "funding_time": "2020-07-14T00:00:00.001000+00:00",
+      "funding_rate": 0.0001,
+      "side": "LONG",
+      "entry_at": "2020-07-13T23:59:00.001000+00:00"
+    },
+    {
+      "funding_time": "2020-07-29T00:00:00+00:00",
+      "funding_rate": 0.00086449,
+      "side": "SHORT",
+      "entry_at": "2020-07-28T23:59:00+00:00"
+    },
+    {
+      "funding_time": "2020-08-13T00:00:00.002000+00:00",
+      "funding_rate": 0.00031747,
+      "side": "LONG",
+      "entry_at": "2020-08-12T23:59:00.002000+00:00"
+    },
+    {
+      "funding_time": "2020-08-28T00:00:00+00:00",
+      "funding_rate": 0.0001,
+      "side": "SHORT",
+      "entry_at": "2020-08-27T23:59:00+00:00"
+    },
+    {
+      "funding_time": "2020-09-12T00:00:00.008000+00:00",
+      "funding_rate": 0.0001,
+      "side": "LONG",
+      "entry_at": "2020-09-11T23:59:00.008000+00:00"
+    },
+    {
+      "funding_time": "2020-09-27T00:00:00+00:00",
+      "funding_rate": 0.0001,
+      "side": "SHORT",
+      "entry_at": "2020-09-26T23:59:00+00:00"
+    },
+    {
+      "funding_time": "2020-10-12T00:00:00.001000+00:00",
+      "funding_rate": 0.0001,
+      "side": "LONG",
+      "entry_at": "2020-10-11T23:59:00.001000+00:00"
+    },
+    {
+      "funding_time": "2020-10-27T00:00:00+00:00",
+      "funding_rate": 0.0001,
+      "side": "SHORT",
+      "entry_at": "2020-10-26T23:59:00+00:00"
+    },
+    {
+      "funding_time": "2020-11-11T00:00:00+00:00",
+      "funding_rate": 0.00043021,
+      "side": "LONG",
+      "entry_at": "2020-11-10T23:59:00+00:00"
+    },
+    {
+      "funding_time": "2020-11-26T00:00:00.012000+00:00",
+      "funding_rate": 0.00048837,
+      "side": "SHORT",
+      "entry_at": "2020-11-25T23:59:00.012000+00:00"
+    },
+    {
+      "funding_time": "2020-12-11T00:00:00+00:00",
+      "funding_rate": 0.00017393,
+      "side": "LONG",
+      "entry_at": "2020-12-10T23:59:00+00:00"
+    },
+    {
+      "funding_time": "2020-12-26T00:00:00.009000+00:00",
+      "funding_rate": 0.0001,
+      "side": "SHORT",
+      "entry_at": "2020-12-25T23:59:00.009000+00:00"
+    }
+  ]
+}
