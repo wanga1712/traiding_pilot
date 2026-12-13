@@ -32,10 +32,12 @@ if __name__=='__main__':
     rows=[]
     for i,c in enumerate(selected):
         t=pd.Timestamp(c['funding_time']); entry=pd.Timestamp(c['entry_at']); decision=entry
-        if entry not in m.index or entry-pd.Timedelta(minutes=1) not in m.index: continue
+        if entry not in m.index or entry-pd.Timedelta(minutes=1) not in m.index:
+            rows.append({'case_id':i,'status':'CENSORED_SOURCE_WINDOW','funding_time':t.isoformat()});continue
         prior=m.loc[entry-pd.Timedelta(minutes=1)]; er=m.loc[entry]
         hist=m.loc[m.index<decision].tail(60)
-        if len(hist)<60: continue
+        if len(hist)<60:
+            rows.append({'case_id':i,'status':'CENSORED_INSUFFICIENT_HISTORY','funding_time':t.isoformat()});continue
         prev=hist.futures_close.shift(1)
         tr=pd.concat([hist.futures_high-hist.futures_low,(hist.futures_high-prev).abs(),(hist.futures_low-prev).abs()],axis=1).max(axis=1)
         atr=float(tr.mean()); side=1 if c['side']=='LONG' else -1
