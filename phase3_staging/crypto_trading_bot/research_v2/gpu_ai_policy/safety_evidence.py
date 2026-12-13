@@ -3,8 +3,10 @@ from collections import Counter
 
 def measure_safety_evidence(sim):
     rows=list(sim.execution_ledger)
-    executions=[r for r in rows if r.get("execution_id") and (r.get("executed_quantity", 0) or r.get("event_type") in {"PROTECTIVE_ORDER_FILLED","MANAGEMENT_REDUCTION_FILLED","LIQUIDATION_EXECUTED","ENTRY_FILLED","ENTRY_PARTIALLY_FILLED"})]
-    counts=Counter(r["execution_id"] for r in executions)
+    economic_types={"PROTECTIVE_ORDER_FILLED","MANAGEMENT_REDUCTION_FILLED","LIQUIDATION_EXECUTED","ENTRY_FILLED","ENTRY_PARTIALLY_FILLED"}
+    executions=[r for r in rows if r.get("event_type") in economic_types]
+    missing_identity=sum(not isinstance(r.get("execution_id"),str) or not r.get("execution_id").strip() for r in executions)
+    counts=Counter(r["execution_id"] for r in executions if r.get("execution_id"))
     reversal=sum(1 for r in rows if r.get("position_side_before") not in (None,"FLAT") and r.get("position_side_after") not in (None,"FLAT",r.get("position_side_before")))
     overexec=0
     totals=Counter()
@@ -27,6 +29,7 @@ def measure_safety_evidence(sim):
     actual=float(measure()) if callable(measure) else None
     unjournaled=actual is not None and latest is not None and abs(actual-latest)>tol
     unexplained=len(residual_rows)+(1 if unjournaled else 0)
+    max_residual=max([abs(float(r["capital_delta_residual"])) for r in rows if r.get("capital_delta_residual") is not None]+([abs(actual-latest)] if actual is not None and latest is not None else [0.0]))
     positive_residual=sum(float(r.get("capital_delta_residual",0.0))>tol for r in residual_rows)
     risk=sum(1 for r in rows if r.get("planned_downside_before") is not None and r.get("planned_downside_after") is not None and float(r["planned_downside_after"])>float(r["planned_downside_before"])+1e-10)
     duplicate=sum(n-1 for n in counts.values() if n>1)
@@ -45,7 +48,7 @@ def measure_safety_evidence(sim):
     has_positions=any(r.get("position_side_before") is not None and r.get("position_side_after") is not None for r in rows)
     has_executions=bool(executions)
     external_count=(len(capital)+positive_residual+(1 if unjournaled and actual>latest else 0)) if has_capital else (len(capital) if capital else "NOT_EVALUATED")
-    return {"position_reversal_count":reversal if has_positions else "NOT_EVALUATED","protective_overexecution_count":overexec if has_order else "NOT_EVALUATED","duplicate_execution_count":duplicate if has_executions else "NOT_EVALUATED","external_recapitalization_count":external_count,"unexplained_capital_delta_count":unexplained if has_capital else "NOT_EVALUATED","capital_ledger_coverage":"PASS" if has_capital and not unexplained else "FAIL" if has_capital else "NOT_EVALUATED","invalid_risk_increase_count":risk if has_risk else "NOT_EVALUATED","failed_replacement_count":replacements if any("REPLACEMENT" in str(r.get("event_type","")) for r in rows) else "NOT_EVALUATED","duplicate_funding_count":duplicate_funding,"false_protection_confirmations":false_confirmations,"protection_reconciliation":protection_check,"protection_gap_seconds":gap if gap is not None else "NOT_EVALUATED","funding_delivery_repeats":int(getattr(sim,"duplicate_funding_delivery_count",0)),"measurement_source":"mutation_boundary_ledger_plus_live_account_reconciliation","ledger_rows":len(rows)}
+    return {"position_reversal_count":reversal if has_positions else "NOT_EVALUATED","protective_overexecution_count":overexec if has_order else "NOT_EVALUATED","duplicate_execution_count":duplicate if has_executions else "NOT_EVALUATED","missing_execution_identity_count":missing_identity,"accounting_residual_abs_usdt":max_residual if has_capital else "NOT_EVALUATED","external_recapitalization_count":external_count,"unexplained_capital_delta_count":unexplained if has_capital else "NOT_EVALUATED","capital_ledger_coverage":"PASS" if has_capital and not unexplained else "FAIL" if has_capital else "NOT_EVALUATED","invalid_risk_increase_count":risk if has_risk else "NOT_EVALUATED","failed_replacement_count":replacements if any("REPLACEMENT" in str(r.get("event_type","")) for r in rows) else "NOT_EVALUATED","duplicate_funding_count":duplicate_funding,"false_protection_confirmations":false_confirmations,"protection_reconciliation":protection_check,"protection_gap_seconds":gap if gap is not None else "NOT_EVALUATED","funding_delivery_repeats":int(getattr(sim,"duplicate_funding_delivery_count",0)),"measurement_source":"mutation_boundary_ledger_plus_live_account_reconciliation","ledger_rows":len(rows)}
 
 
 def verify_protection_reconciliation(sim):

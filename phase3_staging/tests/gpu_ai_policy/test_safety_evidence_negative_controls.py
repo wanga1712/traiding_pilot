@@ -38,6 +38,13 @@ def test_distinct_partial_fills_of_same_order_are_not_duplicates():
     rows=[row("PROTECTIVE_ORDER_FILLED",execution_id="fill-1",exchange_order_id="sl-1",executed_quantity=.4), row("PROTECTIVE_ORDER_FILLED",execution_id="fill-2",exchange_order_id="sl-1",executed_quantity=.6)]
     assert measure_safety_evidence(sim(rows))["duplicate_execution_count"] == 0
 
+def test_missing_identity_is_counted_from_all_economic_executions():
+    rows=[row("ENTRY_FILLED",execution_id="entry-1",executed_quantity=.1),
+          row("PROTECTIVE_ORDER_FILLED",executed_quantity=.1)]
+    measured=measure_safety_evidence(sim(rows))
+    assert measured["missing_execution_identity_count"] == 1
+    assert measured["duplicate_execution_count"] == 0
+
 def test_null_capital_delta_is_not_mistaken_for_measured_zero():
     assert measure_safety_evidence(sim([row("MARKET_EVENT",external_capital_delta=None)]))["external_recapitalization_count"] == "NOT_EVALUATED"
 
@@ -66,9 +73,10 @@ def test_stale_client_position_after_exchange_exit_is_not_confirmed():
     x.submit_plan(plan,at=t)
     x.client_known_position_qty=x.position.quantity
     x.account.futures.primary=None
+    x.disconnect(t+pd.Timedelta(minutes=1))
     from crypto_trading_bot.research_v2.gpu_ai_policy.safety_evidence import verify_protection_reconciliation
     result=verify_protection_reconciliation(x)
-    assert result["client_state"] == "UNKNOWN"
+    assert result["client_state"] == "STALE_LAST_KNOWN"
     assert result["client_confirmed"] is False
     assert result["false_confirmation"] is False
 
