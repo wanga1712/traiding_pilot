@@ -1,0 +1,62 @@
+{
+  "stage": "04E-COMPLETION",
+  "status": "INCOMPLETE",
+  "specification_commit": "657dc0d",
+  "implementation_commit": "fa2f1d7d562632bc39391c60a9a77b11719722c3",
+  "original_30m_eligible_scenarios": 0,
+  "primary_eligible_scenarios": 32,
+  "primary_excluded_scenarios": 0,
+  "connected_primary_branches": 224,
+  "disconnected_primary_branches": 224,
+  "duration_counts": {
+    "5": 32,
+    "15": 32,
+    "60": 32,
+    "180": 32,
+    "360": 32,
+    "720": 32,
+    "1440": 32
+  },
+  "experiment_A_equivalence": true,
+  "experiment_B_economic_effect_measured": false,
+  "historical_stop_fills_during_outage": 150,
+  "historical_tp_fills_during_outage": 66,
+  "historical_funding_with_exposure": 0,
+  "tests_passed": 184,
+  "max_accounting_residual_abs_usdt": 2.4088370187413943e-14,
+  "missing_identity_count_primary": 0,
+  "gate_counts": {
+    "mandatory_gates_total": 18,
+    "mandatory_gates_passed": 2,
+    "mandatory_gates_failed": 1,
+    "mandatory_gates_not_evaluated": 15
+  },
+  "outstanding": [
+    "26 executed controlled fault scenarios",
+    "causal management outage branches",
+    "independent client restart",
+    "historical funding stress cohort",
+    "stale request verification",
+    "complete mandatory gate evaluation",
+    "publication"
+  ],
+  "artifact_sha256": {
+    "outage_accounting_v3.json": "9bf3a12305367c1af649f176c4ccbfac95392eff5759f098bae371c8fc1dc623",
+    "connectivity_stress_spec_revision2_v3.json": "3e10066f18fcd498b45f996f603b152703a0e5a2e796c0c02fdea0b970c9caa9",
+    "required_safety_gate_matrix_v3.json": "2338753ba8d4e13e0bdf3054da31932feba872f049f3a87dac81b594d259cc7b",
+    "outage_execution_trace_v3.parquet": "a8db54dad7e3684f53d1cc1a36447a80e7e5577ab5d201d42cdd8e555f787f1d",
+    "stage04e_manifest_v3.json": "40daf29201fb9083cf96c117e729596fd695f537be27474d10b1a72d9ba7cc1d",
+    "outage_execution_ledger_v3.parquet": "e04c25ad0da0b4ebec93628651f9f014d2491173af26915c9ea868ac4201a614",
+    "reconnect_results_v3.json": "da5b2297be0905a75949daa8e7fa3b9fd39b28299a09baf794965230ef8d72c1",
+    "stale_response_tests_v3.json": "12a27a61851f6161cb4989edb4c248dd7997b8bfea3b1eb492b0a173064528a0",
+    "execution_identity_coverage_v3.json": "d08209c869944fb4e67a27b94378344107bdbf3156192efad17ce681bc653fbd",
+    "outage_historical_outcomes_v3.parquet": "9e2e22d7fe3d00f2eee17e057ed3475ce0165ff51d026a6cfe15ca289712b22b",
+    "outage_economic_comparison_v3.csv": "a3e6db4253dcbce399f926d82c210e0e04f01c8df1802db97ade4772e4ceb7c5",
+    "protection_confirmation_trace_v3.parquet": "df24fbe8444b1f9f6bd7e8bc861fac7cd9d21f56728107d8beaf5da581029684",
+    "outage_scenario_matrix_v3.csv": "955f40288a8683592cff6b57e41dc3a3581de7a14f707b9d3a0c031d5beac553",
+    "process_restart_parity_v3.json": "5b8ed5a18b8526b2e520c9fd215db14e9d84823242ed80de1f749cdc1747957d",
+    "funding_coverage_v3.json": "e50a82d37947aeeebbcfe710ac749462a490b3ca1c7d26cf6c02f15c9265b2b9",
+    "outage_safety_ledger_v3.parquet": "e04c25ad0da0b4ebec93628651f9f014d2491173af26915c9ea868ac4201a614",
+    "negative_controls_v3.json": "e50a82d37947aeeebbcfe710ac749462a490b3ca1c7d26cf6c02f15c9265b2b9"
+  }
+}
