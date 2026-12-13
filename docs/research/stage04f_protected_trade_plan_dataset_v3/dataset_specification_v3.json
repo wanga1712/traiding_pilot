@@ -1,0 +1,142 @@
+{
+  "atr": {
+    "available_at": "hourly candle close",
+    "definition": "Simple arithmetic mean of 14 completed 1h true ranges; true range=max(high-low, abs(high-previous close), abs(low-previous close)); feature_causality.calculate_causal_features",
+    "feature": "atr_14",
+    "timeframe": "completed 1h futures bars",
+    "warmup": "Previous completed close plus 14 completed true ranges; all inherited feature warmups must also be finite; reject nonpositive ATR"
+  },
+  "decision_universe": {
+    "clock": "hourly completed causal candle",
+    "eligibility": "flat futures, both canonical spot allocations, contiguous market input and 168h output windows",
+    "future_return_selection": false,
+    "reserved_cash_is_not_spot_investment": true,
+    "spot_allocations": [
+      0.6,
+      0.4
+    ]
+  },
+  "execution": {
+    "common_horizons_hours": [
+      24,
+      72,
+      168
+    ],
+    "entry": "next unobserved minute open",
+    "gaps": "reject, never bridge",
+    "no_reentry": true,
+    "primary_horizon_hours": 24,
+    "simulator": "gpu_ai_policy.protective_orders.ExchangeSimulator",
+    "source_commit": "baf375f9db1ea594292ae640999d5ef2a0b4c627",
+    "spot_cash_continue_after_exit": true,
+    "status_values": [
+      "EXECUTED",
+      "PARTIALLY_EXECUTED",
+      "NO_FILL",
+      "REJECTED",
+      "NO_ACTION_REQUIRED",
+      "UNSUPPORTED"
+    ]
+  },
+  "grid": {
+    "directions": [
+      "LONG",
+      "SHORT"
+    ],
+    "max_candidates_per_flat_state": 19,
+    "protection": "relative distances fixed at decision and applied to actual fill",
+    "stop_distance_atr": [
+      1.0,
+      2.0,
+      3.0
+    ],
+    "take_profit_r": [
+      1.0,
+      2.0,
+      3.0
+    ],
+    "trigger_price_type": "FUTURES_MARK_PRICE",
+    "wait_candidates": 1
+  },
+  "instrument": "ETHUSDT",
+  "integrity": {
+    "accounting_residual_max_abs_usdt": 1e-08,
+    "cross_split_targets": 0,
+    "duplicate_feature_rows": 0,
+    "future_feature_access": 0,
+    "missing_baseline_outcomes": 0,
+    "missing_feature_rows": 0,
+    "orphan_outcome_rows": 0,
+    "snapshot_mutations": 0
+  },
+  "management": {
+    "actions": [
+      "HOLD",
+      "EXIT_MARKET",
+      "REDUCE_25_PERCENT",
+      "REDUCE_50_PERCENT",
+      "TIGHTEN_SL",
+      "ADJUST_TP"
+    ],
+    "controller": "DynamicManagementController",
+    "coverage": "all generated eligible causal events unless bounded protocol is frozen in a separate commit before outcomes",
+    "decision_clock": "completed event, action at next permissible open",
+    "no_reversal": true,
+    "no_unapproved_risk_increase": true,
+    "same_state_baseline": "HOLD",
+    "state_generation": "causal event-driven trajectories from deterministic plan grid, no future-best selection"
+  },
+  "prohibitions": {
+    "gonka_api_requests": true,
+    "live_trading": true,
+    "model_training": true,
+    "qwen_inference": true,
+    "real_exchange_requests": true
+  },
+  "resources": {
+    "checkpointed": true,
+    "initial_cpu_workers": 2,
+    "memory_high_gib": 10,
+    "memory_max_gib": 12,
+    "streaming_parquet": true
+  },
+  "sizing": {
+    "authority": "PolicyAccount._risk_sized_margin and TradePlan.validate",
+    "leverage": 10,
+    "max_thesis_loss_fraction": 0.05,
+    "planned_stop_risk_plus_round_trip_costs_lte_budget": true,
+    "reject_infeasible_before_execution": true,
+    "risk_budget_optimization": false
+  },
+  "source_scope": {
+    "development_end": "2021-01-01T00:00:00Z",
+    "development_start": "2020-01-01T00:00:00Z",
+    "oos_access": false,
+    "run2_2021_access": false,
+    "train_end": "2020-07-01T00:00:00Z"
+  },
+  "splits": {
+    "development_validation": "2020-07-01T00:00:00Z/2021-01-01T00:00:00Z",
+    "embargo_hours": 24,
+    "group_indivisible": true,
+    "purge_hours": 168,
+    "train": "2020-01-01T00:00:00Z/2020-07-01T00:00:00Z"
+  },
+  "stage": "04F-PROTECTED-TRADE-PLAN-DATASET",
+  "status": "FROZEN_BEFORE_OUTCOMES",
+  "targets": {
+    "action_value_bps": "10000*(action_terminal_equity-baseline_terminal_equity)/initial_group_equity",
+    "baseline": {
+      "ENTRY": "WAIT",
+      "MANAGEMENT": "HOLD",
+      "TRADE_PLAN": "WAIT"
+    },
+    "continuous_outcomes": true,
+    "horizons_hours": [
+      24,
+      72,
+      168
+    ]
+  },
+  "venue": "BINANCE_USDM"
+}

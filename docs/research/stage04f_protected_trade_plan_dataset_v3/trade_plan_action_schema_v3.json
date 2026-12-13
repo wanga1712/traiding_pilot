@@ -1,0 +1,28 @@
+{
+  "actions": [
+    "WAIT",
+    "LONG",
+    "SHORT"
+  ],
+  "execution_status": [
+    "EXECUTED",
+    "PARTIALLY_EXECUTED",
+    "NO_FILL",
+    "REJECTED",
+    "NO_ACTION_REQUIRED",
+    "UNSUPPORTED"
+  ],
+  "protection_relative_to_actual_fill": true,
+  "stop_distance_atr": [
+    1.0,
+    2.0,
+    3.0
+  ],
+  "take_profit_distance_atr": "stop_distance_atr*take_profit_r",
+  "take_profit_r": [
+    1.0,
+    2.0,
+    3.0
+  ],
+  "version": "trade_plan_action.v3"
+}

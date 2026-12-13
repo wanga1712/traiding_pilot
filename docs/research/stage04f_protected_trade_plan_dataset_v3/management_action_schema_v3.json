@@ -1,0 +1,26 @@
+{
+  "actions": [
+    "HOLD",
+    "EXIT_MARKET",
+    "REDUCE_25_PERCENT",
+    "REDUCE_50_PERCENT",
+    "TIGHTEN_SL",
+    "ADJUST_TP"
+  ],
+  "candidate_parameters": [
+    "candidate_stop_loss",
+    "candidate_take_profit",
+    "reduction_fraction"
+  ],
+  "execution_status": [
+    "EXECUTED",
+    "PARTIALLY_EXECUTED",
+    "NO_FILL",
+    "REJECTED",
+    "NO_ACTION_REQUIRED",
+    "UNSUPPORTED"
+  ],
+  "no_risk_increase": true,
+  "same_state_hold_reference": true,
+  "version": "management_action.v3"
+}
