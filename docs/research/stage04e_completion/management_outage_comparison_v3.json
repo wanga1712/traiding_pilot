@@ -1,0 +1,1064 @@
+{
+  "source_commit": "c17493bba1bcb4a897acde26c28dfe74e9c4b39a",
+  "source_market_sha256": "482a45e7aeea1ea186b2cde67607e00f2d311602dcd8e14a95cbb9d2adca91c9",
+  "source_funding_sha256": "d40566ab8331ef9756d08a6c1ed67f880da02550b226c8e18083f4b9d46e8654",
+  "policy": "FIRST_CAUSAL_FEASIBLE_EVENT; REDUCE_25_PERCENT at next minute open",
+  "decision_groups": 15,
+  "branch_outcomes": 210,
+  "comparison_count": 105,
+  "attempted_submissions": 210,
+  "executed_reductions": 105,
+  "missed_management_opportunities": 105,
+  "comparisons": [
+    {
+      "scenario_id": "hist04c-long-00",
+      "event_id": "5da66205f34db198bdafcc91",
+      "duration_min": 5,
+      "connected_terminal_equity": 100.00351776346591,
+      "disconnected_terminal_equity": 100.00612739674544,
+      "difference_outage_minus_connected": 0.002609633279533341,
+      "connected_executed_reduction_quantity": 0.02499500099980004,
+      "missed_management_opportunities": 1
+    },
+    {
+      "scenario_id": "hist04c-long-00",
+      "event_id": "5da66205f34db198bdafcc91",
+      "duration_min": 15,
+      "connected_terminal_equity": 100.00351776346591,
+      "disconnected_terminal_equity": 100.00612739674544,
+      "difference_outage_minus_connected": 0.002609633279533341,
+      "connected_executed_reduction_quantity": 0.02499500099980004,
+      "missed_management_opportunities": 1
+    },
+    {
+      "scenario_id": "hist04c-long-00",
+      "event_id": "5da66205f34db198bdafcc91",
+      "duration_min": 60,
+      "connected_terminal_equity": 100.00351776346591,
+      "disconnected_terminal_equity": 100.00612739674544,
+      "difference_outage_minus_connected": 0.002609633279533341,
+      "connected_executed_reduction_quantity": 0.02499500099980004,
+      "missed_management_opportunities": 1
+    },
+    {
+      "scenario_id": "hist04c-long-00",
+      "event_id": "5da66205f34db198bdafcc91",
+      "duration_min": 180,
+      "connected_terminal_equity": 100.00351776346591,
+      "disconnected_terminal_equity": 100.00612739674544,
+      "difference_outage_minus_connected": 0.002609633279533341,
+      "connected_executed_reduction_quantity": 0.02499500099980004,
+      "missed_management_opportunities": 1
+    },
+    {
+      "scenario_id": "hist04c-long-00",
+      "event_id": "5da66205f34db198bdafcc91",
+      "duration_min": 360,
+      "connected_terminal_equity": 100.00351776346591,
+      "disconnected_terminal_equity": 100.00612739674544,
+      "difference_outage_minus_connected": 0.002609633279533341,
+      "connected_executed_reduction_quantity": 0.02499500099980004,
+      "missed_management_opportunities": 1
+    },
+    {
+      "scenario_id": "hist04c-long-00",
+      "event_id": "5da66205f34db198bdafcc91",
+      "duration_min": 720,
+      "connected_terminal_equity": 100.00351776346591,
+      "disconnected_terminal_equity": 100.00612739674544,
+      "difference_outage_minus_connected": 0.002609633279533341,
+      "connected_executed_reduction_quantity": 0.02499500099980004,
+      "missed_management_opportunities": 1
+    },
+    {
+      "scenario_id": "hist04c-long-00",
+      "event_id": "5da66205f34db198bdafcc91",
+      "duration_min": 1440,
+      "connected_terminal_equity": 100.00351776346591,
+      "disconnected_terminal_equity": 100.00612739674544,
+      "difference_outage_minus_connected": 0.002609633279533341,
+      "connected_executed_reduction_quantity": 0.02499500099980004,
+      "missed_management_opportunities": 1
+    },
+    {
+      "scenario_id": "hist04c-long-04",
+      "event_id": "ac8aa60bba43650d151ba51b",
+      "duration_min": 5,
+      "connected_terminal_equity": 100.03197209182582,
+      "disconnected_terminal_equity": 100.03455040331158,
+      "difference_outage_minus_connected": 0.0025783114857631517,
+      "connected_executed_reduction_quantity": 0.02499500099980004,
+      "missed_management_opportunities": 1
+    },
+    {
+      "scenario_id": "hist04c-long-04",
+      "event_id": "ac8aa60bba43650d151ba51b",
+      "duration_min": 15,
+      "connected_terminal_equity": 100.03197209182582,
+      "disconnected_terminal_equity": 100.03455040331158,
+      "difference_outage_minus_connected": 0.0025783114857631517,
+      "connected_executed_reduction_quantity": 0.02499500099980004,
+      "missed_management_opportunities": 1
+    },
+    {
+      "scenario_id": "hist04c-long-04",
+      "event_id": "ac8aa60bba43650d151ba51b",
+      "duration_min": 60,
+      "connected_terminal_equity": 100.03197209182582,
+      "disconnected_terminal_equity": 100.03455040331158,
+      "difference_outage_minus_connected": 0.0025783114857631517,
+      "connected_executed_reduction_quantity": 0.02499500099980004,
+      "missed_management_opportunities": 1
+    },
+    {
+      "scenario_id": "hist04c-long-04",
+      "event_id": "ac8aa60bba43650d151ba51b",
+      "duration_min": 180,
+      "connected_terminal_equity": 100.03197209182582,
+      "disconnected_terminal_equity": 100.03455040331158,
+      "difference_outage_minus_connected": 0.0025783114857631517,
+      "connected_executed_reduction_quantity": 0.02499500099980004,
+      "missed_management_opportunities": 1
+    },
+    {
+      "scenario_id": "hist04c-long-04",
+      "event_id": "ac8aa60bba43650d151ba51b",
+      "duration_min": 360,
+      "connected_terminal_equity": 100.03197209182582,
+      "disconnected_terminal_equity": 100.03455040331158,
+      "difference_outage_minus_connected": 0.0025783114857631517,
+      "connected_executed_reduction_quantity": 0.02499500099980004,
+      "missed_management_opportunities": 1
+    },
+    {
+      "scenario_id": "hist04c-long-04",
+      "event_id": "ac8aa60bba43650d151ba51b",
+      "duration_min": 720,
+      "connected_terminal_equity": 100.03197209182582,
+      "disconnected_terminal_equity": 100.03455040331158,
+      "difference_outage_minus_connected": 0.0025783114857631517,
+      "connected_executed_reduction_quantity": 0.02499500099980004,
+      "missed_management_opportunities": 1
+    },
+    {
+      "scenario_id": "hist04c-long-04",
+      "event_id": "ac8aa60bba43650d151ba51b",
+      "duration_min": 1440,
+      "connected_terminal_equity": 100.03197209182582,
+      "disconnected_terminal_equity": 100.03455040331158,
+      "difference_outage_minus_connected": 0.0025783114857631517,
+      "connected_executed_reduction_quantity": 0.02499500099980004,
+      "missed_management_opportunities": 1
+    },
+    {
+      "scenario_id": "hist04c-long-06",
+      "event_id": "924339f96eeeadd80a6955c2",
+      "duration_min": 5,
+      "connected_terminal_equity": 100.00774573534565,
+      "disconnected_terminal_equity": 100.01341639541121,
+      "difference_outage_minus_connected": 0.005670660065561606,
+      "connected_executed_reduction_quantity": 0.024995000999800045,
+      "missed_management_opportunities": 1
+    },
+    {
+      "scenario_id": "hist04c-long-06",
+      "event_id": "924339f96eeeadd80a6955c2",
+      "duration_min": 15,
+      "connected_terminal_equity": 100.00774573534565,
+      "disconnected_terminal_equity": 100.01341639541121,
+      "difference_outage_minus_connected": 0.005670660065561606,
+      "connected_executed_reduction_quantity": 0.024995000999800045,
+      "missed_management_opportunities": 1
+    },
+    {
+      "scenario_id": "hist04c-long-06",
+      "event_id": "924339f96eeeadd80a6955c2",
+      "duration_min": 60,
+      "connected_terminal_equity": 100.00774573534565,
+      "disconnected_terminal_equity": 100.01341639541121,
+      "difference_outage_minus_connected": 0.005670660065561606,
+      "connected_executed_reduction_quantity": 0.024995000999800045,
+      "missed_management_opportunities": 1
+    },
+    {
+      "scenario_id": "hist04c-long-06",
+      "event_id": "924339f96eeeadd80a6955c2",
+      "duration_min": 180,
+      "connected_terminal_equity": 100.00774573534565,
+      "disconnected_terminal_equity": 100.01341639541121,
+      "difference_outage_minus_connected": 0.005670660065561606,
+      "connected_executed_reduction_quantity": 0.024995000999800045,
+      "missed_management_opportunities": 1
+    },
+    {
+      "scenario_id": "hist04c-long-06",
+      "event_id": "924339f96eeeadd80a6955c2",
+      "duration_min": 360,
+      "connected_terminal_equity": 100.00774573534565,
+      "disconnected_terminal_equity": 100.01341639541121,
+      "difference_outage_minus_connected": 0.005670660065561606,
+      "connected_executed_reduction_quantity": 0.024995000999800045,
+      "missed_management_opportunities": 1
+    },
+    {
+      "scenario_id": "hist04c-long-06",
+      "event_id": "924339f96eeeadd80a6955c2",
+      "duration_min": 720,
+      "connected_terminal_equity": 100.00774573534565,
+      "disconnected_terminal_equity": 100.01341639541121,
+      "difference_outage_minus_connected": 0.005670660065561606,
+      "connected_executed_reduction_quantity": 0.024995000999800045,
+      "missed_management_opportunities": 1
+    },
+    {
+      "scenario_id": "hist04c-long-06",
+      "event_id": "924339f96eeeadd80a6955c2",
+      "duration_min": 1440,
+      "connected_terminal_equity": 100.00774573534565,
+      "disconnected_terminal_equity": 100.01341639541121,
+      "difference_outage_minus_connected": 0.005670660065561606,
+      "connected_executed_reduction_quantity": 0.024995000999800045,
+      "missed_management_opportunities": 1
+    },
+    {
+      "scenario_id": "hist04c-long-09",
+      "event_id": "dba45dd849e71269246ec6ff",
+      "duration_min": 5,
+      "connected_terminal_equity": 100.02715428966746,
+      "disconnected_terminal_equity": 100.03033605772231,
+      "difference_outage_minus_connected": 0.0031817680548442695,
+      "connected_executed_reduction_quantity": 0.024995000999800045,
+      "missed_management_opportunities": 1
+    },
+    {
+      "scenario_id": "hist04c-long-09",
+      "event_id": "dba45dd849e71269246ec6ff",
+      "duration_min": 15,
+      "connected_terminal_equity": 100.02715428966746,
+      "disconnected_terminal_equity": 100.03033605772231,
+      "difference_outage_minus_connected": 0.0031817680548442695,
+      "connected_executed_reduction_quantity": 0.024995000999800045,
+      "missed_management_opportunities": 1
+    },
+    {
+      "scenario_id": "hist04c-long-09",
+      "event_id": "dba45dd849e71269246ec6ff",
+      "duration_min": 60,
+      "connected_terminal_equity": 100.02715428966746,
+      "disconnected_terminal_equity": 100.03033605772231,
+      "difference_outage_minus_connected": 0.0031817680548442695,
+      "connected_executed_reduction_quantity": 0.024995000999800045,
+      "missed_management_opportunities": 1
+    },
+    {
+      "scenario_id": "hist04c-long-09",
+      "event_id": "dba45dd849e71269246ec6ff",
+      "duration_min": 180,
+      "connected_terminal_equity": 100.02715428966746,
+      "disconnected_terminal_equity": 100.03033605772231,
+      "difference_outage_minus_connected": 0.0031817680548442695,
+      "connected_executed_reduction_quantity": 0.024995000999800045,
+      "missed_management_opportunities": 1
+    },
+    {
+      "scenario_id": "hist04c-long-09",
+      "event_id": "dba45dd849e71269246ec6ff",
+      "duration_min": 360,
+      "connected_terminal_equity": 100.02715428966746,
+      "disconnected_terminal_equity": 100.03033605772231,
+      "difference_outage_minus_connected": 0.0031817680548442695,
+      "connected_executed_reduction_quantity": 0.024995000999800045,
+      "missed_management_opportunities": 1
+    },
+    {
+      "scenario_id": "hist04c-long-09",
+      "event_id": "dba45dd849e71269246ec6ff",
+      "duration_min": 720,
+      "connected_terminal_equity": 100.02715428966746,
+      "disconnected_terminal_equity": 100.03033605772231,
+      "difference_outage_minus_connected": 0.0031817680548442695,
+      "connected_executed_reduction_quantity": 0.024995000999800045,
+      "missed_management_opportunities": 1
+    },
+    {
+      "scenario_id": "hist04c-long-09",
+      "event_id": "dba45dd849e71269246ec6ff",
+      "duration_min": 1440,
+      "connected_terminal_equity": 100.02715428966746,
+      "disconnected_terminal_equity": 100.03033605772231,
+      "difference_outage_minus_connected": 0.0031817680548442695,
+      "connected_executed_reduction_quantity": 0.024995000999800045,
+      "missed_management_opportunities": 1
+    },
+    {
+      "scenario_id": "hist04c-long-11",
+      "event_id": "970ce452108992eff8607f0a",
+      "duration_min": 5,
+      "connected_terminal_equity": 99.92370155678864,
+      "disconnected_terminal_equity": 99.91570875454909,
+      "difference_outage_minus_connected": -0.00799280223955634,
+      "connected_executed_reduction_quantity": 0.02499500099980004,
+      "missed_management_opportunities": 1
+    },
+    {
+      "scenario_id": "hist04c-long-11",
+      "event_id": "970ce452108992eff8607f0a",
+      "duration_min": 15,
+      "connected_terminal_equity": 99.92370155678864,
+      "disconnected_terminal_equity": 99.91570875454909,
+      "difference_outage_minus_connected": -0.00799280223955634,
+      "connected_executed_reduction_quantity": 0.02499500099980004,
+      "missed_management_opportunities": 1
+    },
+    {
+      "scenario_id": "hist04c-long-11",
+      "event_id": "970ce452108992eff8607f0a",
+      "duration_min": 60,
+      "connected_terminal_equity": 99.92370155678864,
+      "disconnected_terminal_equity": 99.91570875454909,
+      "difference_outage_minus_connected": -0.00799280223955634,
+      "connected_executed_reduction_quantity": 0.02499500099980004,
+      "missed_management_opportunities": 1
+    },
+    {
+      "scenario_id": "hist04c-long-11",
+      "event_id": "970ce452108992eff8607f0a",
+      "duration_min": 180,
+      "connected_terminal_equity": 99.92370155678864,
+      "disconnected_terminal_equity": 99.91570875454909,
+      "difference_outage_minus_connected": -0.00799280223955634,
+      "connected_executed_reduction_quantity": 0.02499500099980004,
+      "missed_management_opportunities": 1
+    },
+    {
+      "scenario_id": "hist04c-long-11",
+      "event_id": "970ce452108992eff8607f0a",
+      "duration_min": 360,
+      "connected_terminal_equity": 99.92370155678864,
+      "disconnected_terminal_equity": 99.91570875454909,
+      "difference_outage_minus_connected": -0.00799280223955634,
+      "connected_executed_reduction_quantity": 0.02499500099980004,
+      "missed_management_opportunities": 1
+    },
+    {
+      "scenario_id": "hist04c-long-11",
+      "event_id": "970ce452108992eff8607f0a",
+      "duration_min": 720,
+      "connected_terminal_equity": 99.92370155678864,
+      "disconnected_terminal_equity": 99.91570875454909,
+      "difference_outage_minus_connected": -0.00799280223955634,
+      "connected_executed_reduction_quantity": 0.02499500099980004,
+      "missed_management_opportunities": 1
+    },
+    {
+      "scenario_id": "hist04c-long-11",
+      "event_id": "970ce452108992eff8607f0a",
+      "duration_min": 1440,
+      "connected_terminal_equity": 99.92370155678864,
+      "disconnected_terminal_equity": 99.91570875454909,
+      "difference_outage_minus_connected": -0.00799280223955634,
+      "connected_executed_reduction_quantity": 0.02499500099980004,
+      "missed_management_opportunities": 1
+    },
+    {
+      "scenario_id": "hist04c-long-15",
+      "event_id": "38be1ef4393a1dcee01d1978",
+      "duration_min": 5,
+      "connected_terminal_equity": 99.69802152564486,
+      "disconnected_terminal_equity": 99.65156336262746,
+      "difference_outage_minus_connected": -0.04645816301740524,
+      "connected_executed_reduction_quantity": 0.02499500099980004,
+      "missed_management_opportunities": 1
+    },
+    {
+      "scenario_id": "hist04c-long-15",
+      "event_id": "38be1ef4393a1dcee01d1978",
+      "duration_min": 15,
+      "connected_terminal_equity": 99.69802152564486,
+      "disconnected_terminal_equity": 99.65156336262746,
+      "difference_outage_minus_connected": -0.04645816301740524,
+      "connected_executed_reduction_quantity": 0.02499500099980004,
+      "missed_management_opportunities": 1
+    },
+    {
+      "scenario_id": "hist04c-long-15",
+      "event_id": "38be1ef4393a1dcee01d1978",
+      "duration_min": 60,
+      "connected_terminal_equity": 99.69802152564486,
+      "disconnected_terminal_equity": 99.65156336262746,
+      "difference_outage_minus_connected": -0.04645816301740524,
+      "connected_executed_reduction_quantity": 0.02499500099980004,
+      "missed_management_opportunities": 1
+    },
+    {
+      "scenario_id": "hist04c-long-15",
+      "event_id": "38be1ef4393a1dcee01d1978",
+      "duration_min": 180,
+      "connected_terminal_equity": 99.69802152564486,
+      "disconnected_terminal_equity": 99.65156336262746,
+      "difference_outage_minus_connected": -0.04645816301740524,
+      "connected_executed_reduction_quantity": 0.02499500099980004,
+      "missed_management_opportunities": 1
+    },
+    {
+      "scenario_id": "hist04c-long-15",
+      "event_id": "38be1ef4393a1dcee01d1978",
+      "duration_min": 360,
+      "connected_terminal_equity": 99.69802152564486,
+      "disconnected_terminal_equity": 99.65156336262746,
+      "difference_outage_minus_connected": -0.04645816301740524,
+      "connected_executed_reduction_quantity": 0.02499500099980004,
+      "missed_management_opportunities": 1
+    },
+    {
+      "scenario_id": "hist04c-long-15",
+      "event_id": "38be1ef4393a1dcee01d1978",
+      "duration_min": 720,
+      "connected_terminal_equity": 99.69802152564486,
+      "disconnected_terminal_equity": 99.65156336262746,
+      "difference_outage_minus_connected": -0.04645816301740524,
+      "connected_executed_reduction_quantity": 0.02499500099980004,
+      "missed_management_opportunities": 1
+    },
+    {
+      "scenario_id": "hist04c-long-15",
+      "event_id": "38be1ef4393a1dcee01d1978",
+      "duration_min": 1440,
+      "connected_terminal_equity": 99.69802152564486,
+      "disconnected_terminal_equity": 99.65156336262746,
+      "difference_outage_minus_connected": -0.04645816301740524,
+      "connected_executed_reduction_quantity": 0.02499500099980004,
+      "missed_management_opportunities": 1
+    },
+    {
+      "scenario_id": "hist04c-short-01",
+      "event_id": "410ac132bfa3666a3b75cba0",
+      "duration_min": 5,
+      "connected_terminal_equity": 100.00518317619049,
+      "disconnected_terminal_equity": 100.00620159222545,
+      "difference_outage_minus_connected": 0.0010184160349666627,
+      "connected_executed_reduction_quantity": 0.025005001000200044,
+      "missed_management_opportunities": 1
+    },
+    {
+      "scenario_id": "hist04c-short-01",
+      "event_id": "410ac132bfa3666a3b75cba0",
+      "duration_min": 15,
+      "connected_terminal_equity": 100.00518317619049,
+      "disconnected_terminal_equity": 100.00620159222545,
+      "difference_outage_minus_connected": 0.0010184160349666627,
+      "connected_executed_reduction_quantity": 0.025005001000200044,
+      "missed_management_opportunities": 1
+    },
+    {
+      "scenario_id": "hist04c-short-01",
+      "event_id": "410ac132bfa3666a3b75cba0",
+      "duration_min": 60,
+      "connected_terminal_equity": 100.00518317619049,
+      "disconnected_terminal_equity": 100.00620159222545,
+      "difference_outage_minus_connected": 0.0010184160349666627,
+      "connected_executed_reduction_quantity": 0.025005001000200044,
+      "missed_management_opportunities": 1
+    },
+    {
+      "scenario_id": "hist04c-short-01",
+      "event_id": "410ac132bfa3666a3b75cba0",
+      "duration_min": 180,
+      "connected_terminal_equity": 100.00518317619049,
+      "disconnected_terminal_equity": 100.00620159222545,
+      "difference_outage_minus_connected": 0.0010184160349666627,
+      "connected_executed_reduction_quantity": 0.025005001000200044,
+      "missed_management_opportunities": 1
+    },
+    {
+      "scenario_id": "hist04c-short-01",
+      "event_id": "410ac132bfa3666a3b75cba0",
+      "duration_min": 360,
+      "connected_terminal_equity": 100.00518317619049,
+      "disconnected_terminal_equity": 100.00620159222545,
+      "difference_outage_minus_connected": 0.0010184160349666627,
+      "connected_executed_reduction_quantity": 0.025005001000200044,
+      "missed_management_opportunities": 1
+    },
+    {
+      "scenario_id": "hist04c-short-01",
+      "event_id": "410ac132bfa3666a3b75cba0",
+      "duration_min": 720,
+      "connected_terminal_equity": 100.00518317619049,
+      "disconnected_terminal_equity": 100.00620159222545,
+      "difference_outage_minus_connected": 0.0010184160349666627,
+      "connected_executed_reduction_quantity": 0.025005001000200044,
+      "missed_management_opportunities": 1
+    },
+    {
+      "scenario_id": "hist04c-short-01",
+      "event_id": "410ac132bfa3666a3b75cba0",
+      "duration_min": 1440,
+      "connected_terminal_equity": 100.00518317619049,
+      "disconnected_terminal_equity": 100.00620159222545,
+      "difference_outage_minus_connected": 0.0010184160349666627,
+      "connected_executed_reduction_quantity": 0.025005001000200044,
+      "missed_management_opportunities": 1
+    },
+    {
+      "scenario_id": "hist04c-short-02",
+      "event_id": "18a69a2bc5575cc815b48757",
+      "duration_min": 5,
+      "connected_terminal_equity": 99.95004963350169,
+      "disconnected_terminal_equity": 99.90926294708942,
+      "difference_outage_minus_connected": -0.04078668641227523,
+      "connected_executed_reduction_quantity": 0.025005001000200044,
+      "missed_management_opportunities": 1
+    },
+    {
+      "scenario_id": "hist04c-short-02",
+      "event_id": "18a69a2bc5575cc815b48757",
+      "duration_min": 15,
+      "connected_terminal_equity": 99.95004963350169,
+      "disconnected_terminal_equity": 99.90926294708942,
+      "difference_outage_minus_connected": -0.04078668641227523,
+      "connected_executed_reduction_quantity": 0.025005001000200044,
+      "missed_management_opportunities": 1
+    },
+    {
+      "scenario_id": "hist04c-short-02",
+      "event_id": "18a69a2bc5575cc815b48757",
+      "duration_min": 60,
+      "connected_terminal_equity": 99.95004963350169,
+      "disconnected_terminal_equity": 99.90926294708942,
+      "difference_outage_minus_connected": -0.04078668641227523,
+      "connected_executed_reduction_quantity": 0.025005001000200044,
+      "missed_management_opportunities": 1
+    },
+    {
+      "scenario_id": "hist04c-short-02",
+      "event_id": "18a69a2bc5575cc815b48757",
+      "duration_min": 180,
+      "connected_terminal_equity": 99.95004963350169,
+      "disconnected_terminal_equity": 99.90926294708942,
+      "difference_outage_minus_connected": -0.04078668641227523,
+      "connected_executed_reduction_quantity": 0.025005001000200044,
+      "missed_management_opportunities": 1
+    },
+    {
+      "scenario_id": "hist04c-short-02",
+      "event_id": "18a69a2bc5575cc815b48757",
+      "duration_min": 360,
+      "connected_terminal_equity": 99.95004963350169,
+      "disconnected_terminal_equity": 99.90926294708942,
+      "difference_outage_minus_connected": -0.04078668641227523,
+      "connected_executed_reduction_quantity": 0.025005001000200044,
+      "missed_management_opportunities": 1
+    },
+    {
+      "scenario_id": "hist04c-short-02",
+      "event_id": "18a69a2bc5575cc815b48757",
+      "duration_min": 720,
+      "connected_terminal_equity": 99.95004963350169,
+      "disconnected_terminal_equity": 99.90926294708942,
+      "difference_outage_minus_connected": -0.04078668641227523,
+      "connected_executed_reduction_quantity": 0.025005001000200044,
+      "missed_management_opportunities": 1
+    },
+    {
+      "scenario_id": "hist04c-short-02",
+      "event_id": "18a69a2bc5575cc815b48757",
+      "duration_min": 1440,
+      "connected_terminal_equity": 99.95004963350169,
+      "disconnected_terminal_equity": 99.90926294708942,
+      "difference_outage_minus_connected": -0.04078668641227523,
+      "connected_executed_reduction_quantity": 0.025005001000200044,
+      "missed_management_opportunities": 1
+    },
+    {
+      "scenario_id": "hist04c-short-03",
+      "event_id": "0465d60bbab5986431320050",
+      "duration_min": 5,
+      "connected_terminal_equity": 99.94828665393078,
+      "disconnected_terminal_equity": 99.94828665393078,
+      "difference_outage_minus_connected": 0.0,
+      "connected_executed_reduction_quantity": 0.02500500100020004,
+      "missed_management_opportunities": 1
+    },
+    {
+      "scenario_id": "hist04c-short-03",
+      "event_id": "0465d60bbab5986431320050",
+      "duration_min": 15,
+      "connected_terminal_equity": 99.94828665393078,
+      "disconnected_terminal_equity": 99.94828665393078,
+      "difference_outage_minus_connected": 0.0,
+      "connected_executed_reduction_quantity": 0.02500500100020004,
+      "missed_management_opportunities": 1
+    },
+    {
+      "scenario_id": "hist04c-short-03",
+      "event_id": "0465d60bbab5986431320050",
+      "duration_min": 60,
+      "connected_terminal_equity": 99.94828665393078,
+      "disconnected_terminal_equity": 99.94828665393078,
+      "difference_outage_minus_connected": 0.0,
+      "connected_executed_reduction_quantity": 0.02500500100020004,
+      "missed_management_opportunities": 1
+    },
+    {
+      "scenario_id": "hist04c-short-03",
+      "event_id": "0465d60bbab5986431320050",
+      "duration_min": 180,
+      "connected_terminal_equity": 99.94828665393078,
+      "disconnected_terminal_equity": 99.94828665393078,
+      "difference_outage_minus_connected": 0.0,
+      "connected_executed_reduction_quantity": 0.02500500100020004,
+      "missed_management_opportunities": 1
+    },
+    {
+      "scenario_id": "hist04c-short-03",
+      "event_id": "0465d60bbab5986431320050",
+      "duration_min": 360,
+      "connected_terminal_equity": 99.94828665393078,
+      "disconnected_terminal_equity": 99.94828665393078,
+      "difference_outage_minus_connected": 0.0,
+      "connected_executed_reduction_quantity": 0.02500500100020004,
+      "missed_management_opportunities": 1
+    },
+    {
+      "scenario_id": "hist04c-short-03",
+      "event_id": "0465d60bbab5986431320050",
+      "duration_min": 720,
+      "connected_terminal_equity": 99.94828665393078,
+      "disconnected_terminal_equity": 99.94828665393078,
+      "difference_outage_minus_connected": 0.0,
+      "connected_executed_reduction_quantity": 0.02500500100020004,
+      "missed_management_opportunities": 1
+    },
+    {
+      "scenario_id": "hist04c-short-03",
+      "event_id": "0465d60bbab5986431320050",
+      "duration_min": 1440,
+      "connected_terminal_equity": 99.94828665393078,
+      "disconnected_terminal_equity": 99.94828665393078,
+      "difference_outage_minus_connected": 0.0,
+      "connected_executed_reduction_quantity": 0.02500500100020004,
+      "missed_management_opportunities": 1
+    },
+    {
+      "scenario_id": "hist04c-short-05",
+      "event_id": "b68f48cb420919a6be325dbe",
+      "duration_min": 5,
+      "connected_terminal_equity": 99.93663407346469,
+      "disconnected_terminal_equity": 99.9261246205241,
+      "difference_outage_minus_connected": -0.01050945294058181,
+      "connected_executed_reduction_quantity": 0.02500500100020004,
+      "missed_management_opportunities": 1
+    },
+    {
+      "scenario_id": "hist04c-short-05",
+      "event_id": "b68f48cb420919a6be325dbe",
+      "duration_min": 15,
+      "connected_terminal_equity": 99.93663407346469,
+      "disconnected_terminal_equity": 99.9261246205241,
+      "difference_outage_minus_connected": -0.01050945294058181,
+      "connected_executed_reduction_quantity": 0.02500500100020004,
+      "missed_management_opportunities": 1
+    },
+    {
+      "scenario_id": "hist04c-short-05",
+      "event_id": "b68f48cb420919a6be325dbe",
+      "duration_min": 60,
+      "connected_terminal_equity": 99.93663407346469,
+      "disconnected_terminal_equity": 99.9261246205241,
+      "difference_outage_minus_connected": -0.01050945294058181,
+      "connected_executed_reduction_quantity": 0.02500500100020004,
+      "missed_management_opportunities": 1
+    },
+    {
+      "scenario_id": "hist04c-short-05",
+      "event_id": "b68f48cb420919a6be325dbe",
+      "duration_min": 180,
+      "connected_terminal_equity": 99.93663407346469,
+      "disconnected_terminal_equity": 99.9261246205241,
+      "difference_outage_minus_connected": -0.01050945294058181,
+      "connected_executed_reduction_quantity": 0.02500500100020004,
+      "missed_management_opportunities": 1
+    },
+    {
+      "scenario_id": "hist04c-short-05",
+      "event_id": "b68f48cb420919a6be325dbe",
+      "duration_min": 360,
+      "connected_terminal_equity": 99.93663407346469,
+      "disconnected_terminal_equity": 99.9261246205241,
+      "difference_outage_minus_connected": -0.01050945294058181,
+      "connected_executed_reduction_quantity": 0.02500500100020004,
+      "missed_management_opportunities": 1
+    },
+    {
+      "scenario_id": "hist04c-short-05",
+      "event_id": "b68f48cb420919a6be325dbe",
+      "duration_min": 720,
+      "connected_terminal_equity": 99.93663407346469,
+      "disconnected_terminal_equity": 99.9261246205241,
+      "difference_outage_minus_connected": -0.01050945294058181,
+      "connected_executed_reduction_quantity": 0.02500500100020004,
+      "missed_management_opportunities": 1
+    },
+    {
+      "scenario_id": "hist04c-short-05",
+      "event_id": "b68f48cb420919a6be325dbe",
+      "duration_min": 1440,
+      "connected_terminal_equity": 99.93663407346469,
+      "disconnected_terminal_equity": 99.9261246205241,
+      "difference_outage_minus_connected": -0.01050945294058181,
+      "connected_executed_reduction_quantity": 0.02500500100020004,
+      "missed_management_opportunities": 1
+    },
+    {
+      "scenario_id": "hist04c-short-06",
+      "event_id": "5aef446829df9533ef1b0807",
+      "duration_min": 5,
+      "connected_terminal_equity": 99.95547491835868,
+      "disconnected_terminal_equity": 99.94971974174835,
+      "difference_outage_minus_connected": -0.005755176610321655,
+      "connected_executed_reduction_quantity": 0.02500500100020004,
+      "missed_management_opportunities": 1
+    },
+    {
+      "scenario_id": "hist04c-short-06",
+      "event_id": "5aef446829df9533ef1b0807",
+      "duration_min": 15,
+      "connected_terminal_equity": 99.95547491835868,
+      "disconnected_terminal_equity": 99.94971974174835,
+      "difference_outage_minus_connected": -0.005755176610321655,
+      "connected_executed_reduction_quantity": 0.02500500100020004,
+      "missed_management_opportunities": 1
+    },
+    {
+      "scenario_id": "hist04c-short-06",
+      "event_id": "5aef446829df9533ef1b0807",
+      "duration_min": 60,
+      "connected_terminal_equity": 99.95547491835868,
+      "disconnected_terminal_equity": 99.94971974174835,
+      "difference_outage_minus_connected": -0.005755176610321655,
+      "connected_executed_reduction_quantity": 0.02500500100020004,
+      "missed_management_opportunities": 1
+    },
+    {
+      "scenario_id": "hist04c-short-06",
+      "event_id": "5aef446829df9533ef1b0807",
+      "duration_min": 180,
+      "connected_terminal_equity": 99.95547491835868,
+      "disconnected_terminal_equity": 99.94971974174835,
+      "difference_outage_minus_connected": -0.005755176610321655,
+      "connected_executed_reduction_quantity": 0.02500500100020004,
+      "missed_management_opportunities": 1
+    },
+    {
+      "scenario_id": "hist04c-short-06",
+      "event_id": "5aef446829df9533ef1b0807",
+      "duration_min": 360,
+      "connected_terminal_equity": 99.95547491835868,
+      "disconnected_terminal_equity": 99.94971974174835,
+      "difference_outage_minus_connected": -0.005755176610321655,
+      "connected_executed_reduction_quantity": 0.02500500100020004,
+      "missed_management_opportunities": 1
+    },
+    {
+      "scenario_id": "hist04c-short-06",
+      "event_id": "5aef446829df9533ef1b0807",
+      "duration_min": 720,
+      "connected_terminal_equity": 99.95547491835868,
+      "disconnected_terminal_equity": 99.94971974174835,
+      "difference_outage_minus_connected": -0.005755176610321655,
+      "connected_executed_reduction_quantity": 0.02500500100020004,
+      "missed_management_opportunities": 1
+    },
+    {
+      "scenario_id": "hist04c-short-06",
+      "event_id": "5aef446829df9533ef1b0807",
+      "duration_min": 1440,
+      "connected_terminal_equity": 99.95547491835868,
+      "disconnected_terminal_equity": 99.94971974174835,
+      "difference_outage_minus_connected": -0.005755176610321655,
+      "connected_executed_reduction_quantity": 0.02500500100020004,
+      "missed_management_opportunities": 1
+    },
+    {
+      "scenario_id": "hist04c-short-07",
+      "event_id": "f8718025422f30a6ea078b4f",
+      "duration_min": 5,
+      "connected_terminal_equity": 99.96423859736947,
+      "disconnected_terminal_equity": 99.96173634666934,
+      "difference_outage_minus_connected": -0.0025022507001324357,
+      "connected_executed_reduction_quantity": 0.02500500100020004,
+      "missed_management_opportunities": 1
+    },
+    {
+      "scenario_id": "hist04c-short-07",
+      "event_id": "f8718025422f30a6ea078b4f",
+      "duration_min": 15,
+      "connected_terminal_equity": 99.96423859736947,
+      "disconnected_terminal_equity": 99.96173634666934,
+      "difference_outage_minus_connected": -0.0025022507001324357,
+      "connected_executed_reduction_quantity": 0.02500500100020004,
+      "missed_management_opportunities": 1
+    },
+    {
+      "scenario_id": "hist04c-short-07",
+      "event_id": "f8718025422f30a6ea078b4f",
+      "duration_min": 60,
+      "connected_terminal_equity": 99.96423859736947,
+      "disconnected_terminal_equity": 99.96173634666934,
+      "difference_outage_minus_connected": -0.0025022507001324357,
+      "connected_executed_reduction_quantity": 0.02500500100020004,
+      "missed_management_opportunities": 1
+    },
+    {
+      "scenario_id": "hist04c-short-07",
+      "event_id": "f8718025422f30a6ea078b4f",
+      "duration_min": 180,
+      "connected_terminal_equity": 99.96423859736947,
+      "disconnected_terminal_equity": 99.96173634666934,
+      "difference_outage_minus_connected": -0.0025022507001324357,
+      "connected_executed_reduction_quantity": 0.02500500100020004,
+      "missed_management_opportunities": 1
+    },
+    {
+      "scenario_id": "hist04c-short-07",
+      "event_id": "f8718025422f30a6ea078b4f",
+      "duration_min": 360,
+      "connected_terminal_equity": 99.96423859736947,
+      "disconnected_terminal_equity": 99.96173634666934,
+      "difference_outage_minus_connected": -0.0025022507001324357,
+      "connected_executed_reduction_quantity": 0.02500500100020004,
+      "missed_management_opportunities": 1
+    },
+    {
+      "scenario_id": "hist04c-short-07",
+      "event_id": "f8718025422f30a6ea078b4f",
+      "duration_min": 720,
+      "connected_terminal_equity": 99.96423859736947,
+      "disconnected_terminal_equity": 99.96173634666934,
+      "difference_outage_minus_connected": -0.0025022507001324357,
+      "connected_executed_reduction_quantity": 0.02500500100020004,
+      "missed_management_opportunities": 1
+    },
+    {
+      "scenario_id": "hist04c-short-07",
+      "event_id": "f8718025422f30a6ea078b4f",
+      "duration_min": 1440,
+      "connected_terminal_equity": 99.96423859736947,
+      "disconnected_terminal_equity": 99.96173634666934,
+      "difference_outage_minus_connected": -0.0025022507001324357,
+      "connected_executed_reduction_quantity": 0.02500500100020004,
+      "missed_management_opportunities": 1
+    },
+    {
+      "scenario_id": "hist04c-short-13",
+      "event_id": "cfee88edf4ff9583d4ac05af",
+      "duration_min": 5,
+      "connected_terminal_equity": 100.08565964749603,
+      "disconnected_terminal_equity": 100.09373869769492,
+      "difference_outage_minus_connected": 0.008079050198887217,
+      "connected_executed_reduction_quantity": 0.025005001000200044,
+      "missed_management_opportunities": 1
+    },
+    {
+      "scenario_id": "hist04c-short-13",
+      "event_id": "cfee88edf4ff9583d4ac05af",
+      "duration_min": 15,
+      "connected_terminal_equity": 100.08565964749603,
+      "disconnected_terminal_equity": 100.09373869769492,
+      "difference_outage_minus_connected": 0.008079050198887217,
+      "connected_executed_reduction_quantity": 0.025005001000200044,
+      "missed_management_opportunities": 1
+    },
+    {
+      "scenario_id": "hist04c-short-13",
+      "event_id": "cfee88edf4ff9583d4ac05af",
+      "duration_min": 60,
+      "connected_terminal_equity": 100.08565964749603,
+      "disconnected_terminal_equity": 100.09373869769492,
+      "difference_outage_minus_connected": 0.008079050198887217,
+      "connected_executed_reduction_quantity": 0.025005001000200044,
+      "missed_management_opportunities": 1
+    },
+    {
+      "scenario_id": "hist04c-short-13",
+      "event_id": "cfee88edf4ff9583d4ac05af",
+      "duration_min": 180,
+      "connected_terminal_equity": 100.08565964749603,
+      "disconnected_terminal_equity": 100.09373869769492,
+      "difference_outage_minus_connected": 0.008079050198887217,
+      "connected_executed_reduction_quantity": 0.025005001000200044,
+      "missed_management_opportunities": 1
+    },
+    {
+      "scenario_id": "hist04c-short-13",
+      "event_id": "cfee88edf4ff9583d4ac05af",
+      "duration_min": 360,
+      "connected_terminal_equity": 100.08565964749603,
+      "disconnected_terminal_equity": 100.09373869769492,
+      "difference_outage_minus_connected": 0.008079050198887217,
+      "connected_executed_reduction_quantity": 0.025005001000200044,
+      "missed_management_opportunities": 1
+    },
+    {
+      "scenario_id": "hist04c-short-13",
+      "event_id": "cfee88edf4ff9583d4ac05af",
+      "duration_min": 720,
+      "connected_terminal_equity": 100.08565964749603,
+      "disconnected_terminal_equity": 100.09373869769492,
+      "difference_outage_minus_connected": 0.008079050198887217,
+      "connected_executed_reduction_quantity": 0.025005001000200044,
+      "missed_management_opportunities": 1
+    },
+    {
+      "scenario_id": "hist04c-short-13",
+      "event_id": "cfee88edf4ff9583d4ac05af",
+      "duration_min": 1440,
+      "connected_terminal_equity": 100.08565964749603,
+      "disconnected_terminal_equity": 100.09373869769492,
+      "difference_outage_minus_connected": 0.008079050198887217,
+      "connected_executed_reduction_quantity": 0.025005001000200044,
+      "missed_management_opportunities": 1
+    },
+    {
+      "scenario_id": "hist04c-short-14",
+      "event_id": "03f9f8c2a8e71745eb2c23ed",
+      "duration_min": 5,
+      "connected_terminal_equity": 99.77377334026805,
+      "disconnected_terminal_equity": 99.77377334026805,
+      "difference_outage_minus_connected": 0.0,
+      "connected_executed_reduction_quantity": 0.02500500100020004,
+      "missed_management_opportunities": 1
+    },
+    {
+      "scenario_id": "hist04c-short-14",
+      "event_id": "03f9f8c2a8e71745eb2c23ed",
+      "duration_min": 15,
+      "connected_terminal_equity": 99.77377334026805,
+      "disconnected_terminal_equity": 99.77377334026805,
+      "difference_outage_minus_connected": 0.0,
+      "connected_executed_reduction_quantity": 0.02500500100020004,
+      "missed_management_opportunities": 1
+    },
+    {
+      "scenario_id": "hist04c-short-14",
+      "event_id": "03f9f8c2a8e71745eb2c23ed",
+      "duration_min": 60,
+      "connected_terminal_equity": 99.77377334026805,
+      "disconnected_terminal_equity": 99.77377334026805,
+      "difference_outage_minus_connected": 0.0,
+      "connected_executed_reduction_quantity": 0.02500500100020004,
+      "missed_management_opportunities": 1
+    },
+    {
+      "scenario_id": "hist04c-short-14",
+      "event_id": "03f9f8c2a8e71745eb2c23ed",
+      "duration_min": 180,
+      "connected_terminal_equity": 99.77377334026805,
+      "disconnected_terminal_equity": 99.77377334026805,
+      "difference_outage_minus_connected": 0.0,
+      "connected_executed_reduction_quantity": 0.02500500100020004,
+      "missed_management_opportunities": 1
+    },
+    {
+      "scenario_id": "hist04c-short-14",
+      "event_id": "03f9f8c2a8e71745eb2c23ed",
+      "duration_min": 360,
+      "connected_terminal_equity": 99.77377334026805,
+      "disconnected_terminal_equity": 99.77377334026805,
+      "difference_outage_minus_connected": 0.0,
+      "connected_executed_reduction_quantity": 0.02500500100020004,
+      "missed_management_opportunities": 1
+    },
+    {
+      "scenario_id": "hist04c-short-14",
+      "event_id": "03f9f8c2a8e71745eb2c23ed",
+      "duration_min": 720,
+      "connected_terminal_equity": 99.77377334026805,
+      "disconnected_terminal_equity": 99.77377334026805,
+      "difference_outage_minus_connected": 0.0,
+      "connected_executed_reduction_quantity": 0.02500500100020004,
+      "missed_management_opportunities": 1
+    },
+    {
+      "scenario_id": "hist04c-short-14",
+      "event_id": "03f9f8c2a8e71745eb2c23ed",
+      "duration_min": 1440,
+      "connected_terminal_equity": 99.77377334026805,
+      "disconnected_terminal_equity": 99.77377334026805,
+      "difference_outage_minus_connected": 0.0,
+      "connected_executed_reduction_quantity": 0.02500500100020004,
+      "missed_management_opportunities": 1
+    },
+    {
+      "scenario_id": "hist04c-short-15",
+      "event_id": "6d2f3a03975912668266b0bc",
+      "duration_min": 5,
+      "connected_terminal_equity": 99.77919332676535,
+      "disconnected_terminal_equity": 99.77919332676535,
+      "difference_outage_minus_connected": 0.0,
+      "connected_executed_reduction_quantity": 0.02500500100020004,
+      "missed_management_opportunities": 1
+    },
+    {
+      "scenario_id": "hist04c-short-15",
+      "event_id": "6d2f3a03975912668266b0bc",
+      "duration_min": 15,
+      "connected_terminal_equity": 99.77919332676535,
+      "disconnected_terminal_equity": 99.77919332676535,
+      "difference_outage_minus_connected": 0.0,
+      "connected_executed_reduction_quantity": 0.02500500100020004,
+      "missed_management_opportunities": 1
+    },
+    {
+      "scenario_id": "hist04c-short-15",
+      "event_id": "6d2f3a03975912668266b0bc",
+      "duration_min": 60,
+      "connected_terminal_equity": 99.77919332676535,
+      "disconnected_terminal_equity": 99.77919332676535,
+      "difference_outage_minus_connected": 0.0,
+      "connected_executed_reduction_quantity": 0.02500500100020004,
+      "missed_management_opportunities": 1
+    },
+    {
+      "scenario_id": "hist04c-short-15",
+      "event_id": "6d2f3a03975912668266b0bc",
+      "duration_min": 180,
+      "connected_terminal_equity": 99.77919332676535,
+      "disconnected_terminal_equity": 99.77919332676535,
+      "difference_outage_minus_connected": 0.0,
+      "connected_executed_reduction_quantity": 0.02500500100020004,
+      "missed_management_opportunities": 1
+    },
+    {
+      "scenario_id": "hist04c-short-15",
+      "event_id": "6d2f3a03975912668266b0bc",
+      "duration_min": 360,
+      "connected_terminal_equity": 99.77919332676535,
+      "disconnected_terminal_equity": 99.77919332676535,
+      "difference_outage_minus_connected": 0.0,
+      "connected_executed_reduction_quantity": 0.02500500100020004,
+      "missed_management_opportunities": 1
+    },
+    {
+      "scenario_id": "hist04c-short-15",
+      "event_id": "6d2f3a03975912668266b0bc",
+      "duration_min": 720,
+      "connected_terminal_equity": 99.77919332676535,
+      "disconnected_terminal_equity": 99.77919332676535,
+      "difference_outage_minus_connected": 0.0,
+      "connected_executed_reduction_quantity": 0.02500500100020004,
+      "missed_management_opportunities": 1
+    },
+    {
+      "scenario_id": "hist04c-short-15",
+      "event_id": "6d2f3a03975912668266b0bc",
+      "duration_min": 1440,
+      "connected_terminal_equity": 99.77919332676535,
+      "disconnected_terminal_equity": 99.77919332676535,
+      "difference_outage_minus_connected": 0.0,
+      "connected_executed_reduction_quantity": 0.02500500100020004,
+      "missed_management_opportunities": 1
+    }
+  ]
+}
