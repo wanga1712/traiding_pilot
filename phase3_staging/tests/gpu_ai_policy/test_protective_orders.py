@@ -353,7 +353,8 @@ def test_negative_control_detects_false_client_protection_claim_on_live_simulato
     tp=next(o for o in x.exchange_orders.values() if o.order_type=="TAKE_PROFIT")
     del x.exchange_orders[tp.order_id]  # Client still claims both acknowledged orders exist.
     result=verify_protection_reconciliation(x)
-    assert result["client_confirmed"] is True
+    assert result["client_current_confirmation_claim"] is True
+    assert result["client_confirmed"] is False
     assert result["exchange_protected"] is False
     assert result["false_confirmation"] is True
 

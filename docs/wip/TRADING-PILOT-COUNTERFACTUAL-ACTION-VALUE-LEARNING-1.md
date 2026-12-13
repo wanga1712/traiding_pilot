@@ -155,3 +155,11 @@ trading is permitted. Evidence and final acceptance results will be appended her
 
 OOS/RUN2-2021 access, model training, external
 recapitalization, real exchange API requests, and live trading remain zero/disabled.
+
+## Stage 04E — connectivity and execution resilience
+
+**Status: REVIEW accepted for the historical research simulator scope; parent WIP remains ACTIVE.** Independent review accepted the Stage 04E evidence at published HEAD `81b6c56160c22706afe4a182b69072b1bbab9b97`, frozen simulator implementation `baf375f9db1ea594292ae640999d5ef2a0b4c627`. The final manifest records 448 Experiment A branches, 210 Experiment B branches, 26 controlled fault cases, 20/20 mandatory gates, and no accounting failures. All 31 runtime artifacts matched the manifest SHA-256 hashes when Stage 04F began. This acceptance is limited to the tested simulator scope; it is not strategy profitability evidence.
+
+## Stage 04F — protected trade-plan dataset
+
+**Status: ACTIVE.** Use an isolated clean S13 worktree from the published Stage 04E HEAD. The original source worktree retains an unrelated uncommitted `test_protective_orders.py` assertion correction; the Stage 04F branch records that test correction explicitly. No simulator implementation change was needed to reproduce 246 passing GPU-policy tests. Freeze the causal dataset specification and feature registry before generating new outcomes. Keep OOS, 2021 RUN2, model training, external model requests, real exchange requests, and live trading disabled.
