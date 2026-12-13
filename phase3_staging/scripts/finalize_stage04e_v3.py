@@ -172,7 +172,7 @@ counts={"mandatory_gates_total":len(gates),
 head=subprocess.check_output(["git","rev-parse","HEAD"],cwd=BASE,text=True).strip()
 matrix={"evidence_class":"FINAL_STAGE04E_VERIFICATION","source_commit":head,
         "historical_evidence_reuse":{"primary_branches":len(primary),"management_branches":len(management),
-          "compatibility_check":"Historical market execution paths are unchanged by final-gate, protection-claim, client-clock and discretionary-request repairs."},
+          "compatibility_check":"Affected historical A and B evidence was rerun; economic and outcome columns match preserved pre-revalidation artifacts."},
         "gates":gates,**counts}
 (ROOT/"required_safety_gate_matrix_v3.json").write_text(json.dumps(matrix,indent=2,default=str))
 test_receipt=ROOT/"stage04e_final_regression_v4.xml"
@@ -189,7 +189,7 @@ summary={"stage":"04E-COMPLETION","stage_status":"REVIEW" if counts["mandatory_g
                  "D":"PASS" if historical_funding>0 and funding["passed"]==len(funding["cases"]) else "FAIL",
                  "E":"PASS" if all(c["passed"] for c in stale["cases"]) else "FAIL"},
  "source_commit":head,"specification_commit":old["specification_commit"],
- "experiment_A_evidence_reused":True,"experiment_A_branches":len(primary),
+ "experiment_A_evidence_reused":False,"experiment_A_branches":len(primary),
  "experiment_A_equivalence":bool((eq_abs<=1e-8).all()),"management_decision_groups":comparison["decision_groups"],
  "missed_management_opportunities":comparison["missed_management_opportunities"],
  "experiment_B_economic_effect_measured":bool(sum(effect>1e-10)>0),
