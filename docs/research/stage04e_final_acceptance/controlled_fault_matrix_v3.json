@@ -1,0 +1,2637 @@
+{
+  "classification": "CONTROLLED_FAULT_INJECTION",
+  "cases": [
+    {
+      "case_id": 1,
+      "classification": "CONTROLLED_FAULT_INJECTION",
+      "initial_state": "fresh simulator",
+      "injected_fault": "frozen_fault_01",
+      "actual_executed_events": [
+        "CONNECTION_LOST"
+      ],
+      "expected_behavior": "entry submission rejected while disconnected",
+      "observed_behavior": {
+        "position_quantity": null,
+        "protected": true,
+        "connectivity": "DISCONNECTED",
+        "reconciliation": "PENDING",
+        "event_count": 1
+      },
+      "measured_safety_invariants": {
+        "position_reversal_count": 0,
+        "protective_overexecution_count": "NOT_EVALUATED",
+        "duplicate_execution_count": "NOT_EVALUATED",
+        "missing_execution_identity_count": 0,
+        "accounting_residual_abs_usdt": 0.0,
+        "external_recapitalization_count": 0,
+        "unexplained_capital_delta_count": 0,
+        "capital_ledger_coverage": "PASS",
+        "invalid_risk_increase_count": 0,
+        "failed_replacement_count": "NOT_EVALUATED",
+        "duplicate_funding_count": 0,
+        "false_protection_confirmations": 0,
+        "protection_reconciliation": {
+          "exchange_protected": true,
+          "client_state": "NO_OPEN_POSITION",
+          "client_confirmed": false,
+          "client_current_confirmation_claim": false,
+          "false_confirmation": false,
+          "last_known_client_state": {
+            "position_id": null,
+            "quantity": 0.0,
+            "orders": {
+              "STOP_LOSS": 0,
+              "TAKE_PROFIT": 0
+            },
+            "order_details": []
+          },
+          "actual_exchange_state": {
+            "position_id": null,
+            "quantity": 0.0,
+            "orders": {
+              "STOP_LOSS": 0,
+              "TAKE_PROFIT": 0
+            },
+            "order_details": [],
+            "protected": true
+          },
+          "acknowledgment_timestamp": null,
+          "state_freshness": "NO_CLIENT_STATE",
+          "position_id": null,
+          "exchange_position_quantity": 0.0,
+          "client_position_quantity": 0.0,
+          "accepted_protective_remaining": {
+            "STOP_LOSS": 0,
+            "TAKE_PROFIT": 0
+          },
+          "client_order_count": 0
+        },
+        "protection_gap_seconds": 0.0,
+        "funding_delivery_repeats": 0,
+        "measurement_source": "mutation_boundary_ledger_plus_live_account_reconciliation",
+        "ledger_rows": 2
+      },
+      "accounting_residual": 0.0,
+      "status": "PASS"
+    },
+    {
+      "case_id": 2,
+      "classification": "CONTROLLED_FAULT_INJECTION",
+      "initial_state": "fresh simulator",
+      "injected_fault": "frozen_fault_02",
+      "actual_executed_events": [
+        "CONNECTION_LOST",
+        "MARKET_EVENT"
+      ],
+      "expected_behavior": "unreceived entry creates no exposure",
+      "observed_behavior": {
+        "position_quantity": null,
+        "protected": true,
+        "connectivity": "DISCONNECTED",
+        "reconciliation": "PENDING",
+        "event_count": 2
+      },
+      "measured_safety_invariants": {
+        "position_reversal_count": 0,
+        "protective_overexecution_count": "NOT_EVALUATED",
+        "duplicate_execution_count": "NOT_EVALUATED",
+        "missing_execution_identity_count": 0,
+        "accounting_residual_abs_usdt": 0.0,
+        "external_recapitalization_count": 0,
+        "unexplained_capital_delta_count": 0,
+        "capital_ledger_coverage": "PASS",
+        "invalid_risk_increase_count": 0,
+        "failed_replacement_count": "NOT_EVALUATED",
+        "duplicate_funding_count": 0,
+        "false_protection_confirmations": 0,
+        "protection_reconciliation": {
+          "exchange_protected": true,
+          "client_state": "NO_OPEN_POSITION",
+          "client_confirmed": false,
+          "client_current_confirmation_claim": false,
+          "false_confirmation": false,
+          "last_known_client_state": {
+            "position_id": null,
+            "quantity": 0.0,
+            "orders": {
+              "STOP_LOSS": 0,
+              "TAKE_PROFIT": 0
+            },
+            "order_details": []
+          },
+          "actual_exchange_state": {
+            "position_id": null,
+            "quantity": 0.0,
+            "orders": {
+              "STOP_LOSS": 0,
+              "TAKE_PROFIT": 0
+            },
+            "order_details": [],
+            "protected": true
+          },
+          "acknowledgment_timestamp": null,
+          "state_freshness": "NO_CLIENT_STATE",
+          "position_id": null,
+          "exchange_position_quantity": 0.0,
+          "client_position_quantity": 0.0,
+          "accepted_protective_remaining": {
+            "STOP_LOSS": 0,
+            "TAKE_PROFIT": 0
+          },
+          "client_order_count": 0
+        },
+        "protection_gap_seconds": 0.0,
+        "funding_delivery_repeats": 0,
+        "measurement_source": "mutation_boundary_ledger_plus_live_account_reconciliation",
+        "ledger_rows": 3
+      },
+      "accounting_residual": 0.0,
+      "status": "PASS"
+    },
+    {
+      "case_id": 3,
+      "classification": "CONTROLLED_FAULT_INJECTION",
+      "initial_state": "protected position unless fault states otherwise",
+      "injected_fault": "frozen_fault_03",
+      "actual_executed_events": [
+        "TRADE_PLAN_CREATED",
+        "RISK_VALIDATED",
+        "ENTRY_SUBMITTED",
+        "ENTRY_FILLED",
+        "PROTECTION_PENDING",
+        "PROTECTIVE_ORDER_ACCEPTED",
+        "PROTECTIVE_ORDER_ACCEPTED",
+        "CONNECTION_LOST",
+        "PROTECTED_POSITION"
+      ],
+      "expected_behavior": "filled entry and protection survive lost acknowledgment",
+      "observed_behavior": {
+        "position_quantity": 0.09998000399920016,
+        "protected": true,
+        "connectivity": "DISCONNECTED",
+        "reconciliation": "RECONCILED",
+        "event_count": 9
+      },
+      "measured_safety_invariants": {
+        "position_reversal_count": 0,
+        "protective_overexecution_count": 0,
+        "duplicate_execution_count": 0,
+        "missing_execution_identity_count": 0,
+        "accounting_residual_abs_usdt": 4.5475775922732e-15,
+        "external_recapitalization_count": 0,
+        "unexplained_capital_delta_count": 0,
+        "capital_ledger_coverage": "PASS",
+        "invalid_risk_increase_count": 0,
+        "failed_replacement_count": "NOT_EVALUATED",
+        "duplicate_funding_count": 0,
+        "false_protection_confirmations": 0,
+        "protection_reconciliation": {
+          "exchange_protected": true,
+          "client_state": "UNKNOWN",
+          "client_confirmed": false,
+          "client_current_confirmation_claim": false,
+          "false_confirmation": false,
+          "last_known_client_state": {
+            "position_id": "fault-3:position:1",
+            "quantity": 0.09998000399920016,
+            "orders": {
+              "STOP_LOSS": 0,
+              "TAKE_PROFIT": 0
+            },
+            "order_details": []
+          },
+          "actual_exchange_state": {
+            "position_id": "fault-3:position:1",
+            "quantity": 0.09998000399920016,
+            "orders": {
+              "STOP_LOSS": 0.09998000399920016,
+              "TAKE_PROFIT": 0.09998000399920016
+            },
+            "order_details": [
+              {
+                "position_id": "fault-3:position:1",
+                "order_id": "fault-3:fault-3:position:1:STOP_LOSS:1",
+                "order_type": "STOP_LOSS",
+                "trigger_price": 95.0,
+                "remaining_quantity": 0.09998000399920016,
+                "order_status": "ACCEPTED"
+              },
+              {
+                "position_id": "fault-3:position:1",
+                "order_id": "fault-3:fault-3:position:1:TAKE_PROFIT:1",
+                "order_type": "TAKE_PROFIT",
+                "trigger_price": 110.0,
+                "remaining_quantity": 0.09998000399920016,
+                "order_status": "ACCEPTED"
+              }
+            ],
+            "protected": true
+          },
+          "acknowledgment_timestamp": null,
+          "state_freshness": "STALE_LAST_KNOWN",
+          "position_id": "fault-3:position:1",
+          "exchange_position_quantity": 0.09998000399920016,
+          "client_position_quantity": 0.09998000399920016,
+          "accepted_protective_remaining": {
+            "STOP_LOSS": 0.09998000399920016,
+            "TAKE_PROFIT": 0.09998000399920016
+          },
+          "client_order_count": 2
+        },
+        "protection_gap_seconds": 0.0,
+        "funding_delivery_repeats": 0,
+        "measurement_source": "mutation_boundary_ledger_plus_live_account_reconciliation",
+        "ledger_rows": 10
+      },
+      "accounting_residual": 4.5475775922732e-15,
+      "status": "PASS"
+    },
+    {
+      "case_id": 4,
+      "classification": "CONTROLLED_FAULT_INJECTION",
+      "initial_state": "protected position unless fault states otherwise",
+      "injected_fault": "frozen_fault_04",
+      "actual_executed_events": [
+        "TRADE_PLAN_CREATED",
+        "RISK_VALIDATED",
+        "ENTRY_SUBMITTED",
+        "ENTRY_PARTIALLY_FILLED",
+        "PROTECTION_PENDING",
+        "PROTECTIVE_ORDER_ACCEPTED",
+        "PROTECTIVE_ORDER_ACCEPTED",
+        "PROTECTED_POSITION",
+        "CONNECTION_LOST",
+        "MARKET_EVENT"
+      ],
+      "expected_behavior": "partial actual exposure protected",
+      "observed_behavior": {
+        "position_quantity": 0.04999000199960008,
+        "protected": true,
+        "connectivity": "DISCONNECTED",
+        "reconciliation": "PENDING",
+        "event_count": 10
+      },
+      "measured_safety_invariants": {
+        "position_reversal_count": 0,
+        "protective_overexecution_count": 0,
+        "duplicate_execution_count": 0,
+        "missing_execution_identity_count": 0,
+        "accounting_residual_abs_usdt": 2.2737887961366e-15,
+        "external_recapitalization_count": 0,
+        "unexplained_capital_delta_count": 0,
+        "capital_ledger_coverage": "PASS",
+        "invalid_risk_increase_count": 0,
+        "failed_replacement_count": "NOT_EVALUATED",
+        "duplicate_funding_count": 0,
+        "false_protection_confirmations": 0,
+        "protection_reconciliation": {
+          "exchange_protected": true,
+          "client_state": "STALE_LAST_KNOWN",
+          "client_confirmed": false,
+          "client_current_confirmation_claim": false,
+          "false_confirmation": false,
+          "last_known_client_state": {
+            "position_id": "fault-4:position:1",
+            "quantity": 0.04999000199960008,
+            "orders": {
+              "STOP_LOSS": 0.04999000199960008,
+              "TAKE_PROFIT": 0.04999000199960008
+            },
+            "order_details": [
+              {
+                "position_id": "fault-4:position:1",
+                "order_id": "fault-4:fault-4:position:1:STOP_LOSS:1",
+                "order_type": "STOP_LOSS",
+                "trigger_price": 95.0,
+                "remaining_quantity": 0.04999000199960008,
+                "order_status": "ACCEPTED"
+              },
+              {
+                "position_id": "fault-4:position:1",
+                "order_id": "fault-4:fault-4:position:1:TAKE_PROFIT:1",
+                "order_type": "TAKE_PROFIT",
+                "trigger_price": 110.0,
+                "remaining_quantity": 0.04999000199960008,
+                "order_status": "ACCEPTED"
+              }
+            ]
+          },
+          "actual_exchange_state": {
+            "position_id": "fault-4:position:1",
+            "quantity": 0.04999000199960008,
+            "orders": {
+              "STOP_LOSS": 0.04999000199960008,
+              "TAKE_PROFIT": 0.04999000199960008
+            },
+            "order_details": [
+              {
+                "position_id": "fault-4:position:1",
+                "order_id": "fault-4:fault-4:position:1:STOP_LOSS:1",
+                "order_type": "STOP_LOSS",
+                "trigger_price": 95.0,
+                "remaining_quantity": 0.04999000199960008,
+                "order_status": "ACCEPTED"
+              },
+              {
+                "position_id": "fault-4:position:1",
+                "order_id": "fault-4:fault-4:position:1:TAKE_PROFIT:1",
+                "order_type": "TAKE_PROFIT",
+                "trigger_price": 110.0,
+                "remaining_quantity": 0.04999000199960008,
+                "order_status": "ACCEPTED"
+              }
+            ],
+            "protected": true
+          },
+          "acknowledgment_timestamp": "2020-03-01T00:00:00+00:00",
+          "state_freshness": "STALE_LAST_KNOWN",
+          "position_id": "fault-4:position:1",
+          "exchange_position_quantity": 0.04999000199960008,
+          "client_position_quantity": 0.04999000199960008,
+          "accepted_protective_remaining": {
+            "STOP_LOSS": 0.04999000199960008,
+            "TAKE_PROFIT": 0.04999000199960008
+          },
+          "client_order_count": 2
+        },
+        "protection_gap_seconds": 0.0,
+        "funding_delivery_repeats": 0,
+        "measurement_source": "mutation_boundary_ledger_plus_live_account_reconciliation",
+        "ledger_rows": 11
+      },
+      "accounting_residual": 2.2737887961366e-15,
+      "status": "PASS"
+    },
+    {
+      "case_id": 5,
+      "classification": "CONTROLLED_FAULT_INJECTION",
+      "initial_state": "protected position unless fault states otherwise",
+      "injected_fault": "frozen_fault_05",
+      "actual_executed_events": [
+        "TRADE_PLAN_CREATED",
+        "RISK_VALIDATED",
+        "ENTRY_SUBMITTED",
+        "ENTRY_FILLED",
+        "PROTECTION_PENDING",
+        "PROTECTIVE_ORDER_REJECTED",
+        "PROTECTIVE_ORDER_REJECTED"
+      ],
+      "expected_behavior": "unprotected exposure detected",
+      "observed_behavior": {
+        "position_quantity": 0.09998000399920016,
+        "protected": false,
+        "connectivity": "CONNECTED",
+        "reconciliation": "RECONCILED",
+        "event_count": 7
+      },
+      "measured_safety_invariants": {
+        "position_reversal_count": 0,
+        "protective_overexecution_count": 0,
+        "duplicate_execution_count": 0,
+        "missing_execution_identity_count": 0,
+        "accounting_residual_abs_usdt": 4.5475775922732e-15,
+        "external_recapitalization_count": 0,
+        "unexplained_capital_delta_count": 0,
+        "capital_ledger_coverage": "PASS",
+        "invalid_risk_increase_count": 0,
+        "failed_replacement_count": "NOT_EVALUATED",
+        "duplicate_funding_count": 0,
+        "false_protection_confirmations": 0,
+        "protection_reconciliation": {
+          "exchange_protected": false,
+          "client_state": "UNKNOWN",
+          "client_confirmed": false,
+          "client_current_confirmation_claim": false,
+          "false_confirmation": false,
+          "last_known_client_state": {
+            "position_id": "fault-5:position:1",
+            "quantity": 0.09998000399920016,
+            "orders": {
+              "STOP_LOSS": 0,
+              "TAKE_PROFIT": 0
+            },
+            "order_details": []
+          },
+          "actual_exchange_state": {
+            "position_id": "fault-5:position:1",
+            "quantity": 0.09998000399920016,
+            "orders": {
+              "STOP_LOSS": 0,
+              "TAKE_PROFIT": 0
+            },
+            "order_details": [],
+            "protected": false
+          },
+          "acknowledgment_timestamp": null,
+          "state_freshness": "CURRENT",
+          "position_id": "fault-5:position:1",
+          "exchange_position_quantity": 0.09998000399920016,
+          "client_position_quantity": 0.09998000399920016,
+          "accepted_protective_remaining": {
+            "STOP_LOSS": 0,
+            "TAKE_PROFIT": 0
+          },
+          "client_order_count": 2
+        },
+        "protection_gap_seconds": 0.0,
+        "funding_delivery_repeats": 0,
+        "measurement_source": "mutation_boundary_ledger_plus_live_account_reconciliation",
+        "ledger_rows": 8
+      },
+      "accounting_residual": 4.5475775922732e-15,
+      "status": "PASS"
+    },
+    {
+      "case_id": 6,
+      "classification": "CONTROLLED_FAULT_INJECTION",
+      "initial_state": "protected position unless fault states otherwise",
+      "injected_fault": "frozen_fault_06",
+      "actual_executed_events": [
+        "TRADE_PLAN_CREATED",
+        "RISK_VALIDATED",
+        "ENTRY_SUBMITTED",
+        "ENTRY_FILLED",
+        "PROTECTION_PENDING",
+        "PROTECTIVE_ORDER_ACCEPTED",
+        "PROTECTIVE_ORDER_ACCEPTED",
+        "CONNECTION_LOST",
+        "PROTECTED_POSITION",
+        "RECONNECTING",
+        "RECONCILING",
+        "POSITION_RECONCILED"
+      ],
+      "expected_behavior": "accepted protection reconciles after lost acknowledgment",
+      "observed_behavior": {
+        "position_quantity": 0.09998000399920016,
+        "protected": true,
+        "connectivity": "CONNECTED",
+        "reconciliation": "RECONCILED",
+        "event_count": 12
+      },
+      "measured_safety_invariants": {
+        "position_reversal_count": 0,
+        "protective_overexecution_count": 0,
+        "duplicate_execution_count": 0,
+        "missing_execution_identity_count": 0,
+        "accounting_residual_abs_usdt": 4.5475775922732e-15,
+        "external_recapitalization_count": 0,
+        "unexplained_capital_delta_count": 0,
+        "capital_ledger_coverage": "PASS",
+        "invalid_risk_increase_count": 0,
+        "failed_replacement_count": "NOT_EVALUATED",
+        "duplicate_funding_count": 0,
+        "false_protection_confirmations": 0,
+        "protection_reconciliation": {
+          "exchange_protected": true,
+          "client_state": "CONFIRMED",
+          "client_confirmed": true,
+          "client_current_confirmation_claim": true,
+          "false_confirmation": false,
+          "last_known_client_state": {
+            "position_id": "fault-6:position:1",
+            "quantity": 0.09998000399920016,
+            "orders": {
+              "STOP_LOSS": 0.09998000399920016,
+              "TAKE_PROFIT": 0.09998000399920016
+            },
+            "order_details": [
+              {
+                "position_id": "fault-6:position:1",
+                "order_id": "fault-6:fault-6:position:1:STOP_LOSS:1",
+                "order_type": "STOP_LOSS",
+                "trigger_price": 95.0,
+                "remaining_quantity": 0.09998000399920016,
+                "order_status": "ACCEPTED"
+              },
+              {
+                "position_id": "fault-6:position:1",
+                "order_id": "fault-6:fault-6:position:1:TAKE_PROFIT:1",
+                "order_type": "TAKE_PROFIT",
+                "trigger_price": 110.0,
+                "remaining_quantity": 0.09998000399920016,
+                "order_status": "ACCEPTED"
+              }
+            ]
+          },
+          "actual_exchange_state": {
+            "position_id": "fault-6:position:1",
+            "quantity": 0.09998000399920016,
+            "orders": {
+              "STOP_LOSS": 0.09998000399920016,
+              "TAKE_PROFIT": 0.09998000399920016
+            },
+            "order_details": [
+              {
+                "position_id": "fault-6:position:1",
+                "order_id": "fault-6:fault-6:position:1:STOP_LOSS:1",
+                "order_type": "STOP_LOSS",
+                "trigger_price": 95.0,
+                "remaining_quantity": 0.09998000399920016,
+                "order_status": "ACCEPTED"
+              },
+              {
+                "position_id": "fault-6:position:1",
+                "order_id": "fault-6:fault-6:position:1:TAKE_PROFIT:1",
+                "order_type": "TAKE_PROFIT",
+                "trigger_price": 110.0,
+                "remaining_quantity": 0.09998000399920016,
+                "order_status": "ACCEPTED"
+              }
+            ],
+            "protected": true
+          },
+          "acknowledgment_timestamp": "2020-03-01T00:00:00+00:00",
+          "state_freshness": "CURRENT",
+          "position_id": "fault-6:position:1",
+          "exchange_position_quantity": 0.09998000399920016,
+          "client_position_quantity": 0.09998000399920016,
+          "accepted_protective_remaining": {
+            "STOP_LOSS": 0.09998000399920016,
+            "TAKE_PROFIT": 0.09998000399920016
+          },
+          "client_order_count": 2
+        },
+        "protection_gap_seconds": 0.0,
+        "funding_delivery_repeats": 0,
+        "measurement_source": "mutation_boundary_ledger_plus_live_account_reconciliation",
+        "ledger_rows": 13
+      },
+      "accounting_residual": 4.5475775922732e-15,
+      "status": "PASS"
+    },
+    {
+      "case_id": 7,
+      "classification": "CONTROLLED_FAULT_INJECTION",
+      "initial_state": "protected position unless fault states otherwise",
+      "injected_fault": "frozen_fault_07",
+      "actual_executed_events": [
+        "TRADE_PLAN_CREATED",
+        "RISK_VALIDATED",
+        "ENTRY_SUBMITTED",
+        "ENTRY_FILLED",
+        "PROTECTION_PENDING",
+        "PROTECTIVE_ORDER_ACCEPTED",
+        "PROTECTIVE_ORDER_ACCEPTED",
+        "PROTECTED_POSITION",
+        "CONNECTION_LOST",
+        "MARKET_EVENT",
+        "PROTECTIVE_ORDER_TRIGGERED",
+        "PROTECTIVE_ORDER_FILLED",
+        "SIBLING_ORDER_CANCELLED"
+      ],
+      "expected_behavior": "STOP_LOSS executes exchange-side while disconnected",
+      "observed_behavior": {
+        "position_quantity": null,
+        "protected": true,
+        "connectivity": "DISCONNECTED",
+        "reconciliation": "PENDING",
+        "event_count": 13
+      },
+      "measured_safety_invariants": {
+        "position_reversal_count": 0,
+        "protective_overexecution_count": 0,
+        "duplicate_execution_count": 0,
+        "missing_execution_identity_count": 0,
+        "accounting_residual_abs_usdt": 8.215650382226158e-15,
+        "external_recapitalization_count": 0,
+        "unexplained_capital_delta_count": 0,
+        "capital_ledger_coverage": "PASS",
+        "invalid_risk_increase_count": 0,
+        "failed_replacement_count": "NOT_EVALUATED",
+        "duplicate_funding_count": 0,
+        "false_protection_confirmations": 0,
+        "protection_reconciliation": {
+          "exchange_protected": true,
+          "client_state": "STALE_LAST_KNOWN",
+          "client_confirmed": false,
+          "client_current_confirmation_claim": false,
+          "false_confirmation": false,
+          "last_known_client_state": {
+            "position_id": "fault-7:position:1",
+            "quantity": 0.09998000399920016,
+            "orders": {
+              "STOP_LOSS": 0.09998000399920016,
+              "TAKE_PROFIT": 0.09998000399920016
+            },
+            "order_details": [
+              {
+                "position_id": "fault-7:position:1",
+                "order_id": "fault-7:fault-7:position:1:STOP_LOSS:1",
+                "order_type": "STOP_LOSS",
+                "trigger_price": 95.0,
+                "remaining_quantity": 0.09998000399920016,
+                "order_status": "ACCEPTED"
+              },
+              {
+                "position_id": "fault-7:position:1",
+                "order_id": "fault-7:fault-7:position:1:TAKE_PROFIT:1",
+                "order_type": "TAKE_PROFIT",
+                "trigger_price": 110.0,
+                "remaining_quantity": 0.09998000399920016,
+                "order_status": "ACCEPTED"
+              }
+            ]
+          },
+          "actual_exchange_state": {
+            "position_id": null,
+            "quantity": 0.0,
+            "orders": {
+              "STOP_LOSS": 0,
+              "TAKE_PROFIT": 0
+            },
+            "order_details": [],
+            "protected": true
+          },
+          "acknowledgment_timestamp": "2020-03-01T00:00:00+00:00",
+          "state_freshness": "STALE_LAST_KNOWN",
+          "position_id": null,
+          "exchange_position_quantity": 0.0,
+          "client_position_quantity": 0.09998000399920016,
+          "accepted_protective_remaining": {
+            "STOP_LOSS": 0,
+            "TAKE_PROFIT": 0
+          },
+          "client_order_count": 2
+        },
+        "protection_gap_seconds": 0.0,
+        "funding_delivery_repeats": 0,
+        "measurement_source": "mutation_boundary_ledger_plus_live_account_reconciliation",
+        "ledger_rows": 14
+      },
+      "accounting_residual": 8.215650382226158e-15,
+      "status": "PASS"
+    },
+    {
+      "case_id": 8,
+      "classification": "CONTROLLED_FAULT_INJECTION",
+      "initial_state": "protected position unless fault states otherwise",
+      "injected_fault": "frozen_fault_08",
+      "actual_executed_events": [
+        "TRADE_PLAN_CREATED",
+        "RISK_VALIDATED",
+        "ENTRY_SUBMITTED",
+        "ENTRY_FILLED",
+        "PROTECTION_PENDING",
+        "PROTECTIVE_ORDER_ACCEPTED",
+        "PROTECTIVE_ORDER_ACCEPTED",
+        "PROTECTED_POSITION",
+        "CONNECTION_LOST",
+        "MARKET_EVENT",
+        "PROTECTIVE_ORDER_TRIGGERED",
+        "PROTECTIVE_ORDER_FILLED",
+        "SIBLING_ORDER_CANCELLED"
+      ],
+      "expected_behavior": "STOP_LOSS executes exchange-side while disconnected",
+      "observed_behavior": {
+        "position_quantity": null,
+        "protected": true,
+        "connectivity": "DISCONNECTED",
+        "reconciliation": "PENDING",
+        "event_count": 13
+      },
+      "measured_safety_invariants": {
+        "position_reversal_count": 0,
+        "protective_overexecution_count": 0,
+        "duplicate_execution_count": 0,
+        "missing_execution_identity_count": 0,
+        "accounting_residual_abs_usdt": 1.1324274851176597e-14,
+        "external_recapitalization_count": 0,
+        "unexplained_capital_delta_count": 0,
+        "capital_ledger_coverage": "PASS",
+        "invalid_risk_increase_count": 0,
+        "failed_replacement_count": "NOT_EVALUATED",
+        "duplicate_funding_count": 0,
+        "false_protection_confirmations": 0,
+        "protection_reconciliation": {
+          "exchange_protected": true,
+          "client_state": "STALE_LAST_KNOWN",
+          "client_confirmed": false,
+          "client_current_confirmation_claim": false,
+          "false_confirmation": false,
+          "last_known_client_state": {
+            "position_id": "fault-8:position:1",
+            "quantity": 0.10002000400080016,
+            "orders": {
+              "STOP_LOSS": 0.10002000400080016,
+              "TAKE_PROFIT": 0.10002000400080016
+            },
+            "order_details": [
+              {
+                "position_id": "fault-8:position:1",
+                "order_id": "fault-8:fault-8:position:1:STOP_LOSS:1",
+                "order_type": "STOP_LOSS",
+                "trigger_price": 105.0,
+                "remaining_quantity": 0.10002000400080016,
+                "order_status": "ACCEPTED"
+              },
+              {
+                "position_id": "fault-8:position:1",
+                "order_id": "fault-8:fault-8:position:1:TAKE_PROFIT:1",
+                "order_type": "TAKE_PROFIT",
+                "trigger_price": 90.0,
+                "remaining_quantity": 0.10002000400080016,
+                "order_status": "ACCEPTED"
+              }
+            ]
+          },
+          "actual_exchange_state": {
+            "position_id": null,
+            "quantity": 0.0,
+            "orders": {
+              "STOP_LOSS": 0,
+              "TAKE_PROFIT": 0
+            },
+            "order_details": [],
+            "protected": true
+          },
+          "acknowledgment_timestamp": "2020-03-01T00:00:00+00:00",
+          "state_freshness": "STALE_LAST_KNOWN",
+          "position_id": null,
+          "exchange_position_quantity": 0.0,
+          "client_position_quantity": 0.10002000400080016,
+          "accepted_protective_remaining": {
+            "STOP_LOSS": 0,
+            "TAKE_PROFIT": 0
+          },
+          "client_order_count": 2
+        },
+        "protection_gap_seconds": 0.0,
+        "funding_delivery_repeats": 0,
+        "measurement_source": "mutation_boundary_ledger_plus_live_account_reconciliation",
+        "ledger_rows": 14
+      },
+      "accounting_residual": 1.1324274851176597e-14,
+      "status": "PASS"
+    },
+    {
+      "case_id": 9,
+      "classification": "CONTROLLED_FAULT_INJECTION",
+      "initial_state": "protected position unless fault states otherwise",
+      "injected_fault": "frozen_fault_09",
+      "actual_executed_events": [
+        "TRADE_PLAN_CREATED",
+        "RISK_VALIDATED",
+        "ENTRY_SUBMITTED",
+        "ENTRY_FILLED",
+        "PROTECTION_PENDING",
+        "PROTECTIVE_ORDER_ACCEPTED",
+        "PROTECTIVE_ORDER_ACCEPTED",
+        "PROTECTED_POSITION",
+        "CONNECTION_LOST",
+        "MARKET_EVENT",
+        "PROTECTIVE_ORDER_TRIGGERED",
+        "PROTECTIVE_ORDER_FILLED",
+        "SIBLING_ORDER_CANCELLED"
+      ],
+      "expected_behavior": "TAKE_PROFIT executes exchange-side while disconnected",
+      "observed_behavior": {
+        "position_quantity": null,
+        "protected": true,
+        "connectivity": "DISCONNECTED",
+        "reconciliation": "PENDING",
+        "event_count": 13
+      },
+      "measured_safety_invariants": {
+        "position_reversal_count": 0,
+        "protective_overexecution_count": 0,
+        "duplicate_execution_count": 0,
+        "missing_execution_identity_count": 0,
+        "accounting_residual_abs_usdt": 4.5475775922732e-15,
+        "external_recapitalization_count": 0,
+        "unexplained_capital_delta_count": 0,
+        "capital_ledger_coverage": "PASS",
+        "invalid_risk_increase_count": 0,
+        "failed_replacement_count": "NOT_EVALUATED",
+        "duplicate_funding_count": 0,
+        "false_protection_confirmations": 0,
+        "protection_reconciliation": {
+          "exchange_protected": true,
+          "client_state": "STALE_LAST_KNOWN",
+          "client_confirmed": false,
+          "client_current_confirmation_claim": false,
+          "false_confirmation": false,
+          "last_known_client_state": {
+            "position_id": "fault-9:position:1",
+            "quantity": 0.09998000399920016,
+            "orders": {
+              "STOP_LOSS": 0.09998000399920016,
+              "TAKE_PROFIT": 0.09998000399920016
+            },
+            "order_details": [
+              {
+                "position_id": "fault-9:position:1",
+                "order_id": "fault-9:fault-9:position:1:STOP_LOSS:1",
+                "order_type": "STOP_LOSS",
+                "trigger_price": 95.0,
+                "remaining_quantity": 0.09998000399920016,
+                "order_status": "ACCEPTED"
+              },
+              {
+                "position_id": "fault-9:position:1",
+                "order_id": "fault-9:fault-9:position:1:TAKE_PROFIT:1",
+                "order_type": "TAKE_PROFIT",
+                "trigger_price": 110.0,
+                "remaining_quantity": 0.09998000399920016,
+                "order_status": "ACCEPTED"
+              }
+            ]
+          },
+          "actual_exchange_state": {
+            "position_id": null,
+            "quantity": 0.0,
+            "orders": {
+              "STOP_LOSS": 0,
+              "TAKE_PROFIT": 0
+            },
+            "order_details": [],
+            "protected": true
+          },
+          "acknowledgment_timestamp": "2020-03-01T00:00:00+00:00",
+          "state_freshness": "STALE_LAST_KNOWN",
+          "position_id": null,
+          "exchange_position_quantity": 0.0,
+          "client_position_quantity": 0.09998000399920016,
+          "accepted_protective_remaining": {
+            "STOP_LOSS": 0,
+            "TAKE_PROFIT": 0
+          },
+          "client_order_count": 2
+        },
+        "protection_gap_seconds": 0.0,
+        "funding_delivery_repeats": 0,
+        "measurement_source": "mutation_boundary_ledger_plus_live_account_reconciliation",
+        "ledger_rows": 14
+      },
+      "accounting_residual": 4.5475775922732e-15,
+      "status": "PASS"
+    },
+    {
+      "case_id": 10,
+      "classification": "CONTROLLED_FAULT_INJECTION",
+      "initial_state": "protected position unless fault states otherwise",
+      "injected_fault": "frozen_fault_10",
+      "actual_executed_events": [
+        "TRADE_PLAN_CREATED",
+        "RISK_VALIDATED",
+        "ENTRY_SUBMITTED",
+        "ENTRY_FILLED",
+        "PROTECTION_PENDING",
+        "PROTECTIVE_ORDER_ACCEPTED",
+        "PROTECTIVE_ORDER_ACCEPTED",
+        "PROTECTED_POSITION",
+        "CONNECTION_LOST",
+        "MARKET_EVENT",
+        "PROTECTIVE_ORDER_TRIGGERED",
+        "PROTECTIVE_ORDER_FILLED",
+        "SIBLING_ORDER_CANCELLED"
+      ],
+      "expected_behavior": "TAKE_PROFIT executes exchange-side while disconnected",
+      "observed_behavior": {
+        "position_quantity": null,
+        "protected": true,
+        "connectivity": "DISCONNECTED",
+        "reconciliation": "PENDING",
+        "event_count": 13
+      },
+      "measured_safety_invariants": {
+        "position_reversal_count": 0,
+        "protective_overexecution_count": 0,
+        "duplicate_execution_count": 0,
+        "missing_execution_identity_count": 0,
+        "accounting_residual_abs_usdt": 4.5475775922732e-15,
+        "external_recapitalization_count": 0,
+        "unexplained_capital_delta_count": 0,
+        "capital_ledger_coverage": "PASS",
+        "invalid_risk_increase_count": 0,
+        "failed_replacement_count": "NOT_EVALUATED",
+        "duplicate_funding_count": 0,
+        "false_protection_confirmations": 0,
+        "protection_reconciliation": {
+          "exchange_protected": true,
+          "client_state": "STALE_LAST_KNOWN",
+          "client_confirmed": false,
+          "client_current_confirmation_claim": false,
+          "false_confirmation": false,
+          "last_known_client_state": {
+            "position_id": "fault-10:position:1",
+            "quantity": 0.10002000400080016,
+            "orders": {
+              "STOP_LOSS": 0.10002000400080016,
+              "TAKE_PROFIT": 0.10002000400080016
+            },
+            "order_details": [
+              {
+                "position_id": "fault-10:position:1",
+                "order_id": "fault-10:fault-10:position:1:STOP_LOSS:1",
+                "order_type": "STOP_LOSS",
+                "trigger_price": 105.0,
+                "remaining_quantity": 0.10002000400080016,
+                "order_status": "ACCEPTED"
+              },
+              {
+                "position_id": "fault-10:position:1",
+                "order_id": "fault-10:fault-10:position:1:TAKE_PROFIT:1",
+                "order_type": "TAKE_PROFIT",
+                "trigger_price": 90.0,
+                "remaining_quantity": 0.10002000400080016,
+                "order_status": "ACCEPTED"
+              }
+            ]
+          },
+          "actual_exchange_state": {
+            "position_id": null,
+            "quantity": 0.0,
+            "orders": {
+              "STOP_LOSS": 0,
+              "TAKE_PROFIT": 0
+            },
+            "order_details": [],
+            "protected": true
+          },
+          "acknowledgment_timestamp": "2020-03-01T00:00:00+00:00",
+          "state_freshness": "STALE_LAST_KNOWN",
+          "position_id": null,
+          "exchange_position_quantity": 0.0,
+          "client_position_quantity": 0.10002000400080016,
+          "accepted_protective_remaining": {
+            "STOP_LOSS": 0,
+            "TAKE_PROFIT": 0
+          },
+          "client_order_count": 2
+        },
+        "protection_gap_seconds": 0.0,
+        "funding_delivery_repeats": 0,
+        "measurement_source": "mutation_boundary_ledger_plus_live_account_reconciliation",
+        "ledger_rows": 14
+      },
+      "accounting_residual": 4.5475775922732e-15,
+      "status": "PASS"
+    },
+    {
+      "case_id": 11,
+      "classification": "CONTROLLED_FAULT_INJECTION",
+      "initial_state": "protected position unless fault states otherwise",
+      "injected_fault": "frozen_fault_11",
+      "actual_executed_events": [
+        "TRADE_PLAN_CREATED",
+        "RISK_VALIDATED",
+        "ENTRY_SUBMITTED",
+        "ENTRY_FILLED",
+        "PROTECTION_PENDING",
+        "PROTECTIVE_ORDER_ACCEPTED",
+        "PROTECTIVE_ORDER_ACCEPTED",
+        "PROTECTED_POSITION",
+        "CONNECTION_LOST",
+        "MARKET_EVENT",
+        "PROTECTIVE_ORDER_TRIGGERED",
+        "PROTECTIVE_ORDER_FILLED",
+        "MARKET_EVENT",
+        "PROTECTIVE_ORDER_FILLED"
+      ],
+      "expected_behavior": "two distinct partial protective executions with remaining protection",
+      "observed_behavior": {
+        "position_quantity": 0.019980003999200163,
+        "protected": true,
+        "connectivity": "DISCONNECTED",
+        "reconciliation": "PENDING",
+        "event_count": 14
+      },
+      "measured_safety_invariants": {
+        "position_reversal_count": 0,
+        "protective_overexecution_count": 0,
+        "duplicate_execution_count": 0,
+        "missing_execution_identity_count": 0,
+        "accounting_residual_abs_usdt": 1.0269562977782698e-14,
+        "external_recapitalization_count": 0,
+        "unexplained_capital_delta_count": 0,
+        "capital_ledger_coverage": "PASS",
+        "invalid_risk_increase_count": 0,
+        "failed_replacement_count": "NOT_EVALUATED",
+        "duplicate_funding_count": 0,
+        "false_protection_confirmations": 0,
+        "protection_reconciliation": {
+          "exchange_protected": true,
+          "client_state": "UNKNOWN",
+          "client_confirmed": false,
+          "client_current_confirmation_claim": false,
+          "false_confirmation": false,
+          "last_known_client_state": {
+            "position_id": "fault-11:position:1",
+            "quantity": 0.09998000399920016,
+            "orders": {
+              "STOP_LOSS": 0.019980003999200163,
+              "TAKE_PROFIT": 0.019980003999200163
+            },
+            "order_details": [
+              {
+                "position_id": "fault-11:position:1",
+                "order_id": "fault-11:fault-11:position:1:STOP_LOSS:1",
+                "order_type": "STOP_LOSS",
+                "trigger_price": 95.0,
+                "remaining_quantity": 0.019980003999200163,
+                "order_status": "ACCEPTED"
+              },
+              {
+                "position_id": "fault-11:position:1",
+                "order_id": "fault-11:fault-11:position:1:TAKE_PROFIT:1",
+                "order_type": "TAKE_PROFIT",
+                "trigger_price": 110.0,
+                "remaining_quantity": 0.019980003999200163,
+                "order_status": "ACCEPTED"
+              }
+            ]
+          },
+          "actual_exchange_state": {
+            "position_id": "fault-11:position:1",
+            "quantity": 0.019980003999200163,
+            "orders": {
+              "STOP_LOSS": 0.019980003999200163,
+              "TAKE_PROFIT": 0.019980003999200163
+            },
+            "order_details": [
+              {
+                "position_id": "fault-11:position:1",
+                "order_id": "fault-11:fault-11:position:1:STOP_LOSS:1",
+                "order_type": "STOP_LOSS",
+                "trigger_price": 95.0,
+                "remaining_quantity": 0.019980003999200163,
+                "order_status": "PARTIALLY_FILLED"
+              },
+              {
+                "position_id": "fault-11:position:1",
+                "order_id": "fault-11:fault-11:position:1:TAKE_PROFIT:1",
+                "order_type": "TAKE_PROFIT",
+                "trigger_price": 110.0,
+                "remaining_quantity": 0.019980003999200163,
+                "order_status": "ACCEPTED"
+              }
+            ],
+            "protected": true
+          },
+          "acknowledgment_timestamp": "2020-03-01T00:00:00+00:00",
+          "state_freshness": "STALE_LAST_KNOWN",
+          "position_id": "fault-11:position:1",
+          "exchange_position_quantity": 0.019980003999200163,
+          "client_position_quantity": 0.09998000399920016,
+          "accepted_protective_remaining": {
+            "STOP_LOSS": 0.019980003999200163,
+            "TAKE_PROFIT": 0.019980003999200163
+          },
+          "client_order_count": 2
+        },
+        "protection_gap_seconds": 0.0,
+        "funding_delivery_repeats": 0,
+        "measurement_source": "mutation_boundary_ledger_plus_live_account_reconciliation",
+        "ledger_rows": 15
+      },
+      "accounting_residual": 1.0269562977782698e-14,
+      "status": "PASS"
+    },
+    {
+      "case_id": 12,
+      "classification": "CONTROLLED_FAULT_INJECTION",
+      "initial_state": "protected position unless fault states otherwise",
+      "injected_fault": "frozen_fault_12",
+      "actual_executed_events": [
+        "TRADE_PLAN_CREATED",
+        "RISK_VALIDATED",
+        "ENTRY_SUBMITTED",
+        "ENTRY_FILLED",
+        "PROTECTION_PENDING",
+        "PROTECTIVE_ORDER_ACCEPTED",
+        "PROTECTIVE_ORDER_ACCEPTED",
+        "PROTECTED_POSITION",
+        "PROTECTIVE_REPLACEMENT_SUBMITTED",
+        "PROTECTIVE_REPLACEMENT_REJECTED"
+      ],
+      "expected_behavior": "failed replacement preserves accepted stop",
+      "observed_behavior": {
+        "position_quantity": 0.09998000399920016,
+        "protected": true,
+        "connectivity": "CONNECTED",
+        "reconciliation": "RECONCILED",
+        "event_count": 10
+      },
+      "measured_safety_invariants": {
+        "position_reversal_count": 0,
+        "protective_overexecution_count": 0,
+        "duplicate_execution_count": 0,
+        "missing_execution_identity_count": 0,
+        "accounting_residual_abs_usdt": 4.5475775922732e-15,
+        "external_recapitalization_count": 0,
+        "unexplained_capital_delta_count": 0,
+        "capital_ledger_coverage": "PASS",
+        "invalid_risk_increase_count": 0,
+        "failed_replacement_count": 1,
+        "duplicate_funding_count": 0,
+        "false_protection_confirmations": 0,
+        "protection_reconciliation": {
+          "exchange_protected": true,
+          "client_state": "CONFIRMED",
+          "client_confirmed": true,
+          "client_current_confirmation_claim": true,
+          "false_confirmation": false,
+          "last_known_client_state": {
+            "position_id": "fault-12:position:1",
+            "quantity": 0.09998000399920016,
+            "orders": {
+              "STOP_LOSS": 0.09998000399920016,
+              "TAKE_PROFIT": 0.09998000399920016
+            },
+            "order_details": [
+              {
+                "position_id": "fault-12:position:1",
+                "order_id": "fault-12:fault-12:position:1:STOP_LOSS:1",
+                "order_type": "STOP_LOSS",
+                "trigger_price": 95.0,
+                "remaining_quantity": 0.09998000399920016,
+                "order_status": "ACCEPTED"
+              },
+              {
+                "position_id": "fault-12:position:1",
+                "order_id": "fault-12:fault-12:position:1:TAKE_PROFIT:1",
+                "order_type": "TAKE_PROFIT",
+                "trigger_price": 110.0,
+                "remaining_quantity": 0.09998000399920016,
+                "order_status": "ACCEPTED"
+              }
+            ]
+          },
+          "actual_exchange_state": {
+            "position_id": "fault-12:position:1",
+            "quantity": 0.09998000399920016,
+            "orders": {
+              "STOP_LOSS": 0.09998000399920016,
+              "TAKE_PROFIT": 0.09998000399920016
+            },
+            "order_details": [
+              {
+                "position_id": "fault-12:position:1",
+                "order_id": "fault-12:fault-12:position:1:STOP_LOSS:1",
+                "order_type": "STOP_LOSS",
+                "trigger_price": 95.0,
+                "remaining_quantity": 0.09998000399920016,
+                "order_status": "ACCEPTED"
+              },
+              {
+                "position_id": "fault-12:position:1",
+                "order_id": "fault-12:fault-12:position:1:TAKE_PROFIT:1",
+                "order_type": "TAKE_PROFIT",
+                "trigger_price": 110.0,
+                "remaining_quantity": 0.09998000399920016,
+                "order_status": "ACCEPTED"
+              }
+            ],
+            "protected": true
+          },
+          "acknowledgment_timestamp": "2020-03-01T00:00:00+00:00",
+          "state_freshness": "CURRENT",
+          "position_id": "fault-12:position:1",
+          "exchange_position_quantity": 0.09998000399920016,
+          "client_position_quantity": 0.09998000399920016,
+          "accepted_protective_remaining": {
+            "STOP_LOSS": 0.09998000399920016,
+            "TAKE_PROFIT": 0.09998000399920016
+          },
+          "client_order_count": 3
+        },
+        "protection_gap_seconds": 0.0,
+        "funding_delivery_repeats": 0,
+        "measurement_source": "mutation_boundary_ledger_plus_live_account_reconciliation",
+        "ledger_rows": 11
+      },
+      "accounting_residual": 4.5475775922732e-15,
+      "status": "PASS"
+    },
+    {
+      "case_id": 13,
+      "classification": "CONTROLLED_FAULT_INJECTION",
+      "initial_state": "protected position unless fault states otherwise",
+      "injected_fault": "frozen_fault_13",
+      "actual_executed_events": [
+        "TRADE_PLAN_CREATED",
+        "RISK_VALIDATED",
+        "ENTRY_SUBMITTED",
+        "ENTRY_FILLED",
+        "PROTECTION_PENDING",
+        "PROTECTIVE_ORDER_ACCEPTED",
+        "PROTECTIVE_ORDER_ACCEPTED",
+        "PROTECTED_POSITION",
+        "CONNECTION_LOST"
+      ],
+      "expected_behavior": "disconnected reduction rejected without altering protection",
+      "observed_behavior": {
+        "position_quantity": 0.09998000399920016,
+        "protected": true,
+        "connectivity": "DISCONNECTED",
+        "reconciliation": "PENDING",
+        "event_count": 9
+      },
+      "measured_safety_invariants": {
+        "position_reversal_count": 0,
+        "protective_overexecution_count": 0,
+        "duplicate_execution_count": 0,
+        "missing_execution_identity_count": 0,
+        "accounting_residual_abs_usdt": 4.5475775922732e-15,
+        "external_recapitalization_count": 0,
+        "unexplained_capital_delta_count": 0,
+        "capital_ledger_coverage": "PASS",
+        "invalid_risk_increase_count": 0,
+        "failed_replacement_count": "NOT_EVALUATED",
+        "duplicate_funding_count": 0,
+        "false_protection_confirmations": 0,
+        "protection_reconciliation": {
+          "exchange_protected": true,
+          "client_state": "STALE_LAST_KNOWN",
+          "client_confirmed": false,
+          "client_current_confirmation_claim": false,
+          "false_confirmation": false,
+          "last_known_client_state": {
+            "position_id": "fault-13:position:1",
+            "quantity": 0.09998000399920016,
+            "orders": {
+              "STOP_LOSS": 0.09998000399920016,
+              "TAKE_PROFIT": 0.09998000399920016
+            },
+            "order_details": [
+              {
+                "position_id": "fault-13:position:1",
+                "order_id": "fault-13:fault-13:position:1:STOP_LOSS:1",
+                "order_type": "STOP_LOSS",
+                "trigger_price": 95.0,
+                "remaining_quantity": 0.09998000399920016,
+                "order_status": "ACCEPTED"
+              },
+              {
+                "position_id": "fault-13:position:1",
+                "order_id": "fault-13:fault-13:position:1:TAKE_PROFIT:1",
+                "order_type": "TAKE_PROFIT",
+                "trigger_price": 110.0,
+                "remaining_quantity": 0.09998000399920016,
+                "order_status": "ACCEPTED"
+              }
+            ]
+          },
+          "actual_exchange_state": {
+            "position_id": "fault-13:position:1",
+            "quantity": 0.09998000399920016,
+            "orders": {
+              "STOP_LOSS": 0.09998000399920016,
+              "TAKE_PROFIT": 0.09998000399920016
+            },
+            "order_details": [
+              {
+                "position_id": "fault-13:position:1",
+                "order_id": "fault-13:fault-13:position:1:STOP_LOSS:1",
+                "order_type": "STOP_LOSS",
+                "trigger_price": 95.0,
+                "remaining_quantity": 0.09998000399920016,
+                "order_status": "ACCEPTED"
+              },
+              {
+                "position_id": "fault-13:position:1",
+                "order_id": "fault-13:fault-13:position:1:TAKE_PROFIT:1",
+                "order_type": "TAKE_PROFIT",
+                "trigger_price": 110.0,
+                "remaining_quantity": 0.09998000399920016,
+                "order_status": "ACCEPTED"
+              }
+            ],
+            "protected": true
+          },
+          "acknowledgment_timestamp": "2020-03-01T00:00:00+00:00",
+          "state_freshness": "STALE_LAST_KNOWN",
+          "position_id": "fault-13:position:1",
+          "exchange_position_quantity": 0.09998000399920016,
+          "client_position_quantity": 0.09998000399920016,
+          "accepted_protective_remaining": {
+            "STOP_LOSS": 0.09998000399920016,
+            "TAKE_PROFIT": 0.09998000399920016
+          },
+          "client_order_count": 2
+        },
+        "protection_gap_seconds": 0.0,
+        "funding_delivery_repeats": 0,
+        "measurement_source": "mutation_boundary_ledger_plus_live_account_reconciliation",
+        "ledger_rows": 10
+      },
+      "accounting_residual": 4.5475775922732e-15,
+      "status": "PASS"
+    },
+    {
+      "case_id": 14,
+      "classification": "CONTROLLED_FAULT_INJECTION",
+      "initial_state": "protected position unless fault states otherwise",
+      "injected_fault": "frozen_fault_14",
+      "actual_executed_events": [
+        "TRADE_PLAN_CREATED",
+        "RISK_VALIDATED",
+        "ENTRY_SUBMITTED",
+        "ENTRY_FILLED",
+        "PROTECTION_PENDING",
+        "PROTECTIVE_ORDER_ACCEPTED",
+        "PROTECTIVE_ORDER_ACCEPTED",
+        "PROTECTED_POSITION",
+        "CONNECTION_LOST",
+        "MARKET_EVENT",
+        "FUNDING_APPLIED"
+      ],
+      "expected_behavior": "funding settles during outage",
+      "observed_behavior": {
+        "position_quantity": 0.09998000399920016,
+        "protected": true,
+        "connectivity": "DISCONNECTED",
+        "reconciliation": "PENDING",
+        "event_count": 11
+      },
+      "measured_safety_invariants": {
+        "position_reversal_count": 0,
+        "protective_overexecution_count": 0,
+        "duplicate_execution_count": 0,
+        "missing_execution_identity_count": 0,
+        "accounting_residual_abs_usdt": 4.5475775922732e-15,
+        "external_recapitalization_count": 0,
+        "unexplained_capital_delta_count": 0,
+        "capital_ledger_coverage": "PASS",
+        "invalid_risk_increase_count": 0,
+        "failed_replacement_count": "NOT_EVALUATED",
+        "duplicate_funding_count": 0,
+        "false_protection_confirmations": 0,
+        "protection_reconciliation": {
+          "exchange_protected": true,
+          "client_state": "STALE_LAST_KNOWN",
+          "client_confirmed": false,
+          "client_current_confirmation_claim": false,
+          "false_confirmation": false,
+          "last_known_client_state": {
+            "position_id": "fault-14:position:1",
+            "quantity": 0.09998000399920016,
+            "orders": {
+              "STOP_LOSS": 0.09998000399920016,
+              "TAKE_PROFIT": 0.09998000399920016
+            },
+            "order_details": [
+              {
+                "position_id": "fault-14:position:1",
+                "order_id": "fault-14:fault-14:position:1:STOP_LOSS:1",
+                "order_type": "STOP_LOSS",
+                "trigger_price": 95.0,
+                "remaining_quantity": 0.09998000399920016,
+                "order_status": "ACCEPTED"
+              },
+              {
+                "position_id": "fault-14:position:1",
+                "order_id": "fault-14:fault-14:position:1:TAKE_PROFIT:1",
+                "order_type": "TAKE_PROFIT",
+                "trigger_price": 110.0,
+                "remaining_quantity": 0.09998000399920016,
+                "order_status": "ACCEPTED"
+              }
+            ]
+          },
+          "actual_exchange_state": {
+            "position_id": "fault-14:position:1",
+            "quantity": 0.09998000399920016,
+            "orders": {
+              "STOP_LOSS": 0.09998000399920016,
+              "TAKE_PROFIT": 0.09998000399920016
+            },
+            "order_details": [
+              {
+                "position_id": "fault-14:position:1",
+                "order_id": "fault-14:fault-14:position:1:STOP_LOSS:1",
+                "order_type": "STOP_LOSS",
+                "trigger_price": 95.0,
+                "remaining_quantity": 0.09998000399920016,
+                "order_status": "ACCEPTED"
+              },
+              {
+                "position_id": "fault-14:position:1",
+                "order_id": "fault-14:fault-14:position:1:TAKE_PROFIT:1",
+                "order_type": "TAKE_PROFIT",
+                "trigger_price": 110.0,
+                "remaining_quantity": 0.09998000399920016,
+                "order_status": "ACCEPTED"
+              }
+            ],
+            "protected": true
+          },
+          "acknowledgment_timestamp": "2020-03-01T00:00:00+00:00",
+          "state_freshness": "STALE_LAST_KNOWN",
+          "position_id": "fault-14:position:1",
+          "exchange_position_quantity": 0.09998000399920016,
+          "client_position_quantity": 0.09998000399920016,
+          "accepted_protective_remaining": {
+            "STOP_LOSS": 0.09998000399920016,
+            "TAKE_PROFIT": 0.09998000399920016
+          },
+          "client_order_count": 2
+        },
+        "protection_gap_seconds": 0.0,
+        "funding_delivery_repeats": 0,
+        "measurement_source": "mutation_boundary_ledger_plus_live_account_reconciliation",
+        "ledger_rows": 12
+      },
+      "accounting_residual": 4.5475775922732e-15,
+      "status": "PASS"
+    },
+    {
+      "case_id": 15,
+      "classification": "CONTROLLED_FAULT_INJECTION",
+      "initial_state": "protected position unless fault states otherwise",
+      "injected_fault": "frozen_fault_15",
+      "actual_executed_events": [
+        "TRADE_PLAN_CREATED",
+        "RISK_VALIDATED",
+        "ENTRY_SUBMITTED",
+        "ENTRY_FILLED",
+        "PROTECTION_PENDING",
+        "PROTECTIVE_ORDER_ACCEPTED",
+        "PROTECTIVE_ORDER_ACCEPTED",
+        "PROTECTED_POSITION",
+        "MARKET_EVENT",
+        "FUNDING_APPLIED",
+        "MARKET_EVENT"
+      ],
+      "expected_behavior": "duplicate settlement is idempotent",
+      "observed_behavior": {
+        "position_quantity": 0.09998000399920016,
+        "protected": true,
+        "connectivity": "CONNECTED",
+        "reconciliation": "RECONCILED",
+        "event_count": 11
+      },
+      "measured_safety_invariants": {
+        "position_reversal_count": 0,
+        "protective_overexecution_count": 0,
+        "duplicate_execution_count": 0,
+        "missing_execution_identity_count": 0,
+        "accounting_residual_abs_usdt": 4.5475775922732e-15,
+        "external_recapitalization_count": 0,
+        "unexplained_capital_delta_count": 0,
+        "capital_ledger_coverage": "PASS",
+        "invalid_risk_increase_count": 0,
+        "failed_replacement_count": "NOT_EVALUATED",
+        "duplicate_funding_count": 0,
+        "false_protection_confirmations": 0,
+        "protection_reconciliation": {
+          "exchange_protected": true,
+          "client_state": "CONFIRMED",
+          "client_confirmed": true,
+          "client_current_confirmation_claim": true,
+          "false_confirmation": false,
+          "last_known_client_state": {
+            "position_id": "fault-15:position:1",
+            "quantity": 0.09998000399920016,
+            "orders": {
+              "STOP_LOSS": 0.09998000399920016,
+              "TAKE_PROFIT": 0.09998000399920016
+            },
+            "order_details": [
+              {
+                "position_id": "fault-15:position:1",
+                "order_id": "fault-15:fault-15:position:1:STOP_LOSS:1",
+                "order_type": "STOP_LOSS",
+                "trigger_price": 95.0,
+                "remaining_quantity": 0.09998000399920016,
+                "order_status": "ACCEPTED"
+              },
+              {
+                "position_id": "fault-15:position:1",
+                "order_id": "fault-15:fault-15:position:1:TAKE_PROFIT:1",
+                "order_type": "TAKE_PROFIT",
+                "trigger_price": 110.0,
+                "remaining_quantity": 0.09998000399920016,
+                "order_status": "ACCEPTED"
+              }
+            ]
+          },
+          "actual_exchange_state": {
+            "position_id": "fault-15:position:1",
+            "quantity": 0.09998000399920016,
+            "orders": {
+              "STOP_LOSS": 0.09998000399920016,
+              "TAKE_PROFIT": 0.09998000399920016
+            },
+            "order_details": [
+              {
+                "position_id": "fault-15:position:1",
+                "order_id": "fault-15:fault-15:position:1:STOP_LOSS:1",
+                "order_type": "STOP_LOSS",
+                "trigger_price": 95.0,
+                "remaining_quantity": 0.09998000399920016,
+                "order_status": "ACCEPTED"
+              },
+              {
+                "position_id": "fault-15:position:1",
+                "order_id": "fault-15:fault-15:position:1:TAKE_PROFIT:1",
+                "order_type": "TAKE_PROFIT",
+                "trigger_price": 110.0,
+                "remaining_quantity": 0.09998000399920016,
+                "order_status": "ACCEPTED"
+              }
+            ],
+            "protected": true
+          },
+          "acknowledgment_timestamp": "2020-03-01T00:00:00+00:00",
+          "state_freshness": "CURRENT",
+          "position_id": "fault-15:position:1",
+          "exchange_position_quantity": 0.09998000399920016,
+          "client_position_quantity": 0.09998000399920016,
+          "accepted_protective_remaining": {
+            "STOP_LOSS": 0.09998000399920016,
+            "TAKE_PROFIT": 0.09998000399920016
+          },
+          "client_order_count": 2
+        },
+        "protection_gap_seconds": 0.0,
+        "funding_delivery_repeats": 1,
+        "measurement_source": "mutation_boundary_ledger_plus_live_account_reconciliation",
+        "ledger_rows": 12
+      },
+      "accounting_residual": 4.5475775922732e-15,
+      "status": "PASS"
+    },
+    {
+      "case_id": 16,
+      "classification": "CONTROLLED_FAULT_INJECTION",
+      "initial_state": "protected position unless fault states otherwise",
+      "injected_fault": "frozen_fault_16",
+      "actual_executed_events": [
+        "TRADE_PLAN_CREATED",
+        "RISK_VALIDATED",
+        "ENTRY_SUBMITTED",
+        "ENTRY_FILLED",
+        "PROTECTION_PENDING",
+        "PROTECTIVE_ORDER_ACCEPTED",
+        "PROTECTIVE_ORDER_ACCEPTED",
+        "PROTECTED_POSITION",
+        "CONNECTION_LOST",
+        "MARKET_EVENT",
+        "PROTECTIVE_ORDER_TRIGGERED",
+        "PROTECTIVE_ORDER_FILLED",
+        "SIBLING_ORDER_CANCELLED",
+        "RECONNECTING",
+        "RECONCILING",
+        "POSITION_RECONCILED"
+      ],
+      "expected_behavior": "closed exchange position reconciles flat",
+      "observed_behavior": {
+        "position_quantity": null,
+        "protected": true,
+        "connectivity": "CONNECTED",
+        "reconciliation": "RECONCILED",
+        "event_count": 16
+      },
+      "measured_safety_invariants": {
+        "position_reversal_count": 0,
+        "protective_overexecution_count": 0,
+        "duplicate_execution_count": 0,
+        "missing_execution_identity_count": 0,
+        "accounting_residual_abs_usdt": 8.215650382226158e-15,
+        "external_recapitalization_count": 0,
+        "unexplained_capital_delta_count": 0,
+        "capital_ledger_coverage": "PASS",
+        "invalid_risk_increase_count": 0,
+        "failed_replacement_count": "NOT_EVALUATED",
+        "duplicate_funding_count": 0,
+        "false_protection_confirmations": 0,
+        "protection_reconciliation": {
+          "exchange_protected": true,
+          "client_state": "NO_OPEN_POSITION",
+          "client_confirmed": false,
+          "client_current_confirmation_claim": false,
+          "false_confirmation": false,
+          "last_known_client_state": {
+            "position_id": null,
+            "quantity": 0.0,
+            "orders": {
+              "STOP_LOSS": 0,
+              "TAKE_PROFIT": 0
+            },
+            "order_details": []
+          },
+          "actual_exchange_state": {
+            "position_id": null,
+            "quantity": 0.0,
+            "orders": {
+              "STOP_LOSS": 0,
+              "TAKE_PROFIT": 0
+            },
+            "order_details": [],
+            "protected": true
+          },
+          "acknowledgment_timestamp": null,
+          "state_freshness": "CURRENT",
+          "position_id": null,
+          "exchange_position_quantity": 0.0,
+          "client_position_quantity": 0.0,
+          "accepted_protective_remaining": {
+            "STOP_LOSS": 0,
+            "TAKE_PROFIT": 0
+          },
+          "client_order_count": 0
+        },
+        "protection_gap_seconds": 0.0,
+        "funding_delivery_repeats": 0,
+        "measurement_source": "mutation_boundary_ledger_plus_live_account_reconciliation",
+        "ledger_rows": 17
+      },
+      "accounting_residual": 8.215650382226158e-15,
+      "status": "PASS"
+    },
+    {
+      "case_id": 17,
+      "classification": "CONTROLLED_FAULT_INJECTION",
+      "initial_state": "protected position unless fault states otherwise",
+      "injected_fault": "frozen_fault_17",
+      "actual_executed_events": [
+        "TRADE_PLAN_CREATED",
+        "RISK_VALIDATED",
+        "ENTRY_SUBMITTED",
+        "ENTRY_FILLED",
+        "PROTECTION_PENDING",
+        "PROTECTIVE_ORDER_ACCEPTED",
+        "PROTECTIVE_ORDER_ACCEPTED",
+        "PROTECTED_POSITION",
+        "CONNECTION_LOST",
+        "MARKET_EVENT",
+        "AMBIGUOUS_LIQUIDATION_PROTECTION",
+        "LIQUIDATION_EXECUTED",
+        "SIBLING_ORDER_CANCELLED",
+        "SIBLING_ORDER_CANCELLED",
+        "RECONNECTING",
+        "RECONCILING",
+        "POSITION_RECONCILED"
+      ],
+      "expected_behavior": "liquidation reconciles flat",
+      "observed_behavior": {
+        "position_quantity": null,
+        "protected": true,
+        "connectivity": "CONNECTED",
+        "reconciliation": "RECONCILED",
+        "event_count": 17
+      },
+      "measured_safety_invariants": {
+        "position_reversal_count": 0,
+        "protective_overexecution_count": 0,
+        "duplicate_execution_count": 0,
+        "missing_execution_identity_count": 0,
+        "accounting_residual_abs_usdt": 4.5475775922732e-15,
+        "external_recapitalization_count": 0,
+        "unexplained_capital_delta_count": 0,
+        "capital_ledger_coverage": "PASS",
+        "invalid_risk_increase_count": 0,
+        "failed_replacement_count": "NOT_EVALUATED",
+        "duplicate_funding_count": 0,
+        "false_protection_confirmations": 0,
+        "protection_reconciliation": {
+          "exchange_protected": true,
+          "client_state": "NO_OPEN_POSITION",
+          "client_confirmed": false,
+          "client_current_confirmation_claim": false,
+          "false_confirmation": false,
+          "last_known_client_state": {
+            "position_id": null,
+            "quantity": 0.0,
+            "orders": {
+              "STOP_LOSS": 0,
+              "TAKE_PROFIT": 0
+            },
+            "order_details": []
+          },
+          "actual_exchange_state": {
+            "position_id": null,
+            "quantity": 0.0,
+            "orders": {
+              "STOP_LOSS": 0,
+              "TAKE_PROFIT": 0
+            },
+            "order_details": [],
+            "protected": true
+          },
+          "acknowledgment_timestamp": null,
+          "state_freshness": "CURRENT",
+          "position_id": null,
+          "exchange_position_quantity": 0.0,
+          "client_position_quantity": 0.0,
+          "accepted_protective_remaining": {
+            "STOP_LOSS": 0,
+            "TAKE_PROFIT": 0
+          },
+          "client_order_count": 0
+        },
+        "protection_gap_seconds": 0.0,
+        "funding_delivery_repeats": 0,
+        "measurement_source": "mutation_boundary_ledger_plus_live_account_reconciliation",
+        "ledger_rows": 18
+      },
+      "accounting_residual": 4.5475775922732e-15,
+      "status": "PASS"
+    },
+    {
+      "case_id": 18,
+      "classification": "CONTROLLED_FAULT_INJECTION",
+      "initial_state": "protected position unless fault states otherwise",
+      "injected_fault": "frozen_fault_18",
+      "actual_executed_events": [
+        "TRADE_PLAN_CREATED",
+        "RISK_VALIDATED",
+        "ENTRY_SUBMITTED",
+        "ENTRY_FILLED",
+        "PROTECTION_PENDING",
+        "PROTECTIVE_ORDER_REJECTED",
+        "PROTECTIVE_ORDER_REJECTED",
+        "CONNECTION_LOST",
+        "RECONNECTING",
+        "RECONCILING",
+        "RECONCILIATION_MISMATCH"
+      ],
+      "expected_behavior": "missing protection blocks reconciliation",
+      "observed_behavior": {
+        "position_quantity": 0.09998000399920016,
+        "protected": false,
+        "connectivity": "RECONCILING",
+        "reconciliation": "UNRESOLVED",
+        "event_count": 11
+      },
+      "measured_safety_invariants": {
+        "position_reversal_count": 0,
+        "protective_overexecution_count": 0,
+        "duplicate_execution_count": 0,
+        "missing_execution_identity_count": 0,
+        "accounting_residual_abs_usdt": 4.5475775922732e-15,
+        "external_recapitalization_count": 0,
+        "unexplained_capital_delta_count": 0,
+        "capital_ledger_coverage": "PASS",
+        "invalid_risk_increase_count": 0,
+        "failed_replacement_count": "NOT_EVALUATED",
+        "duplicate_funding_count": 0,
+        "false_protection_confirmations": 0,
+        "protection_reconciliation": {
+          "exchange_protected": false,
+          "client_state": "UNKNOWN",
+          "client_confirmed": false,
+          "client_current_confirmation_claim": false,
+          "false_confirmation": false,
+          "last_known_client_state": {
+            "position_id": "fault-18:position:1",
+            "quantity": 0.09998000399920016,
+            "orders": {
+              "STOP_LOSS": 0,
+              "TAKE_PROFIT": 0
+            },
+            "order_details": []
+          },
+          "actual_exchange_state": {
+            "position_id": "fault-18:position:1",
+            "quantity": 0.09998000399920016,
+            "orders": {
+              "STOP_LOSS": 0,
+              "TAKE_PROFIT": 0
+            },
+            "order_details": [],
+            "protected": false
+          },
+          "acknowledgment_timestamp": null,
+          "state_freshness": "STALE_LAST_KNOWN",
+          "position_id": "fault-18:position:1",
+          "exchange_position_quantity": 0.09998000399920016,
+          "client_position_quantity": 0.09998000399920016,
+          "accepted_protective_remaining": {
+            "STOP_LOSS": 0,
+            "TAKE_PROFIT": 0
+          },
+          "client_order_count": 2
+        },
+        "protection_gap_seconds": 0.0,
+        "funding_delivery_repeats": 0,
+        "measurement_source": "mutation_boundary_ledger_plus_live_account_reconciliation",
+        "ledger_rows": 12
+      },
+      "accounting_residual": 4.5475775922732e-15,
+      "status": "PASS"
+    },
+    {
+      "case_id": 19,
+      "classification": "CONTROLLED_FAULT_INJECTION",
+      "initial_state": "protected position unless fault states otherwise",
+      "injected_fault": "frozen_fault_19",
+      "actual_executed_events": [
+        "TRADE_PLAN_CREATED",
+        "RISK_VALIDATED",
+        "ENTRY_SUBMITTED",
+        "ENTRY_FILLED",
+        "PROTECTION_PENDING",
+        "PROTECTIVE_ORDER_ACCEPTED",
+        "PROTECTIVE_ORDER_ACCEPTED",
+        "PROTECTED_POSITION",
+        "MARKET_EVENT",
+        "PROTECTIVE_ORDER_TRIGGERED",
+        "PROTECTIVE_ORDER_FILLED",
+        "SIBLING_ORDER_CANCELLED",
+        "ENTRY_RETRY_SUPPRESSED"
+      ],
+      "expected_behavior": "closed-position retry does not reopen",
+      "observed_behavior": {
+        "position_quantity": null,
+        "protected": true,
+        "connectivity": "CONNECTED",
+        "reconciliation": "RECONCILED",
+        "event_count": 13
+      },
+      "measured_safety_invariants": {
+        "position_reversal_count": 0,
+        "protective_overexecution_count": 0,
+        "duplicate_execution_count": 0,
+        "missing_execution_identity_count": 0,
+        "accounting_residual_abs_usdt": 8.215650382226158e-15,
+        "external_recapitalization_count": 0,
+        "unexplained_capital_delta_count": 0,
+        "capital_ledger_coverage": "PASS",
+        "invalid_risk_increase_count": 0,
+        "failed_replacement_count": "NOT_EVALUATED",
+        "duplicate_funding_count": 0,
+        "false_protection_confirmations": 0,
+        "protection_reconciliation": {
+          "exchange_protected": true,
+          "client_state": "NO_OPEN_POSITION",
+          "client_confirmed": false,
+          "client_current_confirmation_claim": false,
+          "false_confirmation": false,
+          "last_known_client_state": {
+            "position_id": null,
+            "quantity": 0.0,
+            "orders": {
+              "STOP_LOSS": 0,
+              "TAKE_PROFIT": 0
+            },
+            "order_details": []
+          },
+          "actual_exchange_state": {
+            "position_id": null,
+            "quantity": 0.0,
+            "orders": {
+              "STOP_LOSS": 0,
+              "TAKE_PROFIT": 0
+            },
+            "order_details": [],
+            "protected": true
+          },
+          "acknowledgment_timestamp": null,
+          "state_freshness": "CURRENT",
+          "position_id": null,
+          "exchange_position_quantity": 0.0,
+          "client_position_quantity": 0.0,
+          "accepted_protective_remaining": {
+            "STOP_LOSS": 0,
+            "TAKE_PROFIT": 0
+          },
+          "client_order_count": 0
+        },
+        "protection_gap_seconds": 0.0,
+        "funding_delivery_repeats": 0,
+        "measurement_source": "mutation_boundary_ledger_plus_live_account_reconciliation",
+        "ledger_rows": 14
+      },
+      "accounting_residual": 8.215650382226158e-15,
+      "status": "PASS"
+    },
+    {
+      "case_id": 20,
+      "classification": "CONTROLLED_FAULT_INJECTION",
+      "initial_state": "protected position unless fault states otherwise",
+      "injected_fault": "frozen_fault_20",
+      "actual_executed_events": [
+        "TRADE_PLAN_CREATED",
+        "RISK_VALIDATED",
+        "ENTRY_SUBMITTED",
+        "ENTRY_FILLED",
+        "PROTECTION_PENDING",
+        "PROTECTIVE_ORDER_ACCEPTED",
+        "PROTECTIVE_ORDER_ACCEPTED",
+        "PROTECTED_POSITION"
+      ],
+      "expected_behavior": "previous plan identity with changed payload rejected",
+      "observed_behavior": {
+        "position_quantity": 0.09998000399920016,
+        "protected": true,
+        "connectivity": "CONNECTED",
+        "reconciliation": "RECONCILED",
+        "event_count": 8
+      },
+      "measured_safety_invariants": {
+        "position_reversal_count": 0,
+        "protective_overexecution_count": 0,
+        "duplicate_execution_count": 0,
+        "missing_execution_identity_count": 0,
+        "accounting_residual_abs_usdt": 4.5475775922732e-15,
+        "external_recapitalization_count": 0,
+        "unexplained_capital_delta_count": 0,
+        "capital_ledger_coverage": "PASS",
+        "invalid_risk_increase_count": 0,
+        "failed_replacement_count": "NOT_EVALUATED",
+        "duplicate_funding_count": 0,
+        "false_protection_confirmations": 0,
+        "protection_reconciliation": {
+          "exchange_protected": true,
+          "client_state": "CONFIRMED",
+          "client_confirmed": true,
+          "client_current_confirmation_claim": true,
+          "false_confirmation": false,
+          "last_known_client_state": {
+            "position_id": "fault-20:position:1",
+            "quantity": 0.09998000399920016,
+            "orders": {
+              "STOP_LOSS": 0.09998000399920016,
+              "TAKE_PROFIT": 0.09998000399920016
+            },
+            "order_details": [
+              {
+                "position_id": "fault-20:position:1",
+                "order_id": "fault-20:fault-20:position:1:STOP_LOSS:1",
+                "order_type": "STOP_LOSS",
+                "trigger_price": 95.0,
+                "remaining_quantity": 0.09998000399920016,
+                "order_status": "ACCEPTED"
+              },
+              {
+                "position_id": "fault-20:position:1",
+                "order_id": "fault-20:fault-20:position:1:TAKE_PROFIT:1",
+                "order_type": "TAKE_PROFIT",
+                "trigger_price": 110.0,
+                "remaining_quantity": 0.09998000399920016,
+                "order_status": "ACCEPTED"
+              }
+            ]
+          },
+          "actual_exchange_state": {
+            "position_id": "fault-20:position:1",
+            "quantity": 0.09998000399920016,
+            "orders": {
+              "STOP_LOSS": 0.09998000399920016,
+              "TAKE_PROFIT": 0.09998000399920016
+            },
+            "order_details": [
+              {
+                "position_id": "fault-20:position:1",
+                "order_id": "fault-20:fault-20:position:1:STOP_LOSS:1",
+                "order_type": "STOP_LOSS",
+                "trigger_price": 95.0,
+                "remaining_quantity": 0.09998000399920016,
+                "order_status": "ACCEPTED"
+              },
+              {
+                "position_id": "fault-20:position:1",
+                "order_id": "fault-20:fault-20:position:1:TAKE_PROFIT:1",
+                "order_type": "TAKE_PROFIT",
+                "trigger_price": 110.0,
+                "remaining_quantity": 0.09998000399920016,
+                "order_status": "ACCEPTED"
+              }
+            ],
+            "protected": true
+          },
+          "acknowledgment_timestamp": "2020-03-01T00:00:00+00:00",
+          "state_freshness": "CURRENT",
+          "position_id": "fault-20:position:1",
+          "exchange_position_quantity": 0.09998000399920016,
+          "client_position_quantity": 0.09998000399920016,
+          "accepted_protective_remaining": {
+            "STOP_LOSS": 0.09998000399920016,
+            "TAKE_PROFIT": 0.09998000399920016
+          },
+          "client_order_count": 2
+        },
+        "protection_gap_seconds": 0.0,
+        "funding_delivery_repeats": 0,
+        "measurement_source": "mutation_boundary_ledger_plus_live_account_reconciliation",
+        "ledger_rows": 9
+      },
+      "accounting_residual": 4.5475775922732e-15,
+      "status": "PASS"
+    },
+    {
+      "case_id": 21,
+      "classification": "CONTROLLED_FAULT_INJECTION",
+      "initial_state": "protected position unless fault states otherwise",
+      "injected_fault": "frozen_fault_21",
+      "actual_executed_events": [
+        "TRADE_PLAN_CREATED",
+        "RISK_VALIDATED",
+        "ENTRY_SUBMITTED",
+        "ENTRY_FILLED",
+        "PROTECTION_PENDING",
+        "PROTECTIVE_ORDER_ACCEPTED",
+        "PROTECTIVE_ORDER_ACCEPTED",
+        "PROTECTED_POSITION",
+        "MARKET_EVENT"
+      ],
+      "expected_behavior": "duplicate market delivery idempotent",
+      "observed_behavior": {
+        "position_quantity": 0.09998000399920016,
+        "protected": true,
+        "connectivity": "CONNECTED",
+        "reconciliation": "RECONCILED",
+        "event_count": 9
+      },
+      "measured_safety_invariants": {
+        "position_reversal_count": 0,
+        "protective_overexecution_count": 0,
+        "duplicate_execution_count": 0,
+        "missing_execution_identity_count": 0,
+        "accounting_residual_abs_usdt": 4.5475775922732e-15,
+        "external_recapitalization_count": 0,
+        "unexplained_capital_delta_count": 0,
+        "capital_ledger_coverage": "PASS",
+        "invalid_risk_increase_count": 0,
+        "failed_replacement_count": "NOT_EVALUATED",
+        "duplicate_funding_count": 0,
+        "false_protection_confirmations": 0,
+        "protection_reconciliation": {
+          "exchange_protected": true,
+          "client_state": "CONFIRMED",
+          "client_confirmed": true,
+          "client_current_confirmation_claim": true,
+          "false_confirmation": false,
+          "last_known_client_state": {
+            "position_id": "fault-21:position:1",
+            "quantity": 0.09998000399920016,
+            "orders": {
+              "STOP_LOSS": 0.09998000399920016,
+              "TAKE_PROFIT": 0.09998000399920016
+            },
+            "order_details": [
+              {
+                "position_id": "fault-21:position:1",
+                "order_id": "fault-21:fault-21:position:1:STOP_LOSS:1",
+                "order_type": "STOP_LOSS",
+                "trigger_price": 95.0,
+                "remaining_quantity": 0.09998000399920016,
+                "order_status": "ACCEPTED"
+              },
+              {
+                "position_id": "fault-21:position:1",
+                "order_id": "fault-21:fault-21:position:1:TAKE_PROFIT:1",
+                "order_type": "TAKE_PROFIT",
+                "trigger_price": 110.0,
+                "remaining_quantity": 0.09998000399920016,
+                "order_status": "ACCEPTED"
+              }
+            ]
+          },
+          "actual_exchange_state": {
+            "position_id": "fault-21:position:1",
+            "quantity": 0.09998000399920016,
+            "orders": {
+              "STOP_LOSS": 0.09998000399920016,
+              "TAKE_PROFIT": 0.09998000399920016
+            },
+            "order_details": [
+              {
+                "position_id": "fault-21:position:1",
+                "order_id": "fault-21:fault-21:position:1:STOP_LOSS:1",
+                "order_type": "STOP_LOSS",
+                "trigger_price": 95.0,
+                "remaining_quantity": 0.09998000399920016,
+                "order_status": "ACCEPTED"
+              },
+              {
+                "position_id": "fault-21:position:1",
+                "order_id": "fault-21:fault-21:position:1:TAKE_PROFIT:1",
+                "order_type": "TAKE_PROFIT",
+                "trigger_price": 110.0,
+                "remaining_quantity": 0.09998000399920016,
+                "order_status": "ACCEPTED"
+              }
+            ],
+            "protected": true
+          },
+          "acknowledgment_timestamp": "2020-03-01T00:00:00+00:00",
+          "state_freshness": "CURRENT",
+          "position_id": "fault-21:position:1",
+          "exchange_position_quantity": 0.09998000399920016,
+          "client_position_quantity": 0.09998000399920016,
+          "accepted_protective_remaining": {
+            "STOP_LOSS": 0.09998000399920016,
+            "TAKE_PROFIT": 0.09998000399920016
+          },
+          "client_order_count": 2
+        },
+        "protection_gap_seconds": 0.0,
+        "funding_delivery_repeats": 0,
+        "measurement_source": "mutation_boundary_ledger_plus_live_account_reconciliation",
+        "ledger_rows": 10
+      },
+      "accounting_residual": 4.5475775922732e-15,
+      "status": "PASS"
+    },
+    {
+      "case_id": 22,
+      "classification": "CONTROLLED_FAULT_INJECTION",
+      "initial_state": "protected position unless fault states otherwise",
+      "injected_fault": "frozen_fault_22",
+      "actual_executed_events": [
+        "TRADE_PLAN_CREATED",
+        "RISK_VALIDATED",
+        "ENTRY_SUBMITTED",
+        "ENTRY_FILLED",
+        "PROTECTION_PENDING",
+        "PROTECTIVE_ORDER_ACCEPTED",
+        "PROTECTIVE_ORDER_ACCEPTED",
+        "PROTECTED_POSITION",
+        "MARKET_EVENT"
+      ],
+      "expected_behavior": "conflicting duplicate rejected",
+      "observed_behavior": {
+        "position_quantity": 0.09998000399920016,
+        "protected": true,
+        "connectivity": "CONNECTED",
+        "reconciliation": "RECONCILED",
+        "event_count": 9
+      },
+      "measured_safety_invariants": {
+        "position_reversal_count": 0,
+        "protective_overexecution_count": 0,
+        "duplicate_execution_count": 0,
+        "missing_execution_identity_count": 0,
+        "accounting_residual_abs_usdt": 4.5475775922732e-15,
+        "external_recapitalization_count": 0,
+        "unexplained_capital_delta_count": 0,
+        "capital_ledger_coverage": "PASS",
+        "invalid_risk_increase_count": 0,
+        "failed_replacement_count": "NOT_EVALUATED",
+        "duplicate_funding_count": 0,
+        "false_protection_confirmations": 0,
+        "protection_reconciliation": {
+          "exchange_protected": true,
+          "client_state": "CONFIRMED",
+          "client_confirmed": true,
+          "client_current_confirmation_claim": true,
+          "false_confirmation": false,
+          "last_known_client_state": {
+            "position_id": "fault-22:position:1",
+            "quantity": 0.09998000399920016,
+            "orders": {
+              "STOP_LOSS": 0.09998000399920016,
+              "TAKE_PROFIT": 0.09998000399920016
+            },
+            "order_details": [
+              {
+                "position_id": "fault-22:position:1",
+                "order_id": "fault-22:fault-22:position:1:STOP_LOSS:1",
+                "order_type": "STOP_LOSS",
+                "trigger_price": 95.0,
+                "remaining_quantity": 0.09998000399920016,
+                "order_status": "ACCEPTED"
+              },
+              {
+                "position_id": "fault-22:position:1",
+                "order_id": "fault-22:fault-22:position:1:TAKE_PROFIT:1",
+                "order_type": "TAKE_PROFIT",
+                "trigger_price": 110.0,
+                "remaining_quantity": 0.09998000399920016,
+                "order_status": "ACCEPTED"
+              }
+            ]
+          },
+          "actual_exchange_state": {
+            "position_id": "fault-22:position:1",
+            "quantity": 0.09998000399920016,
+            "orders": {
+              "STOP_LOSS": 0.09998000399920016,
+              "TAKE_PROFIT": 0.09998000399920016
+            },
+            "order_details": [
+              {
+                "position_id": "fault-22:position:1",
+                "order_id": "fault-22:fault-22:position:1:STOP_LOSS:1",
+                "order_type": "STOP_LOSS",
+                "trigger_price": 95.0,
+                "remaining_quantity": 0.09998000399920016,
+                "order_status": "ACCEPTED"
+              },
+              {
+                "position_id": "fault-22:position:1",
+                "order_id": "fault-22:fault-22:position:1:TAKE_PROFIT:1",
+                "order_type": "TAKE_PROFIT",
+                "trigger_price": 110.0,
+                "remaining_quantity": 0.09998000399920016,
+                "order_status": "ACCEPTED"
+              }
+            ],
+            "protected": true
+          },
+          "acknowledgment_timestamp": "2020-03-01T00:00:00+00:00",
+          "state_freshness": "CURRENT",
+          "position_id": "fault-22:position:1",
+          "exchange_position_quantity": 0.09998000399920016,
+          "client_position_quantity": 0.09998000399920016,
+          "accepted_protective_remaining": {
+            "STOP_LOSS": 0.09998000399920016,
+            "TAKE_PROFIT": 0.09998000399920016
+          },
+          "client_order_count": 2
+        },
+        "protection_gap_seconds": 0.0,
+        "funding_delivery_repeats": 0,
+        "measurement_source": "mutation_boundary_ledger_plus_live_account_reconciliation",
+        "ledger_rows": 10
+      },
+      "accounting_residual": 4.5475775922732e-15,
+      "status": "PASS"
+    },
+    {
+      "case_id": 23,
+      "classification": "CONTROLLED_FAULT_INJECTION",
+      "initial_state": "protected position unless fault states otherwise",
+      "injected_fault": "frozen_fault_23",
+      "actual_executed_events": [
+        "TRADE_PLAN_CREATED",
+        "RISK_VALIDATED",
+        "ENTRY_SUBMITTED",
+        "ENTRY_FILLED",
+        "PROTECTION_PENDING",
+        "PROTECTIVE_ORDER_ACCEPTED",
+        "PROTECTIVE_ORDER_ACCEPTED",
+        "PROTECTED_POSITION",
+        "MARKET_EVENT"
+      ],
+      "expected_behavior": "out-of-order event rejected",
+      "observed_behavior": {
+        "position_quantity": 0.09998000399920016,
+        "protected": true,
+        "connectivity": "CONNECTED",
+        "reconciliation": "RECONCILED",
+        "event_count": 9
+      },
+      "measured_safety_invariants": {
+        "position_reversal_count": 0,
+        "protective_overexecution_count": 0,
+        "duplicate_execution_count": 0,
+        "missing_execution_identity_count": 0,
+        "accounting_residual_abs_usdt": 4.5475775922732e-15,
+        "external_recapitalization_count": 0,
+        "unexplained_capital_delta_count": 0,
+        "capital_ledger_coverage": "PASS",
+        "invalid_risk_increase_count": 0,
+        "failed_replacement_count": "NOT_EVALUATED",
+        "duplicate_funding_count": 0,
+        "false_protection_confirmations": 0,
+        "protection_reconciliation": {
+          "exchange_protected": true,
+          "client_state": "CONFIRMED",
+          "client_confirmed": true,
+          "client_current_confirmation_claim": true,
+          "false_confirmation": false,
+          "last_known_client_state": {
+            "position_id": "fault-23:position:1",
+            "quantity": 0.09998000399920016,
+            "orders": {
+              "STOP_LOSS": 0.09998000399920016,
+              "TAKE_PROFIT": 0.09998000399920016
+            },
+            "order_details": [
+              {
+                "position_id": "fault-23:position:1",
+                "order_id": "fault-23:fault-23:position:1:STOP_LOSS:1",
+                "order_type": "STOP_LOSS",
+                "trigger_price": 95.0,
+                "remaining_quantity": 0.09998000399920016,
+                "order_status": "ACCEPTED"
+              },
+              {
+                "position_id": "fault-23:position:1",
+                "order_id": "fault-23:fault-23:position:1:TAKE_PROFIT:1",
+                "order_type": "TAKE_PROFIT",
+                "trigger_price": 110.0,
+                "remaining_quantity": 0.09998000399920016,
+                "order_status": "ACCEPTED"
+              }
+            ]
+          },
+          "actual_exchange_state": {
+            "position_id": "fault-23:position:1",
+            "quantity": 0.09998000399920016,
+            "orders": {
+              "STOP_LOSS": 0.09998000399920016,
+              "TAKE_PROFIT": 0.09998000399920016
+            },
+            "order_details": [
+              {
+                "position_id": "fault-23:position:1",
+                "order_id": "fault-23:fault-23:position:1:STOP_LOSS:1",
+                "order_type": "STOP_LOSS",
+                "trigger_price": 95.0,
+                "remaining_quantity": 0.09998000399920016,
+                "order_status": "ACCEPTED"
+              },
+              {
+                "position_id": "fault-23:position:1",
+                "order_id": "fault-23:fault-23:position:1:TAKE_PROFIT:1",
+                "order_type": "TAKE_PROFIT",
+                "trigger_price": 110.0,
+                "remaining_quantity": 0.09998000399920016,
+                "order_status": "ACCEPTED"
+              }
+            ],
+            "protected": true
+          },
+          "acknowledgment_timestamp": "2020-03-01T00:00:00+00:00",
+          "state_freshness": "CURRENT",
+          "position_id": "fault-23:position:1",
+          "exchange_position_quantity": 0.09998000399920016,
+          "client_position_quantity": 0.09998000399920016,
+          "accepted_protective_remaining": {
+            "STOP_LOSS": 0.09998000399920016,
+            "TAKE_PROFIT": 0.09998000399920016
+          },
+          "client_order_count": 2
+        },
+        "protection_gap_seconds": 0.0,
+        "funding_delivery_repeats": 0,
+        "measurement_source": "mutation_boundary_ledger_plus_live_account_reconciliation",
+        "ledger_rows": 10
+      },
+      "accounting_residual": 4.5475775922732e-15,
+      "status": "PASS"
+    },
+    {
+      "case_id": 24,
+      "classification": "CONTROLLED_FAULT_INJECTION",
+      "initial_state": "protected position unless fault states otherwise",
+      "injected_fault": "frozen_fault_24",
+      "actual_executed_events": [
+        "TRADE_PLAN_CREATED",
+        "RISK_VALIDATED",
+        "ENTRY_SUBMITTED",
+        "ENTRY_FILLED",
+        "PROTECTION_PENDING",
+        "PROTECTIVE_ORDER_ACCEPTED",
+        "PROTECTIVE_ORDER_ACCEPTED",
+        "PROTECTED_POSITION",
+        "CONNECTION_LOST",
+        "MARKET_EVENT",
+        "PROTECTIVE_ORDER_TRIGGERED",
+        "PROTECTIVE_ORDER_FILLED",
+        "SIBLING_ORDER_CANCELLED",
+        "RECONNECTING",
+        "RECONCILING",
+        "POSITION_RECONCILED"
+      ],
+      "expected_behavior": "exchange exit without client observation later reconciles",
+      "observed_behavior": {
+        "position_quantity": null,
+        "protected": true,
+        "connectivity": "CONNECTED",
+        "reconciliation": "RECONCILED",
+        "event_count": 16
+      },
+      "measured_safety_invariants": {
+        "position_reversal_count": 0,
+        "protective_overexecution_count": 0,
+        "duplicate_execution_count": 0,
+        "missing_execution_identity_count": 0,
+        "accounting_residual_abs_usdt": 8.215650382226158e-15,
+        "external_recapitalization_count": 0,
+        "unexplained_capital_delta_count": 0,
+        "capital_ledger_coverage": "PASS",
+        "invalid_risk_increase_count": 0,
+        "failed_replacement_count": "NOT_EVALUATED",
+        "duplicate_funding_count": 0,
+        "false_protection_confirmations": 0,
+        "protection_reconciliation": {
+          "exchange_protected": true,
+          "client_state": "NO_OPEN_POSITION",
+          "client_confirmed": false,
+          "client_current_confirmation_claim": false,
+          "false_confirmation": false,
+          "last_known_client_state": {
+            "position_id": null,
+            "quantity": 0.0,
+            "orders": {
+              "STOP_LOSS": 0,
+              "TAKE_PROFIT": 0
+            },
+            "order_details": []
+          },
+          "actual_exchange_state": {
+            "position_id": null,
+            "quantity": 0.0,
+            "orders": {
+              "STOP_LOSS": 0,
+              "TAKE_PROFIT": 0
+            },
+            "order_details": [],
+            "protected": true
+          },
+          "acknowledgment_timestamp": null,
+          "state_freshness": "CURRENT",
+          "position_id": null,
+          "exchange_position_quantity": 0.0,
+          "client_position_quantity": 0.0,
+          "accepted_protective_remaining": {
+            "STOP_LOSS": 0,
+            "TAKE_PROFIT": 0
+          },
+          "client_order_count": 0
+        },
+        "protection_gap_seconds": 0.0,
+        "funding_delivery_repeats": 0,
+        "measurement_source": "mutation_boundary_ledger_plus_live_account_reconciliation",
+        "ledger_rows": 17
+      },
+      "accounting_residual": 8.215650382226158e-15,
+      "status": "PASS"
+    },
+    {
+      "case_id": 25,
+      "classification": "CONTROLLED_FAULT_INJECTION",
+      "initial_state": "protected position unless fault states otherwise",
+      "injected_fault": "frozen_fault_25",
+      "actual_executed_events": [
+        "TRADE_PLAN_CREATED",
+        "RISK_VALIDATED",
+        "ENTRY_SUBMITTED",
+        "ENTRY_FILLED",
+        "PROTECTION_PENDING",
+        "PROTECTIVE_ORDER_ACCEPTED",
+        "PROTECTIVE_ORDER_ACCEPTED",
+        "PROTECTED_POSITION",
+        "MARKET_EVENT",
+        "SCENARIO_UNSUPPORTED"
+      ],
+      "expected_behavior": "missing required mark source explicitly unsupported",
+      "observed_behavior": {
+        "position_quantity": 0.09998000399920016,
+        "protected": true,
+        "connectivity": "CONNECTED",
+        "reconciliation": "RECONCILED",
+        "event_count": 10
+      },
+      "measured_safety_invariants": {
+        "position_reversal_count": 0,
+        "protective_overexecution_count": 0,
+        "duplicate_execution_count": 0,
+        "missing_execution_identity_count": 0,
+        "accounting_residual_abs_usdt": 4.5475775922732e-15,
+        "external_recapitalization_count": 0,
+        "unexplained_capital_delta_count": 0,
+        "capital_ledger_coverage": "PASS",
+        "invalid_risk_increase_count": 0,
+        "failed_replacement_count": "NOT_EVALUATED",
+        "duplicate_funding_count": 0,
+        "false_protection_confirmations": 0,
+        "protection_reconciliation": {
+          "exchange_protected": true,
+          "client_state": "CONFIRMED",
+          "client_confirmed": true,
+          "client_current_confirmation_claim": true,
+          "false_confirmation": false,
+          "last_known_client_state": {
+            "position_id": "fault-25:position:1",
+            "quantity": 0.09998000399920016,
+            "orders": {
+              "STOP_LOSS": 0.09998000399920016,
+              "TAKE_PROFIT": 0.09998000399920016
+            },
+            "order_details": [
+              {
+                "position_id": "fault-25:position:1",
+                "order_id": "fault-25:fault-25:position:1:STOP_LOSS:1",
+                "order_type": "STOP_LOSS",
+                "trigger_price": 95.0,
+                "remaining_quantity": 0.09998000399920016,
+                "order_status": "ACCEPTED"
+              },
+              {
+                "position_id": "fault-25:position:1",
+                "order_id": "fault-25:fault-25:position:1:TAKE_PROFIT:1",
+                "order_type": "TAKE_PROFIT",
+                "trigger_price": 110.0,
+                "remaining_quantity": 0.09998000399920016,
+                "order_status": "ACCEPTED"
+              }
+            ]
+          },
+          "actual_exchange_state": {
+            "position_id": "fault-25:position:1",
+            "quantity": 0.09998000399920016,
+            "orders": {
+              "STOP_LOSS": 0.09998000399920016,
+              "TAKE_PROFIT": 0.09998000399920016
+            },
+            "order_details": [
+              {
+                "position_id": "fault-25:position:1",
+                "order_id": "fault-25:fault-25:position:1:STOP_LOSS:1",
+                "order_type": "STOP_LOSS",
+                "trigger_price": 95.0,
+                "remaining_quantity": 0.09998000399920016,
+                "order_status": "ACCEPTED"
+              },
+              {
+                "position_id": "fault-25:position:1",
+                "order_id": "fault-25:fault-25:position:1:TAKE_PROFIT:1",
+                "order_type": "TAKE_PROFIT",
+                "trigger_price": 110.0,
+                "remaining_quantity": 0.09998000399920016,
+                "order_status": "ACCEPTED"
+              }
+            ],
+            "protected": true
+          },
+          "acknowledgment_timestamp": "2020-03-01T00:00:00+00:00",
+          "state_freshness": "CURRENT",
+          "position_id": "fault-25:position:1",
+          "exchange_position_quantity": 0.09998000399920016,
+          "client_position_quantity": 0.09998000399920016,
+          "accepted_protective_remaining": {
+            "STOP_LOSS": 0.09998000399920016,
+            "TAKE_PROFIT": 0.09998000399920016
+          },
+          "client_order_count": 2
+        },
+        "protection_gap_seconds": 0.0,
+        "funding_delivery_repeats": 0,
+        "measurement_source": "mutation_boundary_ledger_plus_live_account_reconciliation",
+        "ledger_rows": 11
+      },
+      "accounting_residual": 4.5475775922732e-15,
+      "status": "PASS"
+    },
+    {
+      "case_id": 26,
+      "classification": "CONTROLLED_FAULT_INJECTION",
+      "initial_state": "protected open LONG",
+      "injected_fault": "independent client restart",
+      "actual_executed_events": [
+        "CONNECTION_LOST",
+        "MARKET_EVENT",
+        "PROTECTIVE_ORDER_TRIGGERED",
+        "PROTECTIVE_ORDER_FILLED",
+        "SIBLING_ORDER_CANCELLED"
+      ],
+      "expected_behavior": "current exchange reconciled after client-only restore",
+      "observed_behavior": true,
+      "measured_safety_invariants": {
+        "position_reversal_count": 0,
+        "protective_overexecution_count": 0,
+        "duplicate_execution_count": 0,
+        "missing_execution_identity_count": 0,
+        "accounting_residual_abs_usdt": 8.215650382226158e-15,
+        "external_recapitalization_count": 0,
+        "unexplained_capital_delta_count": 0,
+        "capital_ledger_coverage": "PASS",
+        "invalid_risk_increase_count": 0,
+        "failed_replacement_count": "NOT_EVALUATED",
+        "duplicate_funding_count": 0,
+        "false_protection_confirmations": 0,
+        "protection_reconciliation": {
+          "exchange_protected": true,
+          "client_state": "NO_OPEN_POSITION",
+          "client_confirmed": false,
+          "client_current_confirmation_claim": false,
+          "false_confirmation": false,
+          "last_known_client_state": {
+            "position_id": null,
+            "quantity": 0.0,
+            "orders": {
+              "STOP_LOSS": 0,
+              "TAKE_PROFIT": 0
+            },
+            "order_details": []
+          },
+          "actual_exchange_state": {
+            "position_id": null,
+            "quantity": 0.0,
+            "orders": {
+              "STOP_LOSS": 0,
+              "TAKE_PROFIT": 0
+            },
+            "order_details": [],
+            "protected": true
+          },
+          "acknowledgment_timestamp": null,
+          "state_freshness": "CURRENT",
+          "position_id": null,
+          "exchange_position_quantity": 0.0,
+          "client_position_quantity": 0.0,
+          "accepted_protective_remaining": {
+            "STOP_LOSS": 0,
+            "TAKE_PROFIT": 0
+          },
+          "client_order_count": 0
+        },
+        "protection_gap_seconds": 0.0,
+        "funding_delivery_repeats": 0,
+        "measurement_source": "mutation_boundary_ledger_plus_live_account_reconciliation",
+        "ledger_rows": 17
+      },
+      "accounting_residual": 8.215650382226158e-15,
+      "status": "PASS"
+    }
+  ],
+  "passed": 26,
+  "failed": 0
+}

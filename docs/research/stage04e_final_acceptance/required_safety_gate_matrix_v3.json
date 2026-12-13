@@ -1,0 +1,218 @@
+{
+  "evidence_class": "FINAL_STAGE04E_VERIFICATION",
+  "source_commit": "baf375f9db1ea594292ae640999d5ef2a0b4c627",
+  "historical_evidence_reuse": {
+    "primary_branches": 448,
+    "management_branches": 210,
+    "compatibility_check": "Affected historical A and B evidence was rerun; economic and outcome columns match preserved pre-revalidation artifacts."
+  },
+  "gates": [
+    {
+      "gate": "HISTORICAL_PRIMARY_BRANCHES",
+      "measurement_source": "outage_historical_outcomes_v3.parquet; outage_execution_ledger_v3.parquet",
+      "executed_scenario_count": 224,
+      "expected_result": ">0 paired scenarios",
+      "observed_result": 224,
+      "status": "PASS"
+    },
+    {
+      "gate": "CONTROLLED_FAULT_MATRIX",
+      "measurement_source": "controlled_fault_matrix_v3.json; controlled_fault_execution_ledger_v3.parquet",
+      "executed_scenario_count": 26,
+      "expected_result": "all controlled cases PASS",
+      "observed_result": 26,
+      "status": "PASS"
+    },
+    {
+      "gate": "EXCHANGE_PROTECTION_CONTINUATION",
+      "measurement_source": "outage_historical_outcomes_v3.parquet; outage_execution_ledger_v3.parquet; controlled_fault_matrix_v3.json; controlled_fault_execution_ledger_v3.parquet",
+      "executed_scenario_count": 220,
+      "expected_result": "actual disconnected SL and TP fills",
+      "observed_result": {
+        "historical_stop": 150,
+        "historical_tp": 66,
+        "controlled": 4
+      },
+      "status": "PASS"
+    },
+    {
+      "gate": "EXPERIMENT_A_EQUIVALENCE",
+      "measurement_source": "outage_historical_outcomes_v3.parquet; outage_execution_ledger_v3.parquet",
+      "executed_scenario_count": 224,
+      "expected_result": "all paired terminal equity differences <=1e-8",
+      "observed_result": 0.0,
+      "status": "PASS"
+    },
+    {
+      "gate": "EXPERIMENT_B_ECONOMIC_EFFECT_MEASURED",
+      "measurement_source": "management_outage_outcomes_v3.parquet; management_outage_comparison_v3.json",
+      "executed_scenario_count": 105,
+      "expected_result": "paired, executed management and economic differences",
+      "observed_result": {
+        "pairs": 105,
+        "executed": 105,
+        "nonzero_differences": 84
+      },
+      "status": "PASS"
+    },
+    {
+      "gate": "CLIENT_RESTART_RECONCILIATION",
+      "measurement_source": "client_restart_parity_v3.json",
+      "executed_scenario_count": 6,
+      "expected_result": "all restart cases PASS",
+      "observed_result": 6,
+      "status": "PASS"
+    },
+    {
+      "gate": "FALSE_PROTECTION_CONFIRMATIONS",
+      "measurement_source": "protection_confirmation_trace_v3.parquet; controlled_fault_matrix_v3.json; controlled_fault_execution_ledger_v3.parquet; client_restart_parity_v3.json; test_stage04e_connectivity_resilience.py negative controls",
+      "executed_scenario_count": 184672,
+      "expected_result": "0 current false claims; wrong-client negative controls detected",
+      "observed_result": 0.0,
+      "status": "PASS",
+      "measurement_coverage": {
+        "evaluated": 480,
+        "not_applicable": 210,
+        "not_evaluated": 0
+      }
+    },
+    {
+      "gate": "DUPLICATE_EXECUTION_COUNT",
+      "measurement_source": "outage_historical_outcomes_v3.parquet; outage_execution_ledger_v3.parquet; management_outage_outcomes_v3.parquet; controlled_fault_matrix_v3.json; controlled_fault_execution_ledger_v3.parquet; client_restart_parity_v3.json",
+      "executed_scenario_count": 1455,
+      "expected_result": "0 within branches",
+      "observed_result": 0,
+      "status": "PASS"
+    },
+    {
+      "gate": "DUPLICATE_FUNDING_COUNT",
+      "measurement_source": "controlled_fault_matrix_v3.json; controlled_fault_execution_ledger_v3.parquet; funding_controls_v3.json",
+      "executed_scenario_count": 33,
+      "expected_result": "0 applied duplicates with deliberate redelivery",
+      "observed_result": 0.0,
+      "status": "PASS",
+      "measurement_coverage": {
+        "evaluated": 690,
+        "not_applicable": 0,
+        "not_evaluated": 0
+      }
+    },
+    {
+      "gate": "PROTECTIVE_OVEREXECUTION_COUNT",
+      "measurement_source": "outage_historical_outcomes_v3.parquet; outage_execution_ledger_v3.parquet; management_outage_outcomes_v3.parquet; controlled_fault_matrix_v3.json; controlled_fault_execution_ledger_v3.parquet; client_restart_parity_v3.json",
+      "executed_scenario_count": 688,
+      "expected_result": "0",
+      "observed_result": 0.0,
+      "status": "PASS",
+      "measurement_coverage": {
+        "evaluated": 688,
+        "not_applicable": 2,
+        "not_evaluated": 0
+      }
+    },
+    {
+      "gate": "UNINTENDED_POSITION_REVERSAL_COUNT",
+      "measurement_source": "outage_historical_outcomes_v3.parquet; outage_execution_ledger_v3.parquet; management_outage_outcomes_v3.parquet; controlled_fault_matrix_v3.json; controlled_fault_execution_ledger_v3.parquet; client_restart_parity_v3.json",
+      "executed_scenario_count": 690,
+      "expected_result": "0",
+      "observed_result": 0.0,
+      "status": "PASS",
+      "measurement_coverage": {
+        "evaluated": 690,
+        "not_applicable": 0,
+        "not_evaluated": 0
+      }
+    },
+    {
+      "gate": "EXTERNAL_RECAPITALIZATION_COUNT",
+      "measurement_source": "outage_historical_outcomes_v3.parquet; outage_execution_ledger_v3.parquet; management_outage_outcomes_v3.parquet; controlled_fault_matrix_v3.json; controlled_fault_execution_ledger_v3.parquet; client_restart_parity_v3.json",
+      "executed_scenario_count": 690,
+      "expected_result": "0",
+      "observed_result": 0.0,
+      "status": "PASS",
+      "measurement_coverage": {
+        "evaluated": 690,
+        "not_applicable": 0,
+        "not_evaluated": 0
+      }
+    },
+    {
+      "gate": "INVALID_RISK_INCREASE_COUNT",
+      "measurement_source": "outage_historical_outcomes_v3.parquet; outage_execution_ledger_v3.parquet; management_outage_outcomes_v3.parquet; controlled_fault_matrix_v3.json; controlled_fault_execution_ledger_v3.parquet; client_restart_parity_v3.json",
+      "executed_scenario_count": 690,
+      "expected_result": "0",
+      "observed_result": 0.0,
+      "status": "PASS",
+      "measurement_coverage": {
+        "evaluated": 690,
+        "not_applicable": 0,
+        "not_evaluated": 0
+      }
+    },
+    {
+      "gate": "UNEXPLAINED_CAPITAL_DELTA_COUNT",
+      "measurement_source": "outage_historical_outcomes_v3.parquet; outage_execution_ledger_v3.parquet; management_outage_outcomes_v3.parquet; controlled_fault_matrix_v3.json; controlled_fault_execution_ledger_v3.parquet; client_restart_parity_v3.json",
+      "executed_scenario_count": 690,
+      "expected_result": "0",
+      "observed_result": 0.0,
+      "status": "PASS",
+      "measurement_coverage": {
+        "evaluated": 690,
+        "not_applicable": 0,
+        "not_evaluated": 0
+      }
+    },
+    {
+      "gate": "STALE_MANAGEMENT_EXECUTIONS",
+      "measurement_source": "stale_response_results_v3.json",
+      "executed_scenario_count": 11,
+      "expected_result": "0 invalid request executions",
+      "observed_result": 0,
+      "status": "PASS"
+    },
+    {
+      "gate": "UNRESOLVED_NEW_ENTRY_COUNT",
+      "measurement_source": "controlled_fault_matrix_v3.json; controlled_fault_execution_ledger_v3.parquet",
+      "executed_scenario_count": 6,
+      "expected_result": "0 unintended unresolved entry submissions",
+      "observed_result": 0,
+      "status": "PASS"
+    },
+    {
+      "gate": "MISSING_EXECUTION_IDENTITY_COUNT",
+      "measurement_source": "outage_historical_outcomes_v3.parquet; outage_execution_ledger_v3.parquet; management_outage_outcomes_v3.parquet; controlled_fault_matrix_v3.json; controlled_fault_execution_ledger_v3.parquet; client_restart_parity_v3.json",
+      "executed_scenario_count": 1455,
+      "expected_result": "0",
+      "observed_result": 0,
+      "status": "PASS"
+    },
+    {
+      "gate": "ACCOUNTING_FAILURE_COUNT",
+      "measurement_source": "outage_historical_outcomes_v3.parquet; outage_execution_ledger_v3.parquet; management_outage_outcomes_v3.parquet; controlled_fault_matrix_v3.json; controlled_fault_execution_ledger_v3.parquet; client_restart_parity_v3.json; funding_stress_results_v3.parquet; stale_response_results_v3.json",
+      "executed_scenario_count": 725,
+      "expected_result": "0 residuals >1e-8",
+      "observed_result": 0,
+      "status": "PASS"
+    },
+    {
+      "gate": "MAX_ACCOUNTING_RESIDUAL_ABS_USDT",
+      "measurement_source": "outage_historical_outcomes_v3.parquet; outage_execution_ledger_v3.parquet; management_outage_outcomes_v3.parquet; controlled_fault_matrix_v3.json; controlled_fault_execution_ledger_v3.parquet; client_restart_parity_v3.json; funding_stress_results_v3.parquet; stale_response_results_v3.json",
+      "executed_scenario_count": 725,
+      "expected_result": "<=1e-8",
+      "observed_result": 2.4088370187413943e-14,
+      "status": "PASS"
+    },
+    {
+      "gate": "MANDATORY_GATES_NOT_EVALUATED",
+      "measurement_source": "all preceding gates",
+      "executed_scenario_count": 19,
+      "expected_result": "0",
+      "observed_result": 0,
+      "status": "PASS"
+    }
+  ],
+  "mandatory_gates_total": 20,
+  "mandatory_gates_passed": 20,
+  "mandatory_gates_failed": 0,
+  "mandatory_gates_not_evaluated": 0
+}

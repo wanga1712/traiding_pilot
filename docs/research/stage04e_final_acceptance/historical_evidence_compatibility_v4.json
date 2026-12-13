@@ -1,0 +1,22 @@
+{
+  "implementation_commit": "be4e37ef9369948d8baec9b3084f70fda26fba99",
+  "historical_scenarios": 32,
+  "experiments": {
+    "A": {
+      "branches": 448,
+      "old_sha256": "9e2e22d7fe3d00f2eee17e057ed3475ce0165ff51d026a6cfe15ca289712b22b",
+      "revalidated_sha256": "a2c6fff2c0bfde251c595c188cacc746c4e3ad1cbb14254ea41c88c12d5ddcdf",
+      "economic_and_outcome_columns_equal": true,
+      "changed_columns": [
+        "accounting"
+      ]
+    },
+    "B": {
+      "branches": 210,
+      "old_sha256": "8a2bb4265ff6fc5b92ad2156712dc5bd857e83e3cfe8346c9b55af31dc5041ca",
+      "revalidated_sha256": "8a2bb4265ff6fc5b92ad2156712dc5bd857e83e3cfe8346c9b55af31dc5041ca",
+      "economic_and_outcome_columns_equal": true,
+      "changed_columns": []
+    }
+  }
+}
