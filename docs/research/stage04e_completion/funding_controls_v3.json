@@ -105,7 +105,7 @@
       "signed_funding_cashflow": -0.009998000399917828,
       "collateral_delta": -0.009998000399917828,
       "funding_execution_count": 1,
-      "duplicate_delivery_count": 0,
+      "duplicate_delivery_count": 1,
       "connectivity_at_execution": null,
       "accounting_residual": 4.5475775922732e-15,
       "actual_executed_events": [
@@ -119,7 +119,8 @@
         "PROTECTIVE_ORDER_ACCEPTED",
         "PROTECTED_POSITION",
         "MARKET_EVENT",
-        "FUNDING_APPLIED"
+        "FUNDING_APPLIED",
+        "MARKET_EVENT"
       ]
     },
     {
@@ -129,7 +130,7 @@
       "signed_funding_cashflow": 0.01000200040007826,
       "collateral_delta": 0.01000200040007826,
       "funding_execution_count": 1,
-      "duplicate_delivery_count": 0,
+      "duplicate_delivery_count": 1,
       "connectivity_at_execution": null,
       "accounting_residual": 4.5475775922732e-15,
       "actual_executed_events": [
@@ -147,7 +148,8 @@
         "FUNDING_APPLIED",
         "RECONNECTING",
         "RECONCILING",
-        "POSITION_RECONCILED"
+        "POSITION_RECONCILED",
+        "MARKET_EVENT"
       ]
     },
     {

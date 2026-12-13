@@ -18,10 +18,10 @@ def run_case(side,rate,mode):
     kw={'at':at,'futures_last':{'FUTURES_LAST_PRICE':100.},'futures_mark':{'FUTURES_MARK_PRICE':100.},'market_event_id':event,'funding_settlement_id':'settle-'+side+str(rate),'funding_rate':rate}
     x.process_minute(**kw)
     after=float(x.account.futures.free_collateral)
-    if mode=='duplicate': x.process_minute(**kw)
+    if mode=='duplicate': x.process_minute(**{**kw,'at':at+pd.Timedelta(minutes=1),'market_event_id':event+'-redelivery'})
     if mode in ('restart','duplicate_restart'):
         restore_client(x,client);x.reconnect(at+pd.Timedelta(seconds=1))
-        if mode=='duplicate_restart':x.process_minute(**kw)
+        if mode=='duplicate_restart':x.process_minute(**{**kw,'at':at+pd.Timedelta(minutes=1),'market_event_id':event+'-redelivery'})
     settlements=[e for e in x.execution_ledger if e['event_type']=='FUNDING_APPLIED']
     cash=sum(float(e['funding_cashflow']) for e in settlements)
     expected_sign=-1 if side=='LONG' else 1
