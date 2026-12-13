@@ -98,6 +98,16 @@ def test_stage04e_false_confirmation_negative_controls_detect_wrong_client_quant
     assert report['client_current_confirmation_claim'] is True
     assert report['false_confirmation'] is True
 
+def test_stage04e_rejected_protection_is_unprotected_without_false_client_claim():
+    p=TradePlan('rejected-protection',T.isoformat(),T.isoformat(),'LONG','MARKET',100.,.1,95.,110.,20.,.2,'FUTURES_MARK_PRICE',(T+pd.Timedelta(hours=2)).isoformat(),'APPROVED')
+    x=ExchangeSimulator(PolicyAccount(.6,'HOLD'))
+    x.submit_plan(p,at=T,accept_protection=False)
+    report=verify_protection_reconciliation(x)
+    assert report['exchange_protected'] is False
+    assert report['client_current_confirmation_claim'] is False
+    assert report['false_confirmation'] is False
+
+
 def test_stage04e_stale_last_known_state_is_not_false_current_confirmation():
     x=make_sim()
     x.disconnect(T)

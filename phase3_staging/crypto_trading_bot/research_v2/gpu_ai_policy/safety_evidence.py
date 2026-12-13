@@ -77,7 +77,7 @@ def verify_protection_reconciliation(sim):
     # asserting that its position/protection view is current. Evaluate that
     # assertion independently of exchange state, then compare it to exchange
     # truth. This catches wrong client quantities and stale order identities.
-    current_assertion=bool(connected and reconciled and client_pid and client_qty>1e-12)
+    current_assertion=bool(connected and reconciled and client_pid and client_qty>1e-12 and client_active)
     false_confirmed=bool(current_assertion and (
         not client_claim or exchange_pid!=client_pid
         or abs(exchange_qty-client_qty)>1e-10 or not exchange_protected
