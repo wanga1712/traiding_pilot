@@ -1,0 +1,33 @@
+﻿{
+  "stage": "04F.1C",
+  "status": "REVIEW",
+  "implementation_commit": "1aff74c9e7de3ea339d5e21cefb1db5b444dcc54",
+  "source_commit": "f3fe3e35eaa3e2b1a6730df05bff8933dd8ae694",
+  "market_cache_sha256": "482a45e7aeea1ea186b2cde67607e00f2d311602dcd8e14a95cbb9d2adca91c9",
+  "preserved_checkpoint_sha256": "cbdc024e9cdd600b9203a3e2fd021c11e172353601c0588ea3742eb8c028375b",
+  "checkpoint_modified": false,
+  "targeted_test_command": "PYTHONPATH=phase3_staging python -m pytest -q phase3_staging/tests/gpu_ai_policy/test_stage04f_causality_v3.py phase3_staging/tests/gpu_ai_policy/test_protective_orders.py",
+  "targeted_tests_passed": 61,
+  "targeted_tests_failed": 0,
+  "test_warnings": 3,
+  "python_compile": "PASS",
+  "git_diff_check": "PASS",
+  "measured_checks": {
+    "verified_futures_liquidity_timestamp_alignment_and_prior_completed_volume": "PASS",
+    "divergent_spot_and_futures_volume_control": "PASS",
+    "historical_prefix_invariance": "PASS",
+    "future_futures_ohlc_mark_spot_volume_mutation": "PASS",
+    "future_funding_mutation": "PASS",
+    "completed_1h_4h_1d_availability": "PASS",
+    "atr_14_completed_hourly_futures_ranges": "PASS",
+    "decision_time_plan_and_feasibility_invariance": "PASS",
+    "snapshot_cursor_allocation_and_quantity_consistency": "PASS",
+    "fill_then_risk_reject_execution_and_accounting_evidence": "PASS"
+  },
+  "pilot_full_economic_outcome_parity": "NOT_REPLAYED",
+  "24_72_168_hour_accounting_replay_parity": "NOT_REPLAYED",
+  "full_dataset_generation": "NOT_STARTED",
+  "management_generation": "NOT_STARTED",
+  "training_oos_run2_external_api_live_trading": "NOT_PERFORMED",
+  "notes": "The original 57-row checkpoint was preserved and identified by the recorded hash; no checkpoint recovery benchmark or new pilot/full replay was run. Economic horizon outputs remain unverified in this targeted repair task."
+}
