@@ -170,6 +170,12 @@ def test_actual_fill_risk_rejection_has_reconciled_capital_ledger():
     assert measured['capital_ledger_coverage']=='PASS'
     assert measured['unexplained_capital_delta_count']==0
     assert measured['external_recapitalization_count']==0
+    entry=next(e for e in x.execution_ledger if e['event_type']=='ENTRY_FILLED')
+    unwind=next(e for e in x.execution_ledger if e['event_type']=='ENTRY_UNWIND_FILLED')
+    assert entry['executed_quantity']>0 and unwind['executed_quantity']>0
+    assert entry['execution_id'] and unwind['execution_id'] and entry['execution_id']!=unwind['execution_id']
+    assert entry['fee']>0 and unwind['fee']>0 and 'realized_pnl' in unwind
+    assert x.position is None
     assert abs(x.execution_ledger[-1]['capital_delta_residual'])<1e-8
 
 

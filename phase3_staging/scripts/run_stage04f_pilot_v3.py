@@ -12,6 +12,7 @@ from crypto_trading_bot.research_v2.gpu_ai_policy.portfolio_snapshot import capt
 from crypto_trading_bot.research_v2.gpu_ai_policy.protective_orders import ExchangeSimulator, TradePlan, directional_downside_risk
 from crypto_trading_bot.research_v2.gpu_ai_policy.action_feasibility import estimate_causal_liquidity_quantity
 
+LIQUIDITY_CACHE=Path('/var/tmp/traiding_pilot_ui_workspace/counterfactual_action_value_v2/market_cache_v3/ETHUSDT_1m_development_2020_v3.parquet')
 ROOT=Path(os.environ.get('STAGE04F_ARTIFACT_ROOT','/var/tmp/traiding_pilot_ui_workspace/counterfactual_action_value_v2/stage04f_protected_trade_plan_dataset_v3'))
 SPEC=Path('docs/research/stage04f_protected_trade_plan_dataset_v3')
 ROOT.mkdir(parents=True,exist_ok=True)
@@ -27,11 +28,34 @@ def save(name,obj):
 def market_row(f,j):
  r=f.iloc[j]; return r
 
+def attach_verified_futures_liquidity(minutes):
+ cache=pd.read_parquet(LIQUIDITY_CACHE,columns=['open_time','futures_volume','liquidity_reference_futures_volume'])
+ cache['open_time']=pd.to_datetime(cache.open_time,utc=True)
+ x=minutes.copy(); x['open_time']=pd.to_datetime(x.open_time,utc=True)
+ x=minutes.drop(columns=["futures_volume","liquidity_reference_futures_volume"],errors="ignore")
+ merged=x.merge(cache,on='open_time',how='left',validate='one_to_one',indicator=True,sort=False)
+ if len(merged)!=len(x) or not merged._merge.eq('both').all(): raise ValueError('verified futures-liquidity timestamps do not align exactly')
+ merged=merged.drop(columns='_merge')
+ expected=merged.futures_volume.shift(1); valid=expected.notna()
+ if not np.allclose(merged.loc[valid,'liquidity_reference_futures_volume'],expected[valid],rtol=0,atol=0): raise ValueError('liquidity reference is not exactly prior completed futures volume')
+ merged['volume']=merged['futures_volume']
+ return merged
+
+def candidate_parameters(account,equity,reference,atr,direction,sl_atr,tp_r):
+ side=1 if direction=='LONG' else -1
+ stop=reference-side*sl_atr*atr; take=reference+side*sl_atr*tp_r*atr
+ allowed,_=account._risk_sized_margin(side,account.futures.free_collateral,reference)
+ max_qty=max(0.,float(allowed)*10/reference); budget=.05*equity
+ qty=min(max_qty,budget/(sl_atr*atr+2*reference*(.0005+.0002))*.999)
+ feasible=bool(qty>0 and stop>0 and take>0 and np.isfinite([qty,stop,take,budget]).all())
+ return {'side':side,'stop':stop,'take_profit':take,'quantity':qty,'planned_risk_budget':budget,'feasible':feasible}
+
 def run():
  began=time.monotonic()
  f,funding,_=hrs._load()
+ f=attach_verified_futures_liquidity(f)
  assert f.open_time.min()>=START and f.open_time.max()<END
- hourly=hourly_bars(f.rename(columns={'spot_open':'open','spot_close':'close'}))
+ hourly=hourly_bars(f)
  market=build_market_features(hourly).set_index('decision_at')
  market_cols=list(BASE_FEATURES)+[f'{tf}_{c}' for tf in ('4h','1d') for c in BASE_FEATURES]
  assert all(c in market for c in market_cols),set(market_cols)-set(market)
@@ -40,11 +64,15 @@ def run():
  by_time={t:i for i,t in enumerate(ts)}
  states=[]; exclusions={}
  full_mode=os.environ.get('STAGE04F_MODE')=='FULL'
- if full_mode:
+ if True:  # pilot and full execution share restored historical states
   prepared=pd.read_parquet(ROOT/'entry_states_v3.parquet')
   prepared_features=pd.read_parquet(ROOT/'entry_features_v3.parquet').set_index('state_id')
   max_states=int(os.environ.get('STAGE04F_MAX_STATES','0'))
+  pilot_targets={('TRAIN',.60),('TRAIN',.40),('DEVELOPMENT_VALIDATION',.60),('DEVELOPMENT_VALIDATION',.40)}
+  pilot_selected=set()
   for row in prepared.itertuples(index=False):
+   key=(row.split,round(float(row.allocation_spot_fraction),2))
+   if not full_mode and (key not in pilot_targets or key in pilot_selected): continue
    if os.environ.get('STAGE04F_ALLOCATION') and abs(float(row.allocation_spot_fraction)-float(os.environ['STAGE04F_ALLOCATION']))>1e-10: continue
    if max_states and len(states)>=max_states: break
    dt=pd.Timestamp(row.decision_at); i=int(row.index)+1
@@ -54,25 +82,10 @@ def run():
    feature=prepared_features.loc[row.state_id]
    if not np.isfinite(feature[market_cols].to_numpy(dtype=float)).all(): raise AssertionError('nonfinite market feature')
    states.append({'decision_group_id':row.state_id,'decision_at':dt,'available_at':pd.Timestamp(row.available_at),'market_cursor':i,'split':row.split,'spot_fraction':float(row.allocation_spot_fraction),'account':account,'market_features':feature[market_cols].to_dict(),'portfolio_features':feature[list(PORTFOLIO_FEATURES)].to_dict(),'initial_equity':account.equity(float(f.iloc[i-1].mark_close),float(f.iloc[i-1].spot_close))})
+   pilot_selected.add(key)
+   if not full_mode and len(pilot_selected)==len(pilot_targets): break
+  if not states: raise RuntimeError('no eligible prepared historical states')
   print('FULL_STATES',len(states),exclusions,flush=True)
- else:
-  for split,low,high in [('TRAIN',START+pd.Timedelta(days=60),SPLIT-pd.Timedelta(hours=168)),('DEVELOPMENT_VALIDATION',SPLIT+pd.Timedelta(hours=24),END-pd.Timedelta(hours=168))]:
-   chosen=None
-   for dt in market.index[(market.index>=low)&(market.index<high)]:
-    if dt not in by_time: continue
-    i=by_time[dt]; j=i+168*60-1
-    if j>=len(f) or ts.iloc[j]!=dt+pd.Timedelta(minutes=168*60-1): exclusions['INCOMPLETE_WINDOW']=exclusions.get('INCOMPLETE_WINDOW',0)+1; continue
-    feat=market.loc[dt,market_cols]
-    if not np.isfinite(feat.to_numpy(dtype=float)).all() or float(feat['atr_14'])<=0: exclusions['FEATURE_WARMUP']=exclusions.get('FEATURE_WARMUP',0)+1; continue
-    chosen=(dt,i,feat); break
-   if chosen is None: raise RuntimeError(f'no eligible {split} pilot state')
-   for frac in (.60,.40):
-    if os.environ.get('STAGE04F_PILOT_ALLOCATION') and abs(frac-float(os.environ['STAGE04F_PILOT_ALLOCATION']))>1e-10: continue
-    dt,i,feat=chosen; a=hrs._new_account(f.iloc[0],frac); e=hrs._event(next(f.iloc[i-1:i].itertuples(index=False)),i-1,funding); ctx=hrs._context(e,i-1,frac)
-    snap=capture_execution_state(a,ctx); payload=json.loads(serialize_execution_state(snap))
-    prow=portfolio_feature_row({'serialized_account_state':json.dumps(payload['account_state']),'serialized_execution_context':json.dumps(payload['execution_context']),'decision_at':dt})
-    sid=f'pilot-{split}-{int(frac*100)}-{i}'
-    states.append({'decision_group_id':sid,'decision_at':dt,'available_at':dt,'market_cursor':i,'split':split,'spot_fraction':frac,'account':a,'market_features':feat.to_dict(),'portfolio_features':prow,'initial_equity':a.equity(float(f.iloc[i-1].mark_close),float(f.iloc[i-1].spot_close))})
  if not full_mode: print('PILOT_STATES',[(s['decision_group_id'],str(s['decision_at'])) for s in states],flush=True)
  out=[]; candidates=[]; accounting=[]; branch_seconds=[]
  for s in states:
@@ -88,13 +101,8 @@ def run():
    if direction=='WAIT':
     for h in HOURS: out.append({**candidate,'horizon_hours':h,'execution_status':'NO_ACTION_REQUIRED','initial_equity':eq,'terminal_equity':baseline[h],'baseline_terminal_equity':baseline[h],'action_value_bps':0.,'net_pnl':baseline[h]-eq,'entry_fees':0.,'exit_fees':0.,'funding_cashflows':0.,'planned_risk_budget':0.,'accounting_residual_usdt':0.,'protective_execution_reason':None})
     continue
-   side=1 if direction=='LONG' else -1; stop=ref-side*sl*atr; tp=ref+side*sl*tp_r*atr
-   # Frozen risk engine caps margin; the candidate-specific stop then caps quantity.
-   allowed_margin,_=base._risk_sized_margin(side,base.futures.free_collateral,ref)
-   max_qty=max(0.,float(allowed_margin)*10/ref)
-   budget=.05*eq
-   stop_qty=budget/(sl*atr+2*ref*(.0005+.0002))*.999
-   qty=min(max_qty,stop_qty)
+   params=candidate_parameters(base,eq,ref,atr,direction,sl,tp_r)
+   side=params['side']; stop=params['stop']; tp=params['take_profit']; budget=params['planned_risk_budget']; qty=params['quantity']
    candidate['requested_quantity']=qty; candidate['planned_risk_budget']=budget
    reason=None
    if qty<=0 or stop<=0 or tp<=0: reason='INFEASIBLE_RISK_OR_PRICE'
@@ -105,27 +113,46 @@ def run():
    if reason:
     for h in HOURS: out.append({**candidate,'horizon_hours':h,'execution_status':'REJECTED','rejection_reason':reason,'initial_equity':eq,'terminal_equity':baseline[h],'baseline_terminal_equity':baseline[h],'action_value_bps':0.,'net_pnl':baseline[h]-eq,'entry_fees':0.,'exit_fees':0.,'funding_cashflows':0.,'planned_risk_budget':budget,'accounting_residual_usdt':0.,'protective_execution_reason':None})
     continue
-   sim=ExchangeSimulator(copy.deepcopy(base)); fill=float(f.iloc[i].futures_open); liquidity=estimate_causal_liquidity_quantity(float(f.iloc[i-1].volume)); actual_qty=min(qty,liquidity)
+   sim=ExchangeSimulator(copy.deepcopy(base)); fill=float(f.iloc[i].futures_open); liquidity=estimate_causal_liquidity_quantity(float(f.iloc[i].liquidity_reference_futures_volume)); actual_qty=min(qty,liquidity)
    if actual_qty<=0: status='NO_FILL'; sim=None
    else:
     try: sim.submit_plan(plan,at=dt,entry_fill=fill,filled_quantity=actual_qty); status='EXECUTED' if actual_qty>=qty-1e-10 else 'PARTIALLY_EXECUTED'
-    except Exception as x: status='REJECTED'; reason=f'ENTRY:{type(x).__name__}:{x}'; sim=None
+    except Exception as x:
+     reason=f'ENTRY:{type(x).__name__}:{x}'
+     mutated=bool(sim.execution_ledger) and any(e.get('event_type')=='ENTRY_REJECTED' for e in sim.execution_ledger)
+     status='FILLED_THEN_RISK_REJECTED' if mutated else 'REJECTED_BEFORE_EXECUTION'
+     if not mutated: sim=None
    if sim is None:
     for h in HOURS: out.append({**candidate,'horizon_hours':h,'execution_status':status,'rejection_reason':reason,'initial_equity':eq,'terminal_equity':baseline[h],'baseline_terminal_equity':baseline[h],'action_value_bps':0.,'net_pnl':baseline[h]-eq,'entry_fees':0.,'exit_fees':0.,'funding_cashflows':0.,'planned_risk_budget':budget,'accounting_residual_usdt':0.,'protective_execution_reason':None})
     continue
-   path=[]; replayed=0
+   if status=='FILLED_THEN_RISK_REJECTED':
+    ledger=sim.execution_ledger; residual=max((abs(float(x.get('capital_delta_residual') or 0.)) for x in ledger),default=0.)
+    for h in HOURS:
+     r=f.iloc[i+h*60-1]; terminal=sim.account.equity(float(r.mark_close),float(r.spot_close))
+     spot_value=float(sim.account.spot.cash+sim.account.spot.eth*float(r.spot_close))
+     initial_spot=float(base.spot.cash+base.spot.eth*float(f.iloc[i-1].spot_close))
+     initial_futures=float(base.futures.equity(float(f.iloc[i-1].mark_close)))
+     futures_net=float(sim.account.futures.equity(float(r.mark_close))-initial_futures)
+     ef=sum(float(x.get('fee') or 0.) for x in ledger if x.get('event_type') in ('ENTRY_FILLED','ENTRY_PARTIALLY_FILLED'))
+     xf=sum(float(x.get('fee') or 0.) for x in ledger if x.get('event_type')=='ENTRY_UNWIND_FILLED')
+     gross=futures_net+ef+xf
+     out.append({**candidate,'horizon_hours':h,'execution_status':status,'rejection_reason':reason,'initial_equity':eq,'terminal_equity':terminal,'baseline_terminal_equity':baseline[h],'action_value_bps':10000*(terminal-baseline[h])/eq,'net_pnl':terminal-eq,'gross_pnl':gross,'entry_fees':ef,'exit_fees':xf,'funding_cashflows':0.,'planned_risk_budget':budget,'total_portfolio_net_pnl':terminal-eq,'futures_trade_net_pnl':futures_net,'spot_valuation_change':spot_value-initial_spot,'planned_futures_risk':budget,'actual_futures_loss':max(0.,-futures_net),'actual_loss':max(0.,-futures_net),'risk_budget_overrun':max(0.,-futures_net-budget),'position_open_at_horizon':False,'accounting_residual_usdt':residual,'protective_execution_reason':None,'actual_fill_unwound':True})
+    continue
+   path=[]; open_path=[]; replayed=0
    end=i+168*60
    for k in range(i,end):
     r=f.iloc[k]; at=pd.Timestamp(r.open_time)+pd.Timedelta(minutes=1)
     if sim.position is not None:
-     prev=float(f.iloc[k-1].volume) if k>0 else 0.
+     prev=float(r.liquidity_reference_futures_volume) if pd.notna(r.liquidity_reference_futures_volume) else 0.
      sim.process_minute(at=at,futures_last={'FUTURES_LAST_PRICE':float(r.futures_close)},futures_mark={'FUTURES_MARK_PRICE':float(r.mark_close)},spot={'SPOT_PRICE':float(r.spot_close)},funding_rate=float(funding.get(at,0.)),funding_settlement_id=f'binance-usdm-ethusdt:{at.isoformat()}' if at in funding else None,market_event_id=f'binance-usdm-ethusdt-1m:{at.isoformat()}',futures_last_open=float(r.futures_open),futures_last_high=float(r.futures_high),futures_last_low=float(r.futures_low),futures_mark_high=float(r.mark_high),futures_mark_low=float(r.mark_low),liquidity_quantity=estimate_causal_liquidity_quantity(prev))
      replayed+=1
     path.append(float(sim.account.equity(float(r.mark_close),float(r.spot_close))))
+    open_path.append(sim.position is not None)
     if sim.position is None:
      tail=f.iloc[k+1:end].spot_close.to_numpy(dtype=float)
      fixed=float(sim.account.spot.cash+sim.account.futures.free_collateral)
      path.extend((fixed+float(sim.account.spot.eth)*tail).tolist())
+     open_path.extend([False]*len(tail))
      break
    vals=np.asarray(path,dtype=float)
    if len(vals)!=168*60: raise AssertionError('incomplete valuation path')
@@ -141,11 +168,12 @@ def run():
     endpoint=dt+pd.Timedelta(hours=h)
     subset=[x for x in ledger if event_times.get(x.get('event_id'),pd.Timestamp.max.tz_localize('UTC'))<=endpoint]
     terminal=path[h*60-1]; hvals=vals[:h*60]; hpeaks=np.maximum.accumulate(np.r_[eq,hvals])[1:]
+    horizon_row=f.iloc[i+h*60-1]; spot_value=float(base.spot.cash+base.spot.eth*float(horizon_row.spot_close)); initial_spot=float(base.spot.cash+base.spot.eth*float(f.iloc[i-1].spot_close)); initial_futures=float(base.futures.equity(float(f.iloc[i-1].mark_close))); horizon_futures=terminal-spot_value; futures_net=horizon_futures-initial_futures; actual_futures_loss=max(0.,-futures_net)
     hentry=sum(float(x.get('fee') or 0.) for x in subset if x.get('event_type') in ('ENTRY_FILLED','ENTRY_PARTIALLY_FILLED'))
     hexit=sum(float(x.get('fee') or 0.) for x in subset if x.get('event_type') in ('PROTECTIVE_ORDER_FILLED','LIQUIDATION_EXECUTED','MANAGEMENT_REDUCTION_FILLED'))
     hfund=sum(float(x.get('funding_cashflow') or 0.) for x in subset if x.get('event_type')=='FUNDING_APPLIED')
     hprotection=[x for x in subset if x.get('event_type')=='PROTECTIVE_ORDER_FILLED']
-    out.append({**candidate,'horizon_hours':h,'execution_status':status,'initial_equity':eq,'terminal_equity':terminal,'baseline_terminal_equity':baseline[h],'action_value_bps':10000*(terminal-baseline[h])/eq,'net_pnl':terminal-eq,'gross_pnl':terminal-eq+hentry+hexit-hfund,'entry_fees':hentry,'exit_fees':hexit,'funding_cashflows':hfund,'planned_risk_budget':budget,'actual_loss':max(0.,eq-terminal),'risk_budget_overrun':max(0.,eq-terminal-budget),'liquidation':any(x.get('event_type')=='LIQUIDATION_EXECUTED' for x in subset),'accounting_residual_usdt':residual,'maximum_drawdown':float(np.max((hpeaks-hvals)/hpeaks)),'protective_execution_reason':None if not hprotection else hprotection[0].get('order_type'),'replayed_minutes':min(replayed,h*60)})
+    out.append({**candidate,'horizon_hours':h,'execution_status':status,'initial_equity':eq,'terminal_equity':terminal,'baseline_terminal_equity':baseline[h],'action_value_bps':10000*(terminal-baseline[h])/eq,'net_pnl':terminal-eq,'gross_pnl':terminal-eq+hentry+hexit-hfund,'entry_fees':hentry,'exit_fees':hexit,'funding_cashflows':hfund,'planned_risk_budget':budget,'total_portfolio_net_pnl':terminal-eq,'futures_trade_net_pnl':futures_net,'spot_valuation_change':spot_value-initial_spot,'planned_futures_risk':budget,'actual_futures_loss':actual_futures_loss,'actual_loss':actual_futures_loss,'risk_budget_overrun':max(0.,actual_futures_loss-budget),'position_open_at_horizon':bool(open_path[h*60-1]),'liquidation':any(x.get('event_type')=='LIQUIDATION_EXECUTED' for x in subset),'accounting_residual_usdt':residual,'maximum_drawdown':float(np.max((hpeaks-hvals)/hpeaks)),'protective_execution_reason':None if not hprotection else hprotection[0].get('order_type'),'replayed_minutes':min(replayed,h*60)})
    branch_seconds.append(time.monotonic()-started)
   if full_mode:
    checkpoint=ROOT/'checkpoints'; checkpoint.mkdir(exist_ok=True)

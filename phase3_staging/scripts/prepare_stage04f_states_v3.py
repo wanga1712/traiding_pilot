@@ -5,12 +5,15 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 from crypto_trading_bot.research_v2.gpu_ai_policy import stage04b_full_dataset as base
+from run_stage04f_pilot_v3 import attach_verified_futures_liquidity
 
 ROOT=Path('/var/tmp/traiding_pilot_ui_workspace/counterfactual_action_value_v2/stage04f_protected_trade_plan_dataset_v3')
 SPEC=Path('docs/research/stage04f_protected_trade_plan_dataset_v3')
 
 def run():
     start=time.monotonic()
+    original_loader=base.load_2020_minutes
+    base.load_2020_minutes=lambda path: attach_verified_futures_liquidity(original_loader(path))
     base.ART=ROOT/'_state_preparation'; base.ART.mkdir(parents=True,exist_ok=True)
     if (base.ART/'states_v2.parquet').exists() and (base.ART/'_state_model_features_v2.parquet').exists():
         states=pd.read_parquet(base.ART/'states_v2.parquet'); features=pd.read_parquet(base.ART/'_state_model_features_v2.parquet')
