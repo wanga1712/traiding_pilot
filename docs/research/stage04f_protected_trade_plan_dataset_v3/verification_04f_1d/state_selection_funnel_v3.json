@@ -1,0 +1,14 @@
+{
+  "total_hourly_states": 17526,
+  "excluded_market_gaps_or_incomplete_168h_tail": 3382,
+  "excluded_purge_embargo": 180,
+  "post_window_split_states": 13964,
+  "excluded_nonflat": 13508,
+  "excluded_feature_warmup": 152,
+  "excluded_missing_features": 0,
+  "eligible_train_states": 116,
+  "eligible_validation_states": 188,
+  "eligible_unique_timestamps": 152,
+  "eligible_states_total": 304,
+  "scope": "Complete eligible flat subset of frozen SMA reference trajectories, not all potential hourly flat-entry states; all 152 feature exclusions have unavailable 1d_realized_vol_72 during warmup."
+}

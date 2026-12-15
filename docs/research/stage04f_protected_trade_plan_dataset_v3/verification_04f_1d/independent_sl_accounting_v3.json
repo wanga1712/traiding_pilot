@@ -1,0 +1,89 @@
+{
+  "decision_group_id": "sma2020-40-115228",
+  "candidate_id": "sma2020-40-115228:SHORT:1.0:1.0",
+  "initial_equity": 117.84006826834357,
+  "rows": [
+    {
+      "horizon_hours": 24,
+      "terminal_equity": 117.439978632515,
+      "spot_valuation_change": 1.6371315393161652,
+      "futures_trade_net_pnl": -2.037221175144751,
+      "entry_fees": 0.019546426822451717,
+      "exit_fees": 0.02054701038925994,
+      "funding_cashflows": 0.00403939568340661,
+      "remaining_quantity": 0.0,
+      "position_open_at_horizon": false,
+      "maximum_drawdown": 0.01778489180974873,
+      "optimized_differences": {
+        "terminal_equity": 0.0,
+        "spot_valuation_change": 0.0,
+        "futures_trade_net_pnl": 0.0,
+        "entry_fees": 0.0,
+        "exit_fees": 0.0,
+        "funding_cashflows": 0.0,
+        "maximum_drawdown": 0.0,
+        "position_open_at_horizon": 0.0
+      },
+      "independent_balance_residual": 0.0,
+      "position_open": false,
+      "liquidations": 0,
+      "execution_ids_missing": 0,
+      "execution_events": 1453
+    },
+    {
+      "horizon_hours": 72,
+      "terminal_equity": 119.525851331001,
+      "spot_valuation_change": 3.723004237802172,
+      "futures_trade_net_pnl": -2.037221175144751,
+      "entry_fees": 0.019546426822451717,
+      "exit_fees": 0.02054701038925994,
+      "funding_cashflows": 0.00403939568340661,
+      "remaining_quantity": 0.0,
+      "position_open_at_horizon": false,
+      "maximum_drawdown": 0.04596389072710387,
+      "optimized_differences": {
+        "terminal_equity": 0.0,
+        "spot_valuation_change": 0.0,
+        "futures_trade_net_pnl": 0.0,
+        "entry_fees": 0.0,
+        "exit_fees": 0.0,
+        "funding_cashflows": 0.0,
+        "maximum_drawdown": 0.0,
+        "position_open_at_horizon": 0.0
+      },
+      "independent_balance_residual": 0.0,
+      "position_open": false,
+      "liquidations": 0,
+      "execution_ids_missing": 0,
+      "execution_events": 4333
+    },
+    {
+      "horizon_hours": 168,
+      "terminal_equity": 115.87093195872804,
+      "spot_valuation_change": 0.06808486552921522,
+      "futures_trade_net_pnl": -2.037221175144751,
+      "entry_fees": 0.019546426822451717,
+      "exit_fees": 0.02054701038925994,
+      "funding_cashflows": 0.00403939568340661,
+      "remaining_quantity": 0.0,
+      "position_open_at_horizon": false,
+      "maximum_drawdown": 0.04596389072710387,
+      "optimized_differences": {
+        "terminal_equity": 0.0,
+        "spot_valuation_change": 0.0,
+        "futures_trade_net_pnl": 0.0,
+        "entry_fees": 0.0,
+        "exit_fees": 0.0,
+        "funding_cashflows": 0.0,
+        "maximum_drawdown": 0.0,
+        "position_open_at_horizon": 0.0
+      },
+      "independent_balance_residual": 0.0,
+      "position_open": false,
+      "liquidations": 0,
+      "execution_ids_missing": 0,
+      "execution_events": 10093
+    }
+  ],
+  "parity": true
+}

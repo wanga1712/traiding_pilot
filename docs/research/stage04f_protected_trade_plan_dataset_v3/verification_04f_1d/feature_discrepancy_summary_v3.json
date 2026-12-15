@@ -1,0 +1,16 @@
+{
+  "rebuilt_states": 304,
+  "rebuilt_feature_rows": 24624,
+  "feature_mismatch_count": 0,
+  "old_feature_mismatch_count": 1824,
+  "affected_features": [
+    "1d_volume",
+    "1d_volume_sma_20",
+    "4h_volume",
+    "4h_volume_sma_20",
+    "volume",
+    "volume_sma_20"
+  ],
+  "root_cause": "Stale prepared feature artifacts: six volume features used legacy/non-verified volume; fresh preparation from verified futures-source inputs matches the independent calculation exactly.",
+  "comparison": "all 60 market features and 21 portfolio features across 304 eligible states; absolute tolerance 0; rebuilt versus independent reference."
+}

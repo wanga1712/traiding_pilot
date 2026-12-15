@@ -28,8 +28,26 @@ def save(name,obj):
 def market_row(f,j):
  r=f.iloc[j]; return r
 
-def attach_verified_futures_liquidity(minutes):
- cache=pd.read_parquet(LIQUIDITY_CACHE,columns=['open_time','futures_volume','liquidity_reference_futures_volume'])
+def file_sha(path):
+ return sha(path) if Path(path).exists() else None
+
+def checkpoint_identity(state):
+ manifest=json.loads((ROOT/'prepared_state_manifest_v3.json').read_text())
+ snap=manifest['compatibility']['initial_snapshot_hashes'].get(state['decision_group_id'])
+ if not snap: raise ValueError(f'prepared snapshot identity missing: {state["decision_group_id"]}')
+ return {'market_source_sha256':file_sha(MARKET),'funding_source_sha256':file_sha(FUNDING),'liquidity_cache_sha256':file_sha(LIQUIDITY_CACHE),'specification_sha256':file_sha(SPEC/'dataset_specification_v3.json'),'feature_registry_sha256':file_sha(SPEC/'feature_registry_v3.json'),'simulator_source_sha256':file_sha(Path('phase3_staging/crypto_trading_bot/research_v2/gpu_ai_policy/protective_orders.py')),'generator_source_sha256':file_sha(__file__),'initial_snapshot_sha256':snap,'decision_group_id':state['decision_group_id']}
+
+def validate_outcome_keys(frame):
+ required={'decision_group_id','candidate_id','horizon_hours'}
+ if not required.issubset(frame): raise ValueError('checkpoint missing candidate/horizon keys')
+ if frame.duplicated(['decision_group_id','candidate_id','horizon_hours']).any(): raise ValueError('duplicate checkpoint candidate/horizon keys')
+ if set(frame.horizon_hours.astype(int))!={24,72,168}: raise ValueError('incomplete checkpoint horizons')
+ if frame.candidate_id.nunique()!=19: raise ValueError('incomplete checkpoint candidate set')
+
+def attach_verified_futures_liquidity(minutes,cache_frame=None):
+ cache=(pd.read_parquet(LIQUIDITY_CACHE,columns=['open_time','futures_volume','liquidity_reference_futures_volume']) if cache_frame is None else cache_frame.copy())
+ required={'open_time','futures_volume','liquidity_reference_futures_volume'}
+ if not required.issubset(cache.columns): raise ValueError(f'liquidity source missing {sorted(required-set(cache.columns))}')
  cache['open_time']=pd.to_datetime(cache.open_time,utc=True)
  x=minutes.copy(); x['open_time']=pd.to_datetime(x.open_time,utc=True)
  x=minutes.drop(columns=["futures_volume","liquidity_reference_futures_volume"],errors="ignore")
@@ -65,12 +83,23 @@ def run():
  states=[]; exclusions={}
  full_mode=os.environ.get('STAGE04F_MODE')=='FULL'
  if True:  # pilot and full execution share restored historical states
+  state_manifest_path=ROOT/'prepared_state_manifest_v3.json'
+  if not state_manifest_path.exists(): raise ValueError('prepared states have no compatibility manifest')
+  state_manifest=json.loads(state_manifest_path.read_text()); comp=state_manifest.get('compatibility',{})
+  from crypto_trading_bot.research_v2.gpu_ai_policy.single_historical_proof import MARKET,FUNDING
+  checks={'market_source_sha256':file_sha(MARKET),'funding_source_sha256':file_sha(FUNDING),'liquidity_cache_sha256':file_sha(LIQUIDITY_CACHE),'feature_registry_sha256':file_sha(SPEC/'feature_registry_v3.json'),'dataset_specification_sha256':file_sha(SPEC/'dataset_specification_v3.json'),'simulator_source_sha256':file_sha(Path('phase3_staging/crypto_trading_bot/research_v2/gpu_ai_policy/protective_orders.py')),'generator_source_sha256':file_sha(__file__),'state_preparation_source_sha256':file_sha(Path('phase3_staging/scripts/prepare_stage04f_states_v3.py'))}
+  for name,value in checks.items():
+   if comp.get(name)!=value: raise ValueError(f'incompatible prepared-state cache: {name}')
+  if comp.get('entry_states_sha256')!=file_sha(ROOT/'entry_states_v3.parquet') or comp.get('entry_features_sha256')!=file_sha(ROOT/'entry_features_v3.parquet'): raise ValueError('prepared feature/state artifact hash mismatch')
   prepared=pd.read_parquet(ROOT/'entry_states_v3.parquet')
   prepared_features=pd.read_parquet(ROOT/'entry_features_v3.parquet').set_index('state_id')
+  if len(prepared)!=state_manifest.get('state_count') or prepared.state_id.duplicated().any(): raise ValueError('prepared-state count/key mismatch')
   max_states=int(os.environ.get('STAGE04F_MAX_STATES','0'))
   pilot_targets={('TRAIN',.60),('TRAIN',.40),('DEVELOPMENT_VALIDATION',.60),('DEVELOPMENT_VALIDATION',.40)}
   pilot_selected=set()
+  requested_ids=set(filter(None,os.environ.get('STAGE04F_STATE_IDS','').split(',')))
   for row in prepared.itertuples(index=False):
+   if requested_ids and row.state_id not in requested_ids: continue
    key=(row.split,round(float(row.allocation_spot_fraction),2))
    if not full_mode and (key not in pilot_targets or key in pilot_selected): continue
    if os.environ.get('STAGE04F_ALLOCATION') and abs(float(row.allocation_spot_fraction)-float(os.environ['STAGE04F_ALLOCATION']))>1e-10: continue
@@ -89,7 +118,20 @@ def run():
  if not full_mode: print('PILOT_STATES',[(s['decision_group_id'],str(s['decision_at'])) for s in states],flush=True)
  out=[]; candidates=[]; accounting=[]; branch_seconds=[]
  for s in states:
-  if full_mode and (ROOT/'checkpoints'/f"{s['decision_group_id']}.parquet").exists(): continue
+  checkpoint=ROOT/'checkpoints'/f"{s['decision_group_id']}.parquet"
+  checkpoint_meta=checkpoint.with_suffix('.json')
+  if full_mode and checkpoint.exists():
+   if not checkpoint_meta.exists(): raise ValueError(f'incompatible checkpoint missing metadata: {checkpoint.name}')
+   meta=json.loads(checkpoint_meta.read_text())
+   expected_meta=checkpoint_identity(s)
+   if meta.get('identity')!=expected_meta: raise ValueError(f'incompatible checkpoint identity: {checkpoint.name}')
+   prior=pd.read_parquet(checkpoint)
+   validate_outcome_keys(prior)
+   if len(prior)!=57 or meta.get('row_count')!=len(prior): raise ValueError(f'incomplete checkpoint: {checkpoint.name}')
+   keys=prior[['candidate_id','horizon_hours']].sort_values(['candidate_id','horizon_hours'])
+   key_hash=hashlib.sha256(pd.util.hash_pandas_object(keys,index=False).values.tobytes()).hexdigest()
+   if meta.get('candidate_horizon_keys_sha256')!=key_hash: raise ValueError(f'corrupt checkpoint keys: {checkpoint.name}')
+   continue
   group_out_start=len(out); group_candidate_start=len(candidates); group_accounting_start=len(accounting)
   i=s['market_cursor']; dt=s['decision_at']; ref=float(f.iloc[i-1].futures_close); atr=float(s['market_features']['atr_14']); eq=s['initial_equity']; base=s['account']
   baseline={h:float(base.equity(float(f.iloc[i+h*60-1].mark_close),float(f.iloc[i+h*60-1].spot_close))) for h in HOURS}
@@ -178,9 +220,13 @@ def run():
   if full_mode:
    checkpoint=ROOT/'checkpoints'; checkpoint.mkdir(exist_ok=True)
    tmp=checkpoint/f"{s['decision_group_id']}.partial.parquet"; dest=checkpoint/f"{s['decision_group_id']}.parquet"
-   pd.DataFrame(out[group_out_start:]).to_parquet(tmp,index=False); tmp.replace(dest)
+   group_frame=pd.DataFrame(out[group_out_start:]); validate_outcome_keys(group_frame)
+   group_frame.to_parquet(tmp,index=False); tmp.replace(dest)
+   meta_tmp=checkpoint/f"{s['decision_group_id']}.partial.json"; meta_tmp.write_text(json.dumps({'identity':checkpoint_identity(s),'row_count':len(group_frame),'candidate_horizon_keys_sha256':hashlib.sha256(pd.util.hash_pandas_object(group_frame[['candidate_id','horizon_hours']].sort_values(['candidate_id','horizon_hours']),index=False).values.tobytes()).hexdigest()},sort_keys=True,indent=2)+'\n'); meta_tmp.replace(checkpoint/f"{s['decision_group_id']}.json")
    del out[group_out_start:]; del candidates[group_candidate_start:]; del accounting[group_accounting_start:]
   print('GROUP_DONE',s['decision_group_id'],round(time.monotonic()-began,2),flush=True)
+  stop_after=int(os.environ.get('STAGE04F_STOP_AFTER_GROUPS','0'))
+  if full_mode and stop_after and len(list((ROOT/'checkpoints').glob('*.parquet')))>=stop_after: break
  if full_mode:
   save('generation_progress_v3.json',{'scope':'FULL_IN_PROGRESS','eligible_states':len(states),'completed_checkpoints':len(list((ROOT/'checkpoints').glob('*.parquet'))),'exclusions':exclusions,'elapsed_seconds':time.monotonic()-began,'peak_self_rss_gib':resource.getrusage(resource.RUSAGE_SELF).ru_maxrss/1024/1024})
   return

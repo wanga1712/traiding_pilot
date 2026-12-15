@@ -73,6 +73,8 @@ def prep_states():
      if eligible:
       state=hrs._state_row(acct,e,i,True); state_id=f'sma2020-{label}-{i:06d}'
       snap,ctx0=hrs._pre_snapshot(acct,e,i); ctx0['execution_config']['spot_fraction']=spot_fraction
+      # Keep the serialized client/execution context aligned with the actual account allocation.
+      snap['execution_context']['execution_config']['spot_fraction']=spot_fraction
       payload=_snapshot_json(snap)
       candidates.append({**state,'state_id':state_id,'allocation_spot_fraction':spot_fraction,'split':split,'available_at':dt,
         'serialized_account_state':json.dumps(payload['account_state'],sort_keys=True,default=str),
