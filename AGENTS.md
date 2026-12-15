@@ -30,3 +30,11 @@ Antigravity, Cursor, and future IDE agents.
 - Model training requires a separately authorized and registered research WIP. The dataset-only restriction in the historical dataset WIP does not apply to a new authorized WIP.
 - Do not access locked OOS or 2021 RUN2 data unless a specific WIP explicitly authorizes that access. Preserve frozen models and historical results.
 - Preserve unexplained runtime/source divergence and unrelated local changes. Never reset, clean, force-push, or overwrite another checkout to reconcile source.
+
+## Repository-scoped GitHub access from S13
+
+- The canonical `wanga1712/traiding_pilot` checkout on S13 uses the dedicated ED25519 Deploy Key `~/.ssh/github_traiding_pilot_s13`; never use keys belonging to another repository or project.
+- S13 SSH config uses the isolated alias `github-traiding-pilot` with `IdentitiesOnly yes` and `StrictHostKeyChecking yes`. Keep host-key verification enabled and preserve `~/.ssh/known_hosts`.
+- This repository's `origin` must use `git@github-traiding-pilot:wanga1712/traiding_pilot.git`. Do not change global Git or SSH authentication for other repositories.
+- The Deploy Key is repository-scoped and has write access. Keep the private key on S13 with mode `600`; never copy it to Windows, print it, or store it in Git, logs, or bundles. No OAuth token is used for pushes.
+- Before publishing, verify `ssh -T github-traiding-pilot`, confirm the expected WIP branch and clean tree, fetch `origin`, and check that the remote branch is an ancestor of local HEAD. Push only by fast-forward, never with force; then compare the full local and remote commit SHAs.
