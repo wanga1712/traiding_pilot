@@ -1,6 +1,6 @@
 """Enumerate 2020 flat decision states using the verified causal hourly infrastructure."""
 from __future__ import annotations
-import json, time, resource, hashlib, subprocess
+import json, time, resource, hashlib, subprocess, os
 from pathlib import Path
 import numpy as np
 import pandas as pd
@@ -8,7 +8,7 @@ from crypto_trading_bot.research_v2.gpu_ai_policy import stage04b_full_dataset a
 from run_stage04f_pilot_v3 import attach_verified_futures_liquidity
 
 ROOT=Path(__import__('os').environ.get('STAGE04F_ARTIFACT_ROOT','/var/tmp/traiding_pilot_ui_workspace/counterfactual_action_value_v2/stage04f_protected_trade_plan_dataset_v3'))
-PREP_ROOT=Path(__import__('os').environ.get('STAGE04F_PREPARATION_ROOT','/var/tmp/traiding_pilot_ui_workspace/counterfactual_action_value_v2/stage04f_protected_trade_plan_dataset_v3/_state_preparation'))
+PREP_ROOT=Path(os.environ.get('STAGE04F_PREPARATION_ROOT','/var/tmp/traiding_pilot_ui_workspace/counterfactual_action_value_v2/stage04f_protected_trade_plan_dataset_v3/_state_preparation_cache_v2'))
 SPEC=Path('docs/research/stage04f_protected_trade_plan_dataset_v3')
 LIQUIDITY=Path('/var/tmp/traiding_pilot_ui_workspace/counterfactual_action_value_v2/market_cache_v3/ETHUSDT_1m_development_2020_v3.parquet')
 def sha(path): return hashlib.sha256(Path(path).read_bytes()).hexdigest()
@@ -17,11 +17,25 @@ def run():
     start=time.monotonic()
     original_loader=base.load_2020_minutes
     base.load_2020_minutes=lambda path: attach_verified_futures_liquidity(original_loader(path))
-    base.ART=PREP_ROOT; base.ART.mkdir(parents=True,exist_ok=True)
-    if (base.ART/'states_v2.parquet').exists() and (base.ART/'_state_model_features_v2.parquet').exists():
-        states=pd.read_parquet(base.ART/'states_v2.parquet'); features=pd.read_parquet(base.ART/'_state_model_features_v2.parquet')
+    from crypto_trading_bot.research_v2.gpu_ai_policy.single_historical_proof import MARKET,FUNDING
+    sim=Path('phase3_staging/crypto_trading_bot/research_v2/gpu_ai_policy/protective_orders.py')
+    spec_path=SPEC/'dataset_specification_v3.json'; registry_path=SPEC/'feature_registry_v3.json'
+    source_paths={'market':MARKET,'funding':FUNDING,'liquidity':LIQUIDITY,'feature_registry':registry_path,'dataset_specification':spec_path,'simulator':sim,'generator':Path('phase3_staging/scripts/run_stage04f_pilot_v3.py'),'feature_builder':Path('phase3_staging/crypto_trading_bot/research_v2/gpu_ai_policy/causal_feature_dataset.py'),'state_builder':Path('phase3_staging/crypto_trading_bot/research_v2/gpu_ai_policy/stage04b_full_dataset.py'),'preparation_script':Path(__file__)}
+    source_hashes={name:sha(path) for name,path in source_paths.items()}
+    cache_key=hashlib.sha256(json.dumps(source_hashes,sort_keys=True).encode()).hexdigest()[:20]
+    base.ART=PREP_ROOT/f'futures_liquidity_{cache_key}'
+    cache_states=base.ART/'states_v2.parquet'; cache_features=base.ART/'_state_model_features_v2.parquet'; cache_manifest=base.ART/'stage04f_preparation_cache_manifest_v1.json'
+    compatible=False
+    if cache_states.exists() and cache_features.exists() and cache_manifest.exists():
+        cached=json.loads(cache_manifest.read_text())
+        compatible=(cached.get('source_hashes')==source_hashes and cached.get('states_sha256')==sha(cache_states) and cached.get('features_sha256')==sha(cache_features))
+    if compatible:
+        states=pd.read_parquet(cache_states); features=pd.read_parquet(cache_features)
     else:
+        base.ART.mkdir(parents=True,exist_ok=True)
         _,_,states,_,features,_,_,_,_=base.prep_states()
+        cache_doc={'schema':'stage04f_preparation_cache_v1','source_hashes':source_hashes,'states_sha256':sha(cache_states),'features_sha256':sha(cache_features)}
+        temp=cache_manifest.with_suffix('.partial.json'); temp.write_text(json.dumps(cache_doc,indent=2,sort_keys=True)+'\n'); temp.replace(cache_manifest)
     registry=json.loads((SPEC/'feature_registry_v3.json').read_text())
     cols=registry['market_features']+registry['portfolio_features']
     missing=set(cols)-set(features.columns)
@@ -45,9 +59,6 @@ def run():
     states_tmp=states_path.with_suffix('.partial.parquet'); features_tmp=features_path.with_suffix('.partial.parquet')
     selected.to_parquet(states_tmp,index=False); feature_rows.to_parquet(features_tmp,index=False)
     states_tmp.replace(states_path); features_tmp.replace(features_path)
-    from crypto_trading_bot.research_v2.gpu_ai_policy.single_historical_proof import MARKET,FUNDING
-    sim=Path('phase3_staging/crypto_trading_bot/research_v2/gpu_ai_policy/protective_orders.py')
-    spec_path=SPEC/'dataset_specification_v3.json'; registry_path=SPEC/'feature_registry_v3.json'
     hashes={'market_source_sha256':sha(MARKET),'funding_source_sha256':sha(FUNDING),'liquidity_cache_sha256':sha(LIQUIDITY),'feature_registry_sha256':sha(registry_path),'dataset_specification_sha256':sha(spec_path),'simulator_source_sha256':sha(sim),'generator_source_sha256':sha(Path('phase3_staging/scripts/run_stage04f_pilot_v3.py')),'state_preparation_source_sha256':sha(Path(__file__)),'entry_states_sha256':sha(states_path),'entry_features_sha256':sha(features_path)}
     hashes['initial_snapshot_hashes']={str(r.state_id):hashlib.sha256((str(r.serialized_account_state)+'|'+str(r.serialized_execution_context)).encode()).hexdigest() for r in selected.itertuples()}
     manifest={'schema':'stage04f_prepared_state_manifest_v1','compatibility':hashes,'state_count':len(selected),'feature_count':len(cols),'atomic_publication':True}
