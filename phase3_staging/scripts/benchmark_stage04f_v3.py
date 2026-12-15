@@ -8,8 +8,8 @@ import argparse, collections, hashlib, json, os, resource, shutil, subprocess, s
 from pathlib import Path
 import pandas as pd
 BASE=Path('/var/tmp/traiding_pilot_ui_workspace/counterfactual_action_value_v2')
-PREP=BASE/'stage04f_1d_verified_replay'
-ROOT=BASE/'stage04f_representative_benchmark_v3'
+PREP=BASE/'stage04f_benchmark_client_delivery_compatible_v3'
+ROOT=BASE/'stage04f_representative_benchmark_corrected_v3'
 SCRIPTS=Path(__file__).resolve().parent
 sys.path.insert(0,str(SCRIPTS))
 import run_stage04f_pilot_v3 as g

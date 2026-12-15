@@ -478,6 +478,15 @@ class ExchangeSimulator:
             liq_execution_id=self._allocate_execution_id("LIQUIDATION_EXECUTED",t,liquidated_position_id,trade["quantity"],trade["exit_fill"])
             self._event(t,"LIQUIDATION_EXECUTED",execution_id=liq_execution_id,position_id=liquidated_position_id,requested_quantity=trade["quantity"],accepted_quantity=trade["quantity"],executed_quantity=trade["quantity"],quantity=trade["quantity"],execution_price=trade["exit_fill"],fee=trade["exit_fee"],loss=max(0,-trade["net_pnl"]),expected_capital_delta=max(0.0,float(trade["margin"])+float(trade["gross_pnl"])-float(trade["exit_fee"]))-float(trade["margin"]),capital_movement_type="LIQUIDATION_WITH_ISOLATED_DEFICIT" if trade.get("isolated_deficit",0)>0 else "LIQUIDATION_REALIZED_PNL")
             self._cancel_siblings(t)
+            # Deliver liquidation and order cancellation to a connected client,
+            # just as for a protective exit. An absent client retains last-known state.
+            if self.connectivity==Connectivity.CONNECTED:
+                self.client_known_position_qty=0.0
+                self.client_known_position_id=None
+                for oid, ex_order in self.exchange_orders.items():
+                    if oid in self.orders:
+                        self.orders[oid]=copy.deepcopy(ex_order)
+                        self.client_known[oid]=ex_order.order_status
             return trade
         sl=[x for x in triggered if x[0].order_type=="STOP_LOSS"]; tp=[x for x in triggered if x[0].order_type=="TAKE_PROFIT"]
         if sl and tp:

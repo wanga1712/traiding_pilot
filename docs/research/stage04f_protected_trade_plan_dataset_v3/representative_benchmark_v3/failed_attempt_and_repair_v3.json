@@ -1,0 +1,16 @@
+{
+  "compatibility": {
+    "current_simulator_sha256": "7a25a22c56fad42ce3495d346e246c9abce2ca6089235d58f4f9917fc3d90869",
+    "original_simulator_sha256": "a85933baeb5a6df582cd77bc13a633db2772a018cb71c050e426c2d7bbb22083",
+    "reason": "Connected liquidation delivery only: update client-known position and cancelled order copies. No account, execution, funding, sizing, price, feature or snapshot changes. Prepared state bytes unchanged. Full pilot economics must match preserved pre-repair run.",
+    "regression_tests_passed": 2,
+    "source_manifest_sha256": "b9e68fd860013e60a939973d999f3d36df8b33be859f0489b1bffa3bf20120cf"
+  },
+  "false_protection_confirmations": 6,
+  "original_outcomes_sha256": "f1f3360ca0cfbe864fe986642fa2240ee47e1a1a0cca92f8bc3de14c2fd2dd04",
+  "repair_scope": "Client notification only; trading economics and frozen selection unchanged.",
+  "root_cause": "Connected liquidation cancels exchange protection without delivering position closure/order status to connected client. Independent safety checker correctly rejects stale current claims.",
+  "run_root": "/var/tmp/traiding_pilot_ui_workspace/counterfactual_action_value_v2/stage04f_representative_benchmark_v3",
+  "status": "FAIL_PRESERVED",
+  "worker_2_started": false
+}
