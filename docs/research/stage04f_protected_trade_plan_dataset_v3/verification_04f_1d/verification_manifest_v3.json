@@ -1,0 +1,12 @@
+{
+  "implementation_commit": "b6fcb7b",
+  "regression_tests_passed": 253,
+  "causality_tests_passed": 7,
+  "checkpoint_rows": 228,
+  "pilot_full_resume_exact_parity": true,
+  "duplicate_rows": 0,
+  "missing_rows": 0,
+  "original_checkpoint_sha256": "cbdc024e9cdd600b9203a3e2fd021c11e172353601c0588ea3742eb8c028375b",
+  "SL_replay_parity": true,
+  "status": "REVIEW"
+}
