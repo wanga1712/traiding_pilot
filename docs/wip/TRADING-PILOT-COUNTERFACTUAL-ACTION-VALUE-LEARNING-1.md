@@ -163,3 +163,20 @@ recapitalization, real exchange API requests, and live trading remain zero/disab
 ## Stage 04F — protected trade-plan dataset
 
 **Status: ACTIVE.** Use an isolated clean S13 worktree from the published Stage 04E HEAD. The original source worktree retains an unrelated uncommitted `test_protective_orders.py` assertion correction; the Stage 04F branch records that test correction explicitly. No simulator implementation change was needed to reproduce 246 passing GPU-policy tests. Freeze the causal dataset specification and feature registry before generating new outcomes. Keep OOS, 2021 RUN2, model training, external model requests, real exchange requests, and live trading disabled.
+
+
+## Stage 04F.1D — CLOSED / PASS (2026-12-15)
+
+Explicit user review accepted source/evidence HEAD
+`c3c0c6ac8b6ed29894622983703bbac821013af7`, implementation
+`b6fcb7b95be60c1cc7894663565a75414f63f69a`.
+SL replay, independent 24/72/168h accounting, optimized flat continuation,
+pilot/full parity and checkpoint resume all PASS. Feature mismatches 0;
+causality 7/7; full GPU-policy regression 253. Main was unchanged.
+Original 57-row checkpoint remains preserved; no reruns accompany this closure.
+
+304 eligible rows are the complete eligible flat-state population of the
+existing frozen historical SMA trajectories, representing 152 unique market
+timestamps; they are not the complete universe of potential market entries.
+Parent WIP stays ACTIVE; Stage 04F stays INCOMPLETE. Next activity is PLANNED,
+not started. Details: [acceptance and next plan](../research/stage04f_protected_trade_plan_dataset_v3/accepted_04f_1d_and_next_plan.md).

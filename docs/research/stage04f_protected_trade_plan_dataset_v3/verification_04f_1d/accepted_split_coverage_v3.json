@@ -1,0 +1,17 @@
+{
+  "source_sha256": "c7c97218c9677d65122069834420169d5de48fd9ba7e4777fc1416cd76b491a2",
+  "horizon_hours": 168,
+  "train_states": 116,
+  "validation_states": 188,
+  "train_unique_timestamps": 58,
+  "validation_unique_timestamps": 94,
+  "timestamp_overlap_count": 0,
+  "cross_split_target_count": 0,
+  "train_first": "2020-03-21 10:00:00+00:00",
+  "train_last": "2020-06-17 21:00:00+00:00",
+  "train_latest_target_end": "2020-06-24 21:00:00+00:00",
+  "validation_first": "2020-07-03 00:00:00+00:00",
+  "validation_last": "2020-12-07 21:00:00+00:00",
+  "validation_latest_target_end": "2020-12-14 21:00:00+00:00",
+  "scope": "Boundary leakage check on all 304 prepared entry states; not a claim of independent samples or validation of future management windows."
+}

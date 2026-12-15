@@ -17,10 +17,10 @@ Template: [`docs/wip/WIP_TEMPLATE.md`](docs/wip/WIP_TEMPLATE.md)
 |---|---|
 | **WIP** | TRADING-PILOT-COUNTERFACTUAL-ACTION-VALUE-LEARNING-1 |
 | **STATUS** | ACTIVE |
-| **PHASE** | Stage 04D dynamic trade-plan management — specification frozen; implementation and 2020 DEVELOPMENT verification active |
-| **MODE** | Extend Stage 04C protected positions with causal event-driven management; no training or live execution |
+| **PHASE** | Stage 04F dataset incomplete; 04F.1D CLOSED/PASS by user acceptance; next: representative pilot and 1/2-worker benchmark (PLANNED) |
+| **MODE** | Protected V3 dataset preparation/replay verified; further execution paused pending next-stage authorization |
 | **BASE COMMIT** | d77443f55cd4dbd2ad5fdf4d0f6d75c9cc686615 |
-| **WORKTREE** | /home/sergey/projects/traiding_pilot_counterfactual_action_value_v2 |
+| **WORKTREE** | /home/sergey/projects/traiding_pilot_stage04f_clean |
 | **REPORT** | [docs/wip/TRADING-PILOT-COUNTERFACTUAL-ACTION-VALUE-LEARNING-1.md](docs/wip/TRADING-PILOT-COUNTERFACTUAL-ACTION-VALUE-LEARNING-1.md) |
 | **DATA WINDOW** | 2020 DEVELOPMENT only; 2021/RUN2 and OOS locked |
 | **LIVE TRADING** | DISABLED |
@@ -1661,3 +1661,23 @@ Stage 04C protective-order implementation and its deterministic 2020 DEVELOPMENT
 verification remain preserved in the active WIP. Stage 04D is active under the
 same WIP. Its frozen specification is `docs/research/dynamic_management_spec_v3.json`;
 execution remains limited to 2020 DEVELOPMENT with no model training or live requests.
+
+
+## Accepted 04F.1D and remaining sequence (2026-12-15)
+
+Parent `TRADING-PILOT-COUNTERFACTUAL-ACTION-VALUE-LEARNING-1` remains ACTIVE.
+04C: implemented, historical verification PASS (96 branches); original review history preserved.
+04D: verified PASS in `stage04d_r2_completion_manifest_v3.json` (16/16 gates, 174 tests);
+its older ACTIVE wording is historical and does not mean work is currently running.
+04E: accepted historical research simulator scope; CLOSED for this scope.
+04F: INCOMPLETE. 04F.1D: CLOSED/PASS by explicit user review acceptance,
+verified source/evidence HEAD `c3c0c6ac8b6ed29894622983703bbac821013af7`.
+No separate acceptance for unrelated earlier WIPs is implied.
+
+Next planned work is the existing 04F representative entry pilot / CPU benchmark,
+within the same parent WIP, not a new primary WIP. Then: causal management
+population enumeration and frozen coverage protocol, management pilot, full
+entry/trade-plan and management dataset generation, final integrity review.
+Modeling remains a later gated activity, not authorized by this update.
+See [accepted scope and next-stage plan](docs/research/stage04f_protected_trade_plan_dataset_v3/accepted_04f_1d_and_next_plan.md).
+No next phase has started. No architecture, grid or selection change is approved.
