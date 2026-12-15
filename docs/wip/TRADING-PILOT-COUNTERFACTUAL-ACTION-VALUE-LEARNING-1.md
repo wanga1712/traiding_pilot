@@ -162,7 +162,7 @@ recapitalization, real exchange API requests, and live trading remain zero/disab
 
 ## Stage 04F — protected trade-plan dataset
 
-**Status: ACTIVE.** Use an isolated clean S13 worktree from the published Stage 04E HEAD. The original source worktree retains an unrelated uncommitted `test_protective_orders.py` assertion correction; the Stage 04F branch records that test correction explicitly. No simulator implementation change was needed to reproduce 246 passing GPU-policy tests. Freeze the causal dataset specification and feature registry before generating new outcomes. Keep OOS, 2021 RUN2, model training, external model requests, real exchange requests, and live trading disabled.
+**Status: ACTIVE; representative benchmark CLOSED_PASS; Full Entry generation and technical dataset audit PASS; publication and SHA reconciliation pending.** Work remained on the existing isolated S13 WIP branch. The corrected feature cache was verified for all 304 eligible states and 81 causal features before generation. Full Entry ran with two workers under MemoryHigh=10G and MemoryMax=12G; large parquet outputs remain on S13. Management generation, training, external inference, OOS/RUN2, real exchange requests, and live trading remain disabled. See [Full Entry evidence](../research/stage04f_protected_trade_plan_dataset_v3/full_entry_generation_v3.md).
 
 
 ## Stage 04F.1D — CLOSED / PASS (2026-12-15)
@@ -178,5 +178,20 @@ Original 57-row checkpoint remains preserved; no reruns accompany this closure.
 304 eligible rows are the complete eligible flat-state population of the
 existing frozen historical SMA trajectories, representing 152 unique market
 timestamps; they are not the complete universe of potential market entries.
-Parent WIP stays ACTIVE; Stage 04F stays INCOMPLETE. Next activity is PLANNED,
-not started. Details: [acceptance and next plan](../research/stage04f_protected_trade_plan_dataset_v3/accepted_04f_1d_and_next_plan.md).
+Parent WIP stays ACTIVE. The representative benchmark and Full Entry generation
+have since completed; publication and SHA reconciliation remain pending. Details: [acceptance and next plan](../research/stage04f_protected_trade_plan_dataset_v3/accepted_04f_1d_and_next_plan.md).
+
+## Stage 04F Full Entry generation ? technical PASS; publication pending (2026-12-15)
+
+The accepted representative benchmark closed PASS (255/255 regression evidence;
+workers=2). Full Entry completed all 304 eligible states, 5,776 candidate branches,
+and 17,328 outcomes. It reused 1,824 accepted benchmark outcomes and computed
+15,504 outcomes. The corrected 81-feature cache had zero mismatches; accounting,
+safety, checkpoint, split-boundary, uniqueness, WAIT-coverage, and economic-hash
+gates passed. Runtime was 3,018.82 seconds, peak RSS 8,591,138,816 bytes, with no
+OOM events. Large parquet files remain on S13. The existing WIP is not closed until
+the documentation commit is published and origin SHA is reconciled.
+
+Evidence: [Full Entry summary](../research/stage04f_protected_trade_plan_dataset_v3/full_entry_generation_v3.md),
+[dataset manifest](../research/stage04f_protected_trade_plan_dataset_v3/full_entry_dataset_manifest_v3.json),
+and [verification](../research/stage04f_protected_trade_plan_dataset_v3/full_entry_verification_v3.json).

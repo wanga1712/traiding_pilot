@@ -17,8 +17,8 @@ Template: [`docs/wip/WIP_TEMPLATE.md`](docs/wip/WIP_TEMPLATE.md)
 |---|---|
 | **WIP** | TRADING-PILOT-COUNTERFACTUAL-ACTION-VALUE-LEARNING-1 |
 | **STATUS** | ACTIVE |
-| **PHASE** | Stage 04F dataset incomplete; 04F.1D CLOSED/PASS by user acceptance; next: representative pilot and 1/2-worker benchmark (PLANNED) |
-| **MODE** | Protected V3 dataset preparation/replay verified; further execution paused pending next-stage authorization |
+| **PHASE** | 04F.1D CLOSED/PASS; representative benchmark CLOSED/PASS; Full Entry technical audit PASS on S13; publication/SHA reconciliation pending |
+| **MODE** | Full Entry grid complete on S13 with two workers; management generation and training not started |
 | **BASE COMMIT** | d77443f55cd4dbd2ad5fdf4d0f6d75c9cc686615 |
 | **WORKTREE** | /home/sergey/projects/traiding_pilot_stage04f_clean |
 | **REPORT** | [docs/wip/TRADING-PILOT-COUNTERFACTUAL-ACTION-VALUE-LEARNING-1.md](docs/wip/TRADING-PILOT-COUNTERFACTUAL-ACTION-VALUE-LEARNING-1.md) |
@@ -1674,10 +1674,11 @@ its older ACTIVE wording is historical and does not mean work is currently runni
 verified source/evidence HEAD `c3c0c6ac8b6ed29894622983703bbac821013af7`.
 No separate acceptance for unrelated earlier WIPs is implied.
 
-Next planned work is the existing 04F representative entry pilot / CPU benchmark,
-within the same parent WIP, not a new primary WIP. Then: causal management
-population enumeration and frozen coverage protocol, management pilot, full
-entry/trade-plan and management dataset generation, final integrity review.
-Modeling remains a later gated activity, not authorized by this update.
+The existing 04F representative benchmark is CLOSED/PASS, and Full Entry
+outcomes have passed their technical dataset audit on S13. Publication and origin
+SHA reconciliation remain pending, so the parent WIP remains ACTIVE. Large parquet
+artifacts stay on S13; compact manifests and verification evidence are tracked in
+the existing WIP branch. Management generation and modeling have not started and
+are not authorized by this update.
 See [accepted scope and next-stage plan](docs/research/stage04f_protected_trade_plan_dataset_v3/accepted_04f_1d_and_next_plan.md).
 No next phase has started. No architecture, grid or selection change is approved.

@@ -1,0 +1,41 @@
+{
+  "accounting_max_residual_usdt": 4.3520742565306136e-14,
+  "checkpoint_state_count": 304,
+  "dataset_artifacts": {
+    "entry_features_v3.parquet": "c87c070c7690c4d8dc1530c44cbcac11da934e347724d7e0e3401e82fad488a0",
+    "entry_states_v3.parquet": "682aff64bcb9fec16d1dcf76dea158556482146adba96e7b20ba270e8d1e8fb4",
+    "prepared_state_manifest_v3.json": "baffee581e12226aa678afb550cb2d479d78c7f928e14f0d5a3254c6fe41b180",
+    "trade_plan_entry_candidates_v3.parquet": "6ce33ca743c828cb1ecd8a9f03e3957b7bef4014dc0b3e9f662746e373932885",
+    "trade_plan_entry_outcomes_v3.parquet": "b328f52ffbf566d6818cfe64210c8a9c4f834655ab1ea35674dc0a2e8c4883d3"
+  },
+  "economic_hash_sha256": "a56081bcbce86bc173f45c1700c385088800890bc8476e3d155b0ab26ba6327a",
+  "feature_count": 81,
+  "implementation_head": "b647c0297f1bb1a51d495e7a9f0987d0f64859b0",
+  "post_fix_feature_mismatches": 0,
+  "preparation_cache_manifest_sha256": "1ccc9b387f31d93383d1c76782f1f50a311f16f4c59d09d3a7985ce6bb4c2cd8",
+  "row_counts": {
+    "candidate_branches": 5776,
+    "outcomes": 17328,
+    "states": 304
+  },
+  "safety_violation_count": 0,
+  "schema": "stage04f_full_entry_dataset_manifest_v3",
+  "source_hashes": {
+    "dataset_specification": "b76994086b5c44988e98c2ef2f3de7718b0856f1c2b201c414f873df35b8ad9d",
+    "feature_builder": "a02da35875eeb0eaddbc0c525ff827edaf1085599343108da7e2c655734daa3a",
+    "feature_registry": "ad0624ee13a9b719820034ce85b36108c1ad469ded13e43df06e801b9042f53c",
+    "funding": "d40566ab8331ef9756d08a6c1ed67f880da02550b226c8e18083f4b9d46e8654",
+    "generator": "21eb0e1f99bfb52c007914a1f829631792afae00cac51344dabc3e7dd322da2e",
+    "liquidity": "482a45e7aeea1ea186b2cde67607e00f2d311602dcd8e14a95cbb9d2adca91c9",
+    "market": "7ce4044ff159c87251650a98925ee4519dfc06745a9e2810b39e86bcc8f9f3c0",
+    "preparation_script": "efb8181fe12b28b8639063094f0f3884c768ce4fb17a902d4ea27b62ef7ceec6",
+    "simulator": "7a25a22c56fad42ce3495d346e246c9abce2ca6089235d58f4f9917fc3d90869",
+    "state_builder": "a57212cd601077d08f042518965b097c7ae54e5387b0ee40a0152f1ef2132d8f"
+  },
+  "split_counts": {
+    "DEVELOPMENT_VALIDATION": 188,
+    "TRAIN": 116
+  },
+  "state_manifest_sha256": "baffee581e12226aa678afb550cb2d479d78c7f928e14f0d5a3254c6fe41b180",
+  "status": "PASS"
+}
