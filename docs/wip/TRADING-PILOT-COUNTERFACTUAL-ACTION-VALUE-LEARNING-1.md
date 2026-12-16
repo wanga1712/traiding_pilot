@@ -200,3 +200,22 @@ and [verification](../research/stage04f_protected_trade_plan_dataset_v3/full_ent
 ## Stage 04F Management generator and population audit (2026-12-16)
 
 Evidence: [population audit](../research/stage04f_protected_trade_plan_dataset_v3/management_population_audit_v1.md), [population manifest](../research/stage04f_protected_trade_plan_dataset_v3/management_population_manifest_v1.json), and [sampling proposal](../research/stage04f_protected_trade_plan_dataset_v3/management_sampling_protocol_proposal_v1.json). All 304 Entry parents yielded 135,518 eligible states. The 32-state pilot and workers=1/2 benchmark passed; corrected full regression passed 255/255. No mass targets were generated. Full Management generation awaits review of the target-free sampling proposal and unresolved absent-history feature serialization; parent WIP remains ACTIVE.
+
+## Stage 04F Management full generation (2026-12-16)
+
+Operator authorized the complete 135,518-state population; bounded sampling was
+superseded. The time_since_last_management_decision model input is expressed
+in minutes, serializes absent history as null, and leaves controller semantics
+unchanged. NumPy implementation matched the prior implementation on the same
+state (18/18 outcomes, identical execution statuses, zero terminal-equity
+delta). The 32-state benchmark produced 576 outcomes at workers=1 in 275.08 s
+and workers=2 in 167.86 s; hashes/status counts match, accounting residual was
+2.1097706914829928e-14 USDT. The full regression suite passed 255/255 in
+178.68 s. Controlled SIGTERM/resume retained an atomic checkpoint and produced
+the same outcomes without duplicates.
+
+Autonomous systemd execution is configured for workers=2, CPU affinity 0,1,4,5,
+MemoryHigh=14G and MemoryMax=16G, with pause at 22:55 and guarded resume at
+06:50. Detailed runtime and acceptance evidence is recorded in
+../research/stage04f_protected_trade_plan_dataset_v3/management_autonomous_execution_v1.md.
+Full generation is authorized; outcomes/audit are pending. Training remains off.

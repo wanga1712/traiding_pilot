@@ -141,5 +141,12 @@
     "requested_quantity"
   ],
   "verified_causal_feature_count": 81,
-  "version": "v3"
+  "version": "v3",
+  "management_feature_semantics": {
+    "time_since_last_management_decision": {
+      "unit": "minutes",
+      "absent_history": "null in model input",
+      "internal_controller_semantics": "unchanged; positive infinity when no prior decision"
+    }
+  }
 }

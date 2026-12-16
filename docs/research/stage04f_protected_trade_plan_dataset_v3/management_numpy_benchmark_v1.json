@@ -1,0 +1,40 @@
+[
+  {
+    "accounting_residual": 2.1097706914829928e-14,
+    "economic_hash": "b3afbb0d049d6ffd0d477abb03ee336b97de4e3f9cd3ad22af0574a02b346c92",
+    "exit": 0,
+    "outcomes": 576,
+    "safety": {
+      "ADJUST_TP:EXECUTED": 60,
+      "ADJUST_TP:REJECTED": 36,
+      "EXIT_MARKET:EXECUTED": 93,
+      "EXIT_MARKET:PARTIALLY_EXECUTED": 3,
+      "HOLD:NO_ACTION_REQUIRED": 96,
+      "REDUCE_25_PERCENT:EXECUTED": 96,
+      "REDUCE_50_PERCENT:EXECUTED": 96,
+      "TIGHTEN_SL:EXECUTED": 75,
+      "TIGHTEN_SL:REJECTED": 21
+    },
+    "wall_seconds": 275.08,
+    "workers": 1
+  },
+  {
+    "accounting_residual": 2.1097706914829928e-14,
+    "economic_hash": "b3afbb0d049d6ffd0d477abb03ee336b97de4e3f9cd3ad22af0574a02b346c92",
+    "exit": 0,
+    "outcomes": 576,
+    "safety": {
+      "ADJUST_TP:EXECUTED": 60,
+      "ADJUST_TP:REJECTED": 36,
+      "EXIT_MARKET:EXECUTED": 93,
+      "EXIT_MARKET:PARTIALLY_EXECUTED": 3,
+      "HOLD:NO_ACTION_REQUIRED": 96,
+      "REDUCE_25_PERCENT:EXECUTED": 96,
+      "REDUCE_50_PERCENT:EXECUTED": 96,
+      "TIGHTEN_SL:EXECUTED": 75,
+      "TIGHTEN_SL:REJECTED": 21
+    },
+    "wall_seconds": 167.86,
+    "workers": 2
+  }
+]

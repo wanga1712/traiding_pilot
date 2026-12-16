@@ -17,8 +17,8 @@ Template: [`docs/wip/WIP_TEMPLATE.md`](docs/wip/WIP_TEMPLATE.md)
 |---|---|
 | **WIP** | TRADING-PILOT-COUNTERFACTUAL-ACTION-VALUE-LEARNING-1 |
 | **STATUS** | ACTIVE |
-| **PHASE** | 04F.1D CLOSED/PASS; representative benchmark and Full Entry CLOSED/PASS on S13; Management population/pilot PASS; sampling protocol and one feature semantic in REVIEW |
-| **MODE** | Full Entry complete on S13; Management population enumerated and 32-state pilot benchmarked; mass targets await REVIEW; training not started |
+| **PHASE** | 04F.1D, representative benchmark, and Full Entry CLOSED/PASS; Management full-population generation authorized; NumPy parity and regression gates PASS |
+| **MODE** | Autonomous Management full population on S13; workers=2; checkpoint/resume; daily pause 22:55 and guarded resume 06:50; training not started |
 | **BASE COMMIT** | d77443f55cd4dbd2ad5fdf4d0f6d75c9cc686615 |
 | **WORKTREE** | /home/sergey/projects/traiding_pilot_stage04f_clean |
 | **REPORT** | [docs/wip/TRADING-PILOT-COUNTERFACTUAL-ACTION-VALUE-LEARNING-1.md](docs/wip/TRADING-PILOT-COUNTERFACTUAL-ACTION-VALUE-LEARNING-1.md) |
