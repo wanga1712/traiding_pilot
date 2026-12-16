@@ -219,3 +219,10 @@ MemoryHigh=14G and MemoryMax=16G, with pause at 22:55 and guarded resume at
 06:50. Detailed runtime and acceptance evidence is recorded in
 ../research/stage04f_protected_trade_plan_dataset_v3/management_autonomous_execution_v1.md.
 Full generation is authorized; outcomes/audit are pending. Training remains off.
+
+
+### Recovery note - prepared-cache compatibility gate (2026-12-16)
+
+The first systemd enumeration attempt failed before producing outcomes because the prepared Entry cache recorded the previously accepted feature-registry source SHA while the current registry SHA changed only for the clarified Management serialization metadata. The prepared state/features and accepted Full Entry manifest remain intact. The management enumeration path now permits this exact case only when the Full Entry manifest is PASS, post-fix mismatches are zero, its recorded source hash equals the prepared-cache hash, and the registry contains the exact approved minutes/null/controller-unchanged semantics. The enumeration runner now copies that accepted Full Entry manifest into its isolated cache root so the predicate can be verified; all other source-hash mismatches still fail closed.
+
+A one-parent isolated capture entered FULL_STATES 1 {} without the previous compatibility error and wrote only partial population/snapshot artifacts; it was stopped before outcomes and retained under /var/tmp/stage04f_registry_compat2/ with its log. Updated full regression: 255 passed, 30 warnings, 452.63 s. py_compile and git diff --check passed. The production unit remains guarded by its preserved BLOCKED marker until the verified fix is published and service preflight is rerun.

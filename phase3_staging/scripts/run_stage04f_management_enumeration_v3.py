@@ -12,7 +12,7 @@ ROOT=Path(os.environ.get('STAGE04F_MANAGEMENT_ROOT','/var/tmp/traiding_pilot_ui_
 if ROOT.exists():
     raise SystemExit(f'REFUSE_EXISTING_ROOT {ROOT}')
 ROOT.mkdir(parents=True)
-for name in ('entry_states_v3.parquet','entry_features_v3.parquet','prepared_state_manifest_v3.json'):
+for name in ('entry_states_v3.parquet','entry_features_v3.parquet','prepared_state_manifest_v3.json','full_entry_dataset_manifest_v3.json'):
     shutil.copy2(SOURCE/name, ROOT/name)
 os.environ['STAGE04F_ARTIFACT_ROOT']=str(ROOT)
 os.environ['STAGE04F_MODE']='MANAGEMENT_ENUMERATION'

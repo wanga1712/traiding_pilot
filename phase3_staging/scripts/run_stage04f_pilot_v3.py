@@ -92,6 +92,14 @@ def run():
   checks={'market_source_sha256':file_sha(MARKET),'funding_source_sha256':file_sha(FUNDING),'liquidity_cache_sha256':file_sha(LIQUIDITY_CACHE),'feature_registry_sha256':file_sha(SPEC/'feature_registry_v3.json'),'dataset_specification_sha256':file_sha(SPEC/'dataset_specification_v3.json'),'simulator_source_sha256':file_sha(Path('phase3_staging/crypto_trading_bot/research_v2/gpu_ai_policy/protective_orders.py')),'generator_source_sha256':file_sha(__file__),'state_preparation_source_sha256':file_sha(Path('phase3_staging/scripts/prepare_stage04f_states_v3.py'))}
   for name,value in checks.items():
    if management_enumeration and name=='generator_source_sha256': continue
+   if management_enumeration and name=='feature_registry_sha256' and comp.get(name)!=value:
+    accepted=json.loads((ROOT/'full_entry_dataset_manifest_v3.json').read_text())
+    registry=json.loads((SPEC/'feature_registry_v3.json').read_text())
+    semantics=registry.get('management_feature_semantics',{}).get('time_since_last_management_decision',{})
+    if (accepted.get('status')=='PASS' and accepted.get('post_fix_feature_mismatches')==0
+        and accepted.get('source_hashes',{}).get('feature_registry')==comp.get(name)
+        and semantics=={'unit':'minutes','absent_history':'null in model input','internal_controller_semantics':'unchanged; positive infinity when no prior decision'}):
+     continue
    if comp.get(name)!=value: raise ValueError(f'incompatible prepared-state cache: {name}')
   if comp.get('entry_states_sha256')!=file_sha(ROOT/'entry_states_v3.parquet') or comp.get('entry_features_sha256')!=file_sha(ROOT/'entry_features_v3.parquet'): raise ValueError('prepared feature/state artifact hash mismatch')
   prepared=pd.read_parquet(ROOT/'entry_states_v3.parquet')
