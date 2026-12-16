@@ -81,7 +81,9 @@ def run():
  ts=f.open_time
  by_time={t:i for i,t in enumerate(ts)}
  states=[]; exclusions={}
- full_mode=os.environ.get('STAGE04F_MODE')=='FULL'
+ run_mode=os.environ.get('STAGE04F_MODE','PILOT')
+ management_enumeration=run_mode=='MANAGEMENT_ENUMERATION'
+ full_mode=run_mode in {'FULL','MANAGEMENT_ENUMERATION'}
  if True:  # pilot and full execution share restored historical states
   state_manifest_path=ROOT/'prepared_state_manifest_v3.json'
   if not state_manifest_path.exists(): raise ValueError('prepared states have no compatibility manifest')
@@ -89,6 +91,7 @@ def run():
   from crypto_trading_bot.research_v2.gpu_ai_policy.single_historical_proof import MARKET,FUNDING
   checks={'market_source_sha256':file_sha(MARKET),'funding_source_sha256':file_sha(FUNDING),'liquidity_cache_sha256':file_sha(LIQUIDITY_CACHE),'feature_registry_sha256':file_sha(SPEC/'feature_registry_v3.json'),'dataset_specification_sha256':file_sha(SPEC/'dataset_specification_v3.json'),'simulator_source_sha256':file_sha(Path('phase3_staging/crypto_trading_bot/research_v2/gpu_ai_policy/protective_orders.py')),'generator_source_sha256':file_sha(__file__),'state_preparation_source_sha256':file_sha(Path('phase3_staging/scripts/prepare_stage04f_states_v3.py'))}
   for name,value in checks.items():
+   if management_enumeration and name=='generator_source_sha256': continue
    if comp.get(name)!=value: raise ValueError(f'incompatible prepared-state cache: {name}')
   if comp.get('entry_states_sha256')!=file_sha(ROOT/'entry_states_v3.parquet') or comp.get('entry_features_sha256')!=file_sha(ROOT/'entry_features_v3.parquet'): raise ValueError('prepared feature/state artifact hash mismatch')
   prepared=pd.read_parquet(ROOT/'entry_states_v3.parquet')
@@ -134,13 +137,15 @@ def run():
    continue
   group_out_start=len(out); group_candidate_start=len(candidates); group_accounting_start=len(accounting)
   i=s['market_cursor']; dt=s['decision_at']; ref=float(f.iloc[i-1].futures_close); atr=float(s['market_features']['atr_14']); eq=s['initial_equity']; base=s['account']
-  baseline={h:float(base.equity(float(f.iloc[i+h*60-1].mark_close),float(f.iloc[i+h*60-1].spot_close))) for h in HOURS}
+  baseline={} if management_enumeration else {h:float(base.equity(float(f.iloc[i+h*60-1].mark_close),float(f.iloc[i+h*60-1].spot_close))) for h in HOURS}
   group=[('WAIT',None,None)]+[(direction,sl,tp) for direction in ('LONG','SHORT') for sl in (1.,2.,3.) for tp in (1.,2.,3.)]
+  if management_enumeration and os.environ.get('STAGE04F_MANAGEMENT_MAX_CANDIDATES'): group=group[:int(os.environ['STAGE04F_MANAGEMENT_MAX_CANDIDATES'])]
   for direction,sl,tp_r in group:
    started=time.monotonic(); cid=f"{s['decision_group_id']}:{direction}:{sl}:{tp_r}"
    candidate={'decision_group_id':s['decision_group_id'],'candidate_id':cid,'direction':direction,'stop_distance_atr':sl,'take_profit_r':tp_r,'planned_at':dt,'execution_at':dt,'reference_price':ref,'atr':atr}
    candidates.append(candidate)
    if direction=='WAIT':
+    if management_enumeration: continue
     for h in HOURS: out.append({**candidate,'horizon_hours':h,'execution_status':'NO_ACTION_REQUIRED','initial_equity':eq,'terminal_equity':baseline[h],'baseline_terminal_equity':baseline[h],'action_value_bps':0.,'net_pnl':baseline[h]-eq,'entry_fees':0.,'exit_fees':0.,'funding_cashflows':0.,'planned_risk_budget':0.,'accounting_residual_usdt':0.,'protective_execution_reason':None})
     continue
    params=candidate_parameters(base,eq,ref,atr,direction,sl,tp_r)
@@ -153,11 +158,13 @@ def run():
     try: plan.validate()
     except Exception as x: reason=f'PLAN_VALIDATION:{type(x).__name__}:{x}'
    if reason:
+    if management_enumeration: continue
     for h in HOURS: out.append({**candidate,'horizon_hours':h,'execution_status':'REJECTED','rejection_reason':reason,'initial_equity':eq,'terminal_equity':baseline[h],'baseline_terminal_equity':baseline[h],'action_value_bps':0.,'net_pnl':baseline[h]-eq,'entry_fees':0.,'exit_fees':0.,'funding_cashflows':0.,'planned_risk_budget':budget,'accounting_residual_usdt':0.,'protective_execution_reason':None})
     continue
    sim=ExchangeSimulator(copy.deepcopy(base)); fill=float(f.iloc[i].futures_open); liquidity=estimate_causal_liquidity_quantity(float(f.iloc[i].liquidity_reference_futures_volume)); actual_qty=min(qty,liquidity)
    if actual_qty<=0: status='NO_FILL'; sim=None
    else:
+    if management_enumeration: sim.account.begin_risk_cycle(dt,fill,float(f.iloc[i].spot_open))
     try: sim.submit_plan(plan,at=dt,entry_fill=fill,filled_quantity=actual_qty); status='EXECUTED' if actual_qty>=qty-1e-10 else 'PARTIALLY_EXECUTED'
     except Exception as x:
      reason=f'ENTRY:{type(x).__name__}:{x}'
@@ -165,9 +172,11 @@ def run():
      status='FILLED_THEN_RISK_REJECTED' if mutated else 'REJECTED_BEFORE_EXECUTION'
      if not mutated: sim=None
    if sim is None:
+    if management_enumeration: continue
     for h in HOURS: out.append({**candidate,'horizon_hours':h,'execution_status':status,'rejection_reason':reason,'initial_equity':eq,'terminal_equity':baseline[h],'baseline_terminal_equity':baseline[h],'action_value_bps':0.,'net_pnl':baseline[h]-eq,'entry_fees':0.,'exit_fees':0.,'funding_cashflows':0.,'planned_risk_budget':budget,'accounting_residual_usdt':0.,'protective_execution_reason':None})
     continue
    if status=='FILLED_THEN_RISK_REJECTED':
+    if management_enumeration: continue
     ledger=sim.execution_ledger; residual=max((abs(float(x.get('capital_delta_residual') or 0.)) for x in ledger),default=0.)
     for h in HOURS:
      r=f.iloc[i+h*60-1]; terminal=sim.account.equity(float(r.mark_close),float(r.spot_close))
@@ -179,6 +188,18 @@ def run():
      xf=sum(float(x.get('fee') or 0.) for x in ledger if x.get('event_type')=='ENTRY_UNWIND_FILLED')
      gross=futures_net+ef+xf
      out.append({**candidate,'horizon_hours':h,'execution_status':status,'rejection_reason':reason,'initial_equity':eq,'terminal_equity':terminal,'baseline_terminal_equity':baseline[h],'action_value_bps':10000*(terminal-baseline[h])/eq,'net_pnl':terminal-eq,'gross_pnl':gross,'entry_fees':ef,'exit_fees':xf,'funding_cashflows':0.,'planned_risk_budget':budget,'total_portfolio_net_pnl':terminal-eq,'futures_trade_net_pnl':futures_net,'spot_valuation_change':spot_value-initial_spot,'planned_futures_risk':budget,'actual_futures_loss':max(0.,-futures_net),'actual_loss':max(0.,-futures_net),'risk_budget_overrun':max(0.,-futures_net-budget),'position_open_at_horizon':False,'accounting_residual_usdt':residual,'protective_execution_reason':None,'actual_fill_unwound':True})
+    continue
+   if management_enumeration:
+    sim._dm.state.original_quantity=float(sim.position.quantity)
+    enum_end=i+168*60
+    for enum_k in range(i,enum_end):
+     enum_r=f.iloc[enum_k]; enum_at=pd.Timestamp(enum_r.open_time)+pd.Timedelta(minutes=1)
+     enum_prev=float(enum_r.liquidity_reference_futures_volume) if pd.notna(enum_r.liquidity_reference_futures_volume) else 0.
+     sim.process_minute(at=enum_at,futures_last={'FUTURES_LAST_PRICE':float(enum_r.futures_close)},futures_mark={'FUTURES_MARK_PRICE':float(enum_r.mark_close)},spot={'SPOT_PRICE':float(enum_r.spot_close)},funding_rate=float(funding.get(enum_at,0.)),funding_settlement_id=f'binance-usdm-ethusdt:{enum_at.isoformat()}' if enum_at in funding else None,market_event_id=f'binance-usdm-ethusdt-1m:{enum_at.isoformat()}',futures_last_open=float(enum_r.futures_open),futures_last_high=float(enum_r.futures_high),futures_last_low=float(enum_r.futures_low),futures_mark_high=float(enum_r.mark_high),futures_mark_low=float(enum_r.mark_low),liquidity_quantity=estimate_causal_liquidity_quantity(enum_prev))
+     if sim.position is not None:
+      sim.account.risk_metrics(float(enum_r.mark_close),float(enum_r.spot_close))
+     elif enum_k>i:
+      break
     continue
    path=[]; open_path=[]; replayed=0
    end=i+168*60
@@ -217,12 +238,14 @@ def run():
     hprotection=[x for x in subset if x.get('event_type')=='PROTECTIVE_ORDER_FILLED']
     out.append({**candidate,'horizon_hours':h,'execution_status':status,'initial_equity':eq,'terminal_equity':terminal,'baseline_terminal_equity':baseline[h],'action_value_bps':10000*(terminal-baseline[h])/eq,'net_pnl':terminal-eq,'gross_pnl':terminal-eq+hentry+hexit-hfund,'entry_fees':hentry,'exit_fees':hexit,'funding_cashflows':hfund,'planned_risk_budget':budget,'total_portfolio_net_pnl':terminal-eq,'futures_trade_net_pnl':futures_net,'spot_valuation_change':spot_value-initial_spot,'planned_futures_risk':budget,'actual_futures_loss':actual_futures_loss,'actual_loss':actual_futures_loss,'risk_budget_overrun':max(0.,actual_futures_loss-budget),'position_open_at_horizon':bool(open_path[h*60-1]),'liquidation':any(x.get('event_type')=='LIQUIDATION_EXECUTED' for x in subset),'accounting_residual_usdt':residual,'maximum_drawdown':float(np.max((hpeaks-hvals)/hpeaks)),'protective_execution_reason':None if not hprotection else hprotection[0].get('order_type'),'replayed_minutes':min(replayed,h*60)})
    branch_seconds.append(time.monotonic()-started)
-  if full_mode:
+  if full_mode and not management_enumeration:
    checkpoint=ROOT/'checkpoints'; checkpoint.mkdir(exist_ok=True)
    tmp=checkpoint/f"{s['decision_group_id']}.partial.parquet"; dest=checkpoint/f"{s['decision_group_id']}.parquet"
    group_frame=pd.DataFrame(out[group_out_start:]); validate_outcome_keys(group_frame)
    group_frame.to_parquet(tmp,index=False); tmp.replace(dest)
    meta_tmp=checkpoint/f"{s['decision_group_id']}.partial.json"; meta_tmp.write_text(json.dumps({'identity':checkpoint_identity(s),'row_count':len(group_frame),'candidate_horizon_keys_sha256':hashlib.sha256(pd.util.hash_pandas_object(group_frame[['candidate_id','horizon_hours']].sort_values(['candidate_id','horizon_hours']),index=False).values.tobytes()).hexdigest()},sort_keys=True,indent=2)+'\n'); meta_tmp.replace(checkpoint/f"{s['decision_group_id']}.json")
+   del out[group_out_start:]; del candidates[group_candidate_start:]; del accounting[group_accounting_start:]
+  elif management_enumeration:
    del out[group_out_start:]; del candidates[group_candidate_start:]; del accounting[group_accounting_start:]
   print('GROUP_DONE',s['decision_group_id'],round(time.monotonic()-began,2),flush=True)
   stop_after=int(os.environ.get('STAGE04F_STOP_AFTER_GROUPS','0'))

@@ -195,3 +195,8 @@ the documentation commit is published and origin SHA is reconciled.
 Evidence: [Full Entry summary](../research/stage04f_protected_trade_plan_dataset_v3/full_entry_generation_v3.md),
 [dataset manifest](../research/stage04f_protected_trade_plan_dataset_v3/full_entry_dataset_manifest_v3.json),
 and [verification](../research/stage04f_protected_trade_plan_dataset_v3/full_entry_verification_v3.json).
+
+
+## Stage 04F Management generator and population audit (2026-12-16)
+
+Evidence: [population audit](../research/stage04f_protected_trade_plan_dataset_v3/management_population_audit_v1.md), [population manifest](../research/stage04f_protected_trade_plan_dataset_v3/management_population_manifest_v1.json), and [sampling proposal](../research/stage04f_protected_trade_plan_dataset_v3/management_sampling_protocol_proposal_v1.json). All 304 Entry parents yielded 135,518 eligible states. The 32-state pilot and workers=1/2 benchmark passed; corrected full regression passed 255/255. No mass targets were generated. Full Management generation awaits review of the target-free sampling proposal and unresolved absent-history feature serialization; parent WIP remains ACTIVE.

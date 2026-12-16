@@ -1,0 +1,121 @@
+{
+  "algorithm": "Within each stratum order candidates by SHA256(seed + '|' + candidate_id); allocate whole trajectories greedily to largest proportional row-quota deficit, ties by hash; stop at prefix nearest requested state count, tie lower count.",
+  "estimated_bytes_per_outcome": 342.38,
+  "freeze_gate": "After review and before target calculation, commit selected IDs, parent candidate IDs, stratum counts and manifest SHA on existing WIP branch.",
+  "frozen": false,
+  "limitations": [
+    "Whole trajectories and repeated timestamps induce dependence; row counts are not IID sample sizes.",
+    "Rare event/action estimates remain weak at small sizes despite category coverage.",
+    "Runtime is a pilot extrapolation and excludes scale-dependent contention/IO/checkpoint overhead.",
+    "Parquet estimate excludes checkpoints, indexes, manifests and temporary files.",
+    "Only frozen 2020 DEVELOPMENT population is represented.",
+    "No bounded target generation is authorized before REVIEW."
+  ],
+  "options": [
+    {
+      "actual": 999,
+      "age_buckets": 29,
+      "candidate_trajectories": 61,
+      "events_covered": 6,
+      "feasible": {
+        "ADJUST_TP": 921,
+        "EXIT_MARKET": 999,
+        "HOLD": 999,
+        "REDUCE_25": 999,
+        "REDUCE_50": 999,
+        "TIGHTEN_SL": 549
+      },
+      "inclusion": 0.00737,
+      "outcomes": 17982,
+      "parent_states": 55,
+      "parquet_bytes_est": 6158195,
+      "requested": 1000,
+      "runtime_hours": 2.74,
+      "states_per_split": {
+        "TRAIN": 459,
+        "VALIDATION": 540
+      },
+      "timestamps": 835
+    },
+    {
+      "actual": 2000,
+      "age_buckets": 29,
+      "candidate_trajectories": 101,
+      "events_covered": 6,
+      "feasible": {
+        "ADJUST_TP": 1765,
+        "EXIT_MARKET": 2000,
+        "HOLD": 2000,
+        "REDUCE_25": 2000,
+        "REDUCE_50": 2000,
+        "TIGHTEN_SL": 1166
+      },
+      "inclusion": 0.01476,
+      "outcomes": 36000,
+      "parent_states": 85,
+      "parquet_bytes_est": 12325680,
+      "requested": 2000,
+      "runtime_hours": 5.49,
+      "states_per_split": {
+        "TRAIN": 812,
+        "VALIDATION": 1188
+      },
+      "timestamps": 1407
+    },
+    {
+      "actual": 4999,
+      "age_buckets": 29,
+      "candidate_trajectories": 237,
+      "events_covered": 6,
+      "feasible": {
+        "ADJUST_TP": 4483,
+        "EXIT_MARKET": 4999,
+        "HOLD": 4999,
+        "REDUCE_25": 4999,
+        "REDUCE_50": 4999,
+        "TIGHTEN_SL": 2849
+      },
+      "inclusion": 0.03689,
+      "outcomes": 89982,
+      "parent_states": 153,
+      "parquet_bytes_est": 30831839,
+      "requested": 5000,
+      "runtime_hours": 13.73,
+      "states_per_split": {
+        "TRAIN": 2044,
+        "VALIDATION": 2955
+      },
+      "timestamps": 2593
+    },
+    {
+      "actual": 135518,
+      "candidate_trajectories": 5146,
+      "inclusion": 1.0,
+      "outcomes": 2439324,
+      "parent_states": 304,
+      "parquet_bytes_est": 835200417,
+      "requested": "FULL",
+      "runtime_days": 15.51,
+      "runtime_hours": 372.3,
+      "states_per_split": {
+        "TRAIN": 53740,
+        "VALIDATION": 81778
+      },
+      "timestamps": 4910
+    }
+  ],
+  "outcomes_per_state": 18,
+  "sampling_unit": "whole candidate_id trajectory; include all eligible management event states in selected candidate trajectory",
+  "schema": "stage04f_management_bounded_sampling_protocol_proposal_v1",
+  "selection_before_targets": true,
+  "selection_metadata_only": true,
+  "selection_seed": "STAGE04F_MANAGEMENT_BOUNDED_SAMPLE_V1",
+  "status": "PROPOSED_REQUIRES_REVIEW",
+  "strata": [
+    "split",
+    "allocation",
+    "direction"
+  ],
+  "targets_generated": false,
+  "worker2_rate_outcomes_per_second": 1.8199972194486926
+}

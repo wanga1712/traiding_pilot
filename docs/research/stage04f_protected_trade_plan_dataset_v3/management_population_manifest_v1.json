@@ -1,0 +1,111 @@
+{
+  "MemoryHigh_GiB": 10,
+  "MemoryMax_GiB": 12,
+  "OOM": 0,
+  "allocation": {
+    "0.4": 67759,
+    "0.6": 67759
+  },
+  "artifact_root_s13": "/var/tmp/traiding_pilot_ui_workspace/counterfactual_action_value_v2/stage04f_management_full_population_enum_v1",
+  "benchmark": {
+    "OOM": 0,
+    "accounting_max_residual_usdt": 2.1097706914829928e-14,
+    "canonical_hash": "fe526ca84d3137e1c7302e7d0d6f7c0099dc4ccde8d1131f7da26af0edb50f07",
+    "checkpoint_resume": "PASS",
+    "duplicate_missing": 0,
+    "economic_hash_parity": "PASS",
+    "economic_value_hash": "530942dd176f2d8aeb4f142fc44dd4b1101dae5cf81a808a3e89e5ea4bb1d63b",
+    "outcomes": 576,
+    "selected_workers": 2,
+    "worker1_outcomes_per_second": 0.9853289003382879,
+    "worker1_peak_rss_gib": 1.1,
+    "worker1_seconds": 586.348711736995,
+    "worker2_outcomes_per_second": 1.8199972194486926,
+    "worker2_peak_rss_gib": 2.3,
+    "worker2_wall_seconds": 314.42
+  },
+  "corrected_full_regression": {
+    "failed": 0,
+    "passed": 255,
+    "seconds": 177.25,
+    "status": "PASS"
+  },
+  "direction": {
+    "LONG": 75580,
+    "SHORT": 59938
+  },
+  "duplicate_ids": 0,
+  "event_counts": {
+    "MATERIAL_PRICE_MOVEMENT": 9810,
+    "PROFIT_GIVEBACK": 135448,
+    "SCHEDULED_HOURLY_REVIEW": 135518,
+    "STOP_LOSS_APPROACH": 1222,
+    "TAKE_PROFIT_APPROACH": 406,
+    "VOLATILITY_CHANGE": 700
+  },
+  "events_parquet_sha256": [
+    "83d9dde16e52fb5b4b5978da08433100c6c652427fd9656d9c10ef0e50ae4a1f",
+    "1e8648debd4cc593de0bc8d913cfef03377567c6559289b47a052dff15b3d423"
+  ],
+  "excluded_incomplete_168h_window": 42,
+  "feasible_state_counts": {
+    "ADJUST_TP": 113752,
+    "EXIT_MARKET": 135518,
+    "HOLD": 135518,
+    "REDUCE_25": 135518,
+    "REDUCE_50": 135518,
+    "TIGHTEN_SL": 83996
+  },
+  "feature_semantics": {
+    "current_enumerator_json": "string Infinity",
+    "feature": "time_since_last_management_decision",
+    "frozen_schema_specifies_units_absence_serialization": false,
+    "no_previous_decision": "positive infinity",
+    "status": "UNRESOLVED_REVIEW",
+    "units_in_code": "minutes"
+  },
+  "features": {
+    "causal_81": true,
+    "failures": 0,
+    "management_27": true
+  },
+  "generator_scripts": [
+    "phase3_staging/scripts/run_stage04f_management_enumeration_v3.py",
+    "phase3_staging/scripts/run_stage04f_management_population_v3.py",
+    "phase3_staging/scripts/run_stage04f_management_outcomes_v3.py"
+  ],
+  "infeasible_state_counts": {
+    "ADJUST_TP": 21766,
+    "TIGHTEN_SL": 51522
+  },
+  "management_states": 135518,
+  "mass_targets_generated": false,
+  "parent_candidate_trajectories": 5146,
+  "parent_entry_states": 304,
+  "partition_parent_hashes": [
+    "0cc7d15195178b42eb127362c4afe65988b8305f75960aedb8ee40493d2fda34",
+    "2fea2339e5ce8f374aa9b814feecee7e5656cc464e411a5e4872800233d22163"
+  ],
+  "peak_memory_gib": 10.0,
+  "pilot": {
+    "enumeration_seconds": 269.396,
+    "features_pass": true,
+    "outcomes": 576,
+    "selection_before_targets": true,
+    "selection_manifest_sha256": "852661c1bfa78f9b15c1b808f7503da3436cd34b58a089b4fc7e919ea510ae22",
+    "states": 32,
+    "train": 24,
+    "validation": 8
+  },
+  "population_enum_runtime_seconds": 3559.12,
+  "schema": "stage04f_management_population_audit_v1",
+  "source_entry_sha256": "682aff64bcb9fec16d1dcf76dea158556482146adba96e7b20ba270e8d1e8fb4",
+  "split": {
+    "DEVELOPMENT_VALIDATION": 81778,
+    "TRAIN": 53740
+  },
+  "status": "ENUMERATION_PASS; MASS_TARGET_GENERATION_NOT_STARTED",
+  "target_values_used": false,
+  "unique_state_ids": 135518,
+  "unique_timestamps": 4910
+}
