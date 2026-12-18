@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 from __future__ import annotations
-import concurrent.futures, datetime as dt, hashlib, json, os, signal, subprocess, sys, time, shutil, glob, gzip
+import concurrent.futures, datetime as dt, hashlib, json, math, os, signal, subprocess, sys, time, shutil, glob, gzip
 from pathlib import Path
 import pandas as pd
 import pyarrow as pa, pyarrow.parquet as pq
@@ -102,6 +102,14 @@ def cgroup_usage():
    cpu=next((base/x for x in ('cpu.stat','cpuacct.usage') if (base/x).exists()),None)
    return (int(ram.read_text().strip()) if ram else None),(cpu.read_text().strip() if cpu else None)
  return None,None
+def calendar_eta(remaining_seconds, states_per_second, availability=0.64, now=None):
+ if not all(math.isfinite(float(x)) for x in (remaining_seconds,states_per_second,availability)): return None
+ if remaining_seconds<0 or states_per_second<=0 or availability<=0: return None
+ try:
+  current=now or dt.datetime.now(dt.timezone.utc)
+  return (current+dt.timedelta(seconds=remaining_seconds/states_per_second/availability)).isoformat()
+ except OverflowError:
+  return None
 def progress():
  metas=list((OUT/'checkpoints').glob('*.json')) if (OUT/'checkpoints').exists() else []
  processed=len(metas); rows=0; bad=0; residual=0.
@@ -130,7 +138,7 @@ def execute_targets():
   n,r,bad,res=progress()
   elapsed=time.monotonic()-start; throughput=n/max(1,elapsed); remaining=(EXPECTED['states']-n)/max(throughput,1e-9)
   mem,cpu=cgroup_usage()
-  eta=(dt.datetime.now(dt.timezone.utc)+dt.timedelta(seconds=remaining/0.64)).isoformat()
+  eta=calendar_eta(remaining,throughput)
   write_status(status='GENERATING',processed_states=n,remaining_states=EXPECTED['states']-n,generated_outcomes=r,completion_percentage=round(100*r/EXPECTED['outcomes'],5),current_states_per_second=round(throughput,4),accumulated_compute_time_seconds=round(prior+elapsed,1),estimated_remaining_seconds=round(remaining,1),estimated_calendar_completion=eta,current_ram_bytes=mem,current_cpu_usage=cpu,accounting_failures=int(res>1e-8),accounting_max_residual_usdt=res,checkpoint_integrity='PASS' if bad==0 else 'FAIL',last_successful_checkpoint=max((x.stat().st_mtime for x in (OUT/'checkpoints').glob('*.json')),default=None),worker_exit_codes=[p.poll() for p,_ in procs])
   if res>1e-8 or bad: BLOCKED.write_text('accounting or checkpoint gate failed\n'); [p.send_signal(signal.SIGTERM) for p,_ in procs if p.poll() is None]; break
   if not controls_ok(): [p.send_signal(signal.SIGTERM) for p,_ in procs if p.poll() is None]; break
