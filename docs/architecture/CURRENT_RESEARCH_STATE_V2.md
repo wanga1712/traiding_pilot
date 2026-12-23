@@ -1,5 +1,8 @@
 # Current research state V2
 
+> **ARCHIVED 2026-12-23:** Historical snapshot; not current startup or research authority. See [AGENTS.md](../../AGENTS.md), [WIP.md](../../WIP.md) and [ROADMAP.md](../../ROADMAP.md).
+
+
 The completed composite WIP is closed at commit `a5816ad7a42c131fe8e38d95e96cdecafe5eddb1`.
 The dataset WIP is CLOSED at `201efd1e1b98056d526baced8042a51887c0218e`.
 The probability-model bakeoff is CLOSED at accepted authority

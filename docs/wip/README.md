@@ -7,11 +7,11 @@ Canonical per-WIP research reports for this project.
 - **Roadmap (project authority):** [`../../ROADMAP.md`](../../ROADMAP.md)
 - **Template for new reports:** [`WIP_TEMPLATE.md`](WIP_TEMPLATE.md)
 
-Do not create a second roadmap here. Status changes must be reflected in `ROADMAP.md`.
+Do not create a second roadmap here. Status changes must be reflected in `ROADMAP.md`. The root `WIP.md` controls the current primary scope; authorized non-research WIPs do not replace it. Read individual reports only when relevant.
 
 ## Status values
 
-`PLANNED` · `ACTIVE` · `BLOCKED` · `REVIEW` · `CLOSED` · `CLOSED_NEGATIVE` · `SUPERSEDED`
+`PLANNED` · `ACTIVE` · `BLOCKED` · `REVIEW` · `CLOSED` · `CLOSED_NEGATIVE` · `SUPERSEDED` · `PAUSED` (historical continuation deferred, not ACTIVE)
 
 ## Closure checklist
 

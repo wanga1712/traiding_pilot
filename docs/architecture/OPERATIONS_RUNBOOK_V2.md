@@ -1,5 +1,8 @@
 # Operations runbook V2
 
+> **ARCHIVED 2026-12-23:** Superseded as operational instructions by [OPERATIONS_RUNBOOK_V3.md](OPERATIONS_RUNBOOK_V3.md). Network authority is still RUNTIME_HOST_MAP_V2.
+
+
 Use the rollout SSH config:
 
 ```powershell

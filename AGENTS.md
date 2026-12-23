@@ -1,24 +1,48 @@
-# Project operating rules
+# Project operating rules (all IDE/AI agents)
 
-Read `docs/architecture/TRADING_PROJECT_HANDOFF_V2.md`, `RUNTIME_HOST_MAP_V2.md`,
-`CURRENT_RESEARCH_STATE_V2.md`, and `OPERATIONS_RUNBOOK_V2.md` first. V1 documents
-are historical evidence and remain available for provenance only.
-Read `ROADMAP.md` for research governance. These instructions apply to Codex,
-Antigravity, Cursor, and future IDE agents.
+## Start here — minimal context
+Read this file and `WIP.md` only at session start. Verify the current Git HEAD
+and working-tree state (remote HEAD if using GitHub API). Read the exact task
+scope and relevant code/tests. Do not load the whole repository, archived
+roadmap, historical WIPs, logs, large CSV/JSON/Parquet or binary artifacts by
+default. Use targeted search, selected lines, manifests and compact summaries.
+Do not repeat proven checks unless inputs changed or the task requires it.
 
-- Never confuse S13 and S7: S13 is compute/research/model/UI and disposable cache;
-  S7 is the source of truth for market data, storage, and PostgreSQL.
-- Begin every SSH connection with `hostname`, `whoami`, `pwd`; verify the expected
-  identity and stop on mismatch. Never guess credentials or output secrets.
-- Historical data flows exchange -> S7 -> S13. Do not collect historical data
-  directly from exchanges onto S13.
-- Git is implementation authority. Reconcile runtime hashes with committed Git.
-  Never overwrite unexplained runtime drift or create an S13-only production fix.
-- Never open OOS without an explicit WIP. Never change frozen research methodology
-  after seeing results. DEVELOPMENT findings are not profitability evidence.
-- One ACTIVE primary WIP at a time. REVIEW requires independent review/user
-  acceptance before CLOSED. Never launch the next WIP automatically.
-- The composite compose is complete. Never rerun compose/compose-bounded/all/atomic
-  for this completed run. Preserve checkpoints, parts, shards, units, and logs.
-- Shared-host finalization limits are MemoryHigh=10G and MemoryMax=12G; monitor RSS.
-  Do not inherit the obsolete compose service's 16G/18G resource override.
+Read additional documents only when relevant:
+
+| Task | Required context |
+|---|---|
+| New WIP, dependencies, status change | `ROADMAP.md`, target WIP report |
+| Research, data splits, model or simulator | `docs/research/RESEARCH_RULES.md`, target WIP report/frozen spec |
+| SSH, deployment, host operations | `docs/architecture/RUNTIME_HOST_MAP_V2.md`, `OPERATIONS_RUNBOOK_V3.md` (same directory) |
+| Database or market storage | `docs/architecture/DATABASE_REGISTRY.md` |
+| Service, training, heavy compute or parallel job | `docs/architecture/SERVICE_REGISTRY.md`, `RESOURCE_POLICY.md`, `HOST_HARDWARE_INVENTORY.md` (same directory) |
+| Historical result | Exact report under `docs/wip/`; archive only for missing detail |
+
+## Non-negotiable rules
+- Git (origin/main) is implementation authority. Reconcile runtime hashes;
+  never overwrite unexplained runtime drift or make S13-only production fixes.
+- S13 = compute/research/model/UI and disposable cache; S7 = canonical market
+  data, storage and PostgreSQL. History flows exchange -> S7 -> S13; never
+  collect historical data directly onto S13 from an exchange.
+- Begin every SSH connection with `hostname; whoami; pwd`. Verify expected
+  identity, stop on mismatch. Never guess credentials, disable host checking
+  or output secrets. No deploy/restart/migration or other runtime mutation
+  without explicit authorized scope.
+- One ACTIVE primary WIP. REVIEW requires independent review/user acceptance
+  before closure. Never auto-start the next WIP. Explicitly authorized
+  non-research documentation/audit work must not replace the primary WIP.
+- Never open locked OOS without an explicit WIP; never change frozen research
+  methodology after seeing results. DEVELOPMENT is not profitability evidence.
+- Completed composite compose: never rerun compose/compose-bounded/all/atomic
+  for that run. Preserve checkpoints, parts, shards, units and logs.
+- Shared-host finalization limits: MemoryHigh=10G, MemoryMax=12G; monitor RSS.
+  Do not inherit obsolete 16G/18G compose override.
+- Heavy jobs require a fresh resource/service preflight; no parallel GPU
+  workloads without verified headroom and explicit authorization.
+
+`WIP.md` controls current primary scope; `ROADMAP.md` is the WIP index and
+dependency authority. Stop on conflicting status/scope; do not resolve by
+guessing or silently changing research history. V1/V2 research-state and
+handoff documents and the historical roadmap are provenance, not startup
+instructions. Current network authority remains RUNTIME_HOST_MAP_V2.
