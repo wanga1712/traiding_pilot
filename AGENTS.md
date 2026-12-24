@@ -1,43 +1,60 @@
-# Project operating rules
+## Current-source navigation
+For server work, first read /home/sergey/AGENTS.md on S13. Use the canonical checkout as a Git client only. Refresh remote refs with read-only `git fetch origin main wip/stage04f-protected-trade-plan-dataset`; never switch worktrees, assign upstreams, or change the working tree for navigation.
 
-Read `docs/architecture/TRADING_PROJECT_HANDOFF_V2.md`, `RUNTIME_HOST_MAP_V2.md`,
-`CURRENT_RESEARCH_STATE_V2.md`, and `OPERATIONS_RUNBOOK_V2.md` first. V1 documents
-are historical evidence and remain available for provenance only.
-Read `ROADMAP.md` for research governance. These instructions apply to Codex,
-Antigravity, Cursor, and future IDE agents.
+The mandatory project authority is `git show origin/main:AGENTS.md`, then `git show origin/main:WIP.md`. Never use local checkout copies of AGENTS.md or WIP.md to identify current instructions or WIP because they can be stale or untracked by an upstream. If origin/main cannot be refreshed/read, stop WIP-dependent work and report the blocker.
 
-- Never confuse S13 and S7: S13 is compute/research/model/UI and disposable cache;
-  S7 is the source of truth for market data, storage, and PostgreSQL.
-- Begin every SSH connection with `hostname`, `whoami`, `pwd`; verify the expected
-  identity and stop on mismatch. Never guess credentials or output secrets.
-- Historical data flows exchange -> S7 -> S13. Do not collect historical data
-  directly from exchanges onto S13.
-- Git is implementation authority. Reconcile runtime hashes with committed Git.
-  Never overwrite unexplained runtime drift or create an S13-only production fix.
-- Never open OOS without an explicit WIP. Never change frozen research methodology
-  after seeing results. DEVELOPMENT findings are not profitability evidence.
-- One ACTIVE primary WIP at a time. REVIEW requires independent review/user
-  acceptance before CLOSED. Never launch the next WIP automatically.
-- The composite compose is complete. Never rerun compose/compose-bounded/all/atomic
-  for this completed run. Preserve checkpoints, parts, shards, units, and logs.
-- Shared-host finalization limits are MemoryHigh=10G and MemoryMax=12G; monitor RSS.
-  Do not inherit the obsolete compose service's 16G/18G resource override.
+Resolve the branch, worktree and report named by origin/main:WIP.md. Read branch-specific files with `git show origin/<branch>:<path>` and verify the referenced path exists there. Inspect local HEAD/status separately without switching. For relevant files absent from the active branch, consult the matching origin/main file. Do not assume paths are shared between branches.
 
-## Canonical Linux development
+At startup read only the infrastructure registry, this file and authoritative root WIP. Read task-relevant documents as needed; avoid broad inventory and historical bulk reads.
 
-- Canonical S13 Git source is /home/sergey/projects/traiding_pilot; all project development, tests, research computation, CUDA training, and Git operations run on S13 Linux. Windows is transport/control only.
-- S7 at wanga@100.80.226.124 remains read-only market-data authority. Do not modify its data or services.
-- Model training requires a separately authorized and registered research WIP. The dataset-only restriction in the historical dataset WIP does not apply to a new authorized WIP.
-- Do not access locked OOS or 2021 RUN2 data unless a specific WIP explicitly authorizes that access. Preserve frozen models and historical results.
-- Preserve unexplained runtime/source divergence and unrelated local changes. Never reset, clean, force-push, or overwrite another checkout to reconcile source.
+# Project operating rules (all IDE/AI agents)
 
-## Repository-scoped GitHub access from S13
+## Start here — minimal context
+Read this file and `WIP.md` only at session start. Verify the current Git HEAD
+and working-tree state (remote HEAD if using GitHub API). Read the exact task
+scope and relevant code/tests. Do not load the whole repository, archived
+roadmap, historical WIPs, logs, large CSV/JSON/Parquet or binary artifacts by
+default. Use targeted search, selected lines, manifests and compact summaries.
+Do not repeat proven checks unless inputs changed or the task requires it.
 
-- The canonical `wanga1712/traiding_pilot` checkout on S13 uses the dedicated ED25519 Deploy Key `~/.ssh/github_traiding_pilot_s13`; never use keys belonging to another repository or project.
-- S13 SSH config uses the isolated alias `github-traiding-pilot` with `IdentitiesOnly yes` and `StrictHostKeyChecking yes`. Keep host-key verification enabled and preserve `~/.ssh/known_hosts`.
-- This repository's `origin` must use `git@github-traiding-pilot:wanga1712/traiding_pilot.git`. Do not change global Git or SSH authentication for other repositories.
-- The Deploy Key is repository-scoped and has write access. Keep the private key on S13 with mode `600`; never copy it to Windows, print it, or store it in Git, logs, or bundles. No OAuth token is used for pushes.
-- Before publishing, verify `ssh -T github-traiding-pilot`, confirm the expected WIP branch and clean tree, fetch `origin`, and check that the remote branch is an ancestor of local HEAD. Push only by fast-forward, never with force; then compare the full local and remote commit SHAs.
+Read additional documents only when relevant:
+
+| Task | Required context |
+|---|---|
+| New WIP, dependencies, status change | `ROADMAP.md`, target WIP report |
+| Research, data splits, model or simulator | `docs/research/RESEARCH_RULES.md`, target WIP report/frozen spec |
+| SSH, deployment, host operations | Current host map and runbook from the branch where each file exists |
+| Database or market storage | `docs/architecture/DATABASE_REGISTRY.md` |
+| Service, training, heavy compute or parallel job | `docs/architecture/SERVICE_REGISTRY.md`, `RESOURCE_POLICY.md`, `HOST_HARDWARE_INVENTORY.md` (same directory) |
+| Historical result | Exact report under `docs/wip/`; archive only for missing detail |
+
+## Non-negotiable rules
+- Git (origin/main) is implementation authority. Reconcile runtime hashes;
+  never overwrite unexplained runtime drift or make S13-only production fixes.
+- S13 = compute/research/model/UI and disposable cache; S7 = canonical market
+  data, storage and PostgreSQL. History flows exchange -> S7 -> S13; never
+  collect historical data directly onto S13 from an exchange.
+- Begin every SSH connection with `hostname; whoami; pwd`. Verify expected
+  identity, stop on mismatch. Never guess credentials, disable host checking
+  or output secrets. No deploy/restart/migration or other runtime mutation
+  without explicit authorized scope.
+- One ACTIVE primary WIP. REVIEW requires independent review/user acceptance
+  before closure. Never auto-start the next WIP. Explicitly authorized
+  non-research documentation/audit work must not replace the primary WIP.
+- Never open locked OOS without an explicit WIP; never change frozen research
+  methodology after seeing results. DEVELOPMENT is not profitability evidence.
+- Completed composite compose: never rerun compose/compose-bounded/all/atomic
+  for that run. Preserve checkpoints, parts, shards, units and logs.
+- Shared-host finalization limits: MemoryHigh=10G, MemoryMax=12G; monitor RSS.
+  Do not inherit obsolete 16G/18G compose override.
+- Heavy jobs require a fresh resource/service preflight; no parallel GPU
+  workloads without verified headroom and explicit authorization.
+
+`WIP.md` controls current primary scope; `ROADMAP.md` is the WIP index and
+dependency authority. Stop on conflicting status/scope; do not resolve by
+guessing or silently changing research history. V1/V2 research-state and
+handoff documents and the historical roadmap are provenance, not startup
+instructions.
 
 
 ## Verified Trading Pilot placement
@@ -46,12 +63,12 @@ The cross-machine registry is the first navigation source for server work.
 For Trading Pilot, the canonical development checkout is
 `/home/sergey/projects/traiding_pilot` on S13. The active Stage 04F research
 worktree is `/home/sergey/projects/traiding_pilot_stage04f_clean`, branch
-`wip/stage04f-protected-trade-plan-dataset`. Read root `WIP.md` for the
+`wip/stage04f-protected-trade-plan-dataset`. Read `origin/main:WIP.md` for the
 primary WIP, then the named report and only task-relevant documents. Confirm
 HEAD and worktree state before changes. Use `git worktree list` to identify
 the active checkout; do not infer role from a directory name.
 
-Management checkpoints are under
+The live Management generation stores checkpoints under
 `/var/tmp/traiding_pilot_ui_workspace/counterfactual_action_value_v2/stage04f_management_autonomous_full_v1/outcomes/checkpoints`.
 Read current progress with `stage04f-management-status`. Do not use a
 historical log or static document as live status. `/opt/traiding_pilot` is
