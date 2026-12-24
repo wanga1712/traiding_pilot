@@ -9,12 +9,19 @@ hashes, dependency details and negative findings):
 is historical evidence, not a competing authority or automatic launch queue.
 
 ## Current primary WIP
-The root WIP is TRADING-PILOT-RISK-STATE-AND-TRADE-LIFECYCLE-REPAIR-1, REVIEW,
-repair/regression complete. Implementation 21a8cdd40b57ee7bfc31d26489ae6b62e9d1c944.
-No next WIP authorized; LIVE_TRADING=NO. The preceding hedge-effect and
-event-driven Qwen WIPs remain REVIEW. Read the exact report for evidence.
-The authorized non-research AGENT-CONTEXT-OPTIMIZATION-1 is in REVIEW and
-does not alter the primary WIP.
+
+The root [WIP.md](WIP.md) points to
+`TRADING-PILOT-COUNTERFACTUAL-ACTION-VALUE-LEARNING-1`, STATUS=ACTIVE.
+Its active compute worktree is
+`/home/sergey/projects/traiding_pilot_stage04f_clean` on
+`wip/stage04f-protected-trade-plan-dataset`. The current phase is Stage 04F
+Management full-population generation on 2020 DEVELOPMENT only. Training has
+not started; 2021/RUN2 and OOS remain locked. Use
+`stage04f-management-status` for current progress.
+
+The risk-state and trade-lifecycle repair remains REVIEW; its report and
+historical results are preserved. The governance reconciliation is a separate
+non-research WIP in REVIEW and does not replace the primary research WIP.
 
 ## Status and activation rules
 PLANNED = not started; ACTIVE = authorized primary work; BLOCKED = dependency

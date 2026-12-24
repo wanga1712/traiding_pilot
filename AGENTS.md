@@ -46,3 +46,21 @@ dependency authority. Stop on conflicting status/scope; do not resolve by
 guessing or silently changing research history. V1/V2 research-state and
 handoff documents and the historical roadmap are provenance, not startup
 instructions. Current network authority remains RUNTIME_HOST_MAP_V2.
+
+
+## Verified Trading Pilot placement
+
+The cross-machine registry is the first navigation source for server work.
+For Trading Pilot, the canonical development checkout is
+`/home/sergey/projects/traiding_pilot` on S13. The active Stage 04F research
+worktree is `/home/sergey/projects/traiding_pilot_stage04f_clean`, branch
+`wip/stage04f-protected-trade-plan-dataset`. Read root `WIP.md` for the
+primary WIP, then the named report and only task-relevant documents. Confirm
+HEAD and worktree state before changes. Use `git worktree list` to identify
+the active checkout; do not infer role from a directory name.
+
+The live Management generation stores checkpoints under
+`/var/tmp/traiding_pilot_ui_workspace/counterfactual_action_value_v2/stage04f_management_autonomous_full_v1/outcomes/checkpoints`.
+Read current progress with `stage04f-management-status`. Do not use a
+historical log or static document as live status. `/opt/traiding_pilot` is
+an older, dirty checkout and is not the active research worktree.
