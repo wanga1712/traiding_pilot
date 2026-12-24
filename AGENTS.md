@@ -10,7 +10,7 @@ At startup read only the infrastructure registry, this file and authoritative ro
 # Project operating rules (all IDE/AI agents)
 
 ## Start here — minimal context
-Read this file and `WIP.md` only at session start. Verify the current Git HEAD
+Read the authoritative `origin/main:AGENTS.md` and `origin/main:WIP.md` only at session start, after refreshing refs as described above. Verify the current Git HEAD
 and working-tree state (remote HEAD if using GitHub API). Read the exact task
 scope and relevant code/tests. Do not load the whole repository, archived
 roadmap, historical WIPs, logs, large CSV/JSON/Parquet or binary artifacts by
@@ -45,8 +45,10 @@ Read additional documents only when relevant:
   methodology after seeing results. DEVELOPMENT is not profitability evidence.
 - Completed composite compose: never rerun compose/compose-bounded/all/atomic
   for that run. Preserve checkpoints, parts, shards, units and logs.
-- Shared-host finalization limits: MemoryHigh=10G, MemoryMax=12G; monitor RSS.
-  Do not inherit obsolete 16G/18G compose override.
+- Earlier compute tasks documented MemoryHigh=10G and MemoryMax=12G. Stage 04F
+  has a separately documented MemoryHigh=14G and MemoryMax=16G configuration.
+  These are workload-specific records, not a conflict to resolve by changing
+  the live unit. Preserve the observed Stage 04F configuration and monitor RSS.
 - Heavy jobs require a fresh resource/service preflight; no parallel GPU
   workloads without verified headroom and explicit authorization.
 

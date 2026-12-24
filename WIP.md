@@ -29,6 +29,6 @@ research WIP status was changed by the governance audit.
 
 ## Non-research governance audit
 
-`TRADING-PILOT-PROJECT-GOVERNANCE-AND-SOURCE-RECONCILIATION-1` is in REVIEW
+`TRADING-PILOT-PROJECT-GOVERNANCE-AND-SOURCE-RECONCILIATION-1` is CLOSED after independent acceptance (FINAL_STATUS=PASS)
 and does not replace or change the primary research WIP. See
 [its report](docs/wip/TRADING-PILOT-PROJECT-GOVERNANCE-AND-SOURCE-RECONCILIATION-1.md).

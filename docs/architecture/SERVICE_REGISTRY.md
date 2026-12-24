@@ -15,7 +15,7 @@ The Stage 04F row below was checked read-only with systemctl and its monitor.
 | CatBoost GPU tasks | S13 | Verified Nov research runs; not a proven persistent service |
 | crm_s13_scheduled_suspend_timer (evidence label) | S13 | Nightly suspend documented Sep; exact systemd unit name/current schedule unknown |
 | Bybit futures live recorder | S7 | PLANNED, no running collector confirmed |
-| stage04f-management.service | S13 | active/running, enabled; WorkingDirectory `/home/sergey/projects/traiding_pilot_stage04f_clean`; status via `stage04f-management-status`. Read-only check 2026-12-24. Unit reports MemoryHigh=14G, MemoryMax=16G, conflicting with shared-host finalization policy 10G/12G; configuration not changed. |
+| stage04f-management.service | S13 | active/running, enabled; WorkingDirectory `/home/sergey/projects/traiding_pilot_stage04f_clean`; status via `stage04f-management-status`. Read-only check 2026-12-24. The previously documented Stage 04F unit configuration is MemoryHigh=14G, MemoryMax=16G. The 10G/12G limits refer to earlier compute tasks. Configuration was not changed. |
 
 Evidence: [V1 host map](RUNTIME_HOST_MAP_V1.md), [composite unit](../../phase3_staging/_multitf_composite_search.service),
 [bakeoff unit](../../deploy/systemd/probability-model-bakeoff.service),

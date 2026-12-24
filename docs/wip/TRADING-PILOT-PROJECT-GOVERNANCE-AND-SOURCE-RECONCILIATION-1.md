@@ -1,6 +1,6 @@
 # TRADING-PILOT-PROJECT-GOVERNANCE-AND-SOURCE-RECONCILIATION-1
 
-STATUS=REVIEW
+STATUS=CLOSED
 MODE=AUDIT -> RECONCILE -> DOCUMENT -> VERIFY -> PUBLISH -> REVIEW
 CHECKED_AT=2026-12-24
 CANONICAL_DEV_PATH=/home/sergey/projects/traiding_pilot
@@ -74,7 +74,7 @@ heads above before the final report synchronization. No force update was used.
 
 ```text
 WIP=TRADING-PILOT-PROJECT-GOVERNANCE-AND-SOURCE-RECONCILIATION-1
-STATUS=REVIEW
+STATUS=CLOSED
 CANONICAL_DEV_PATH=/home/sergey/projects/traiding_pilot
 ACTIVE_RESEARCH_WIP=TRADING-PILOT-COUNTERFACTUAL-ACTION-VALUE-LEARNING-1
 ACTIVE_RESEARCH_BRANCH=wip/stage04f-protected-trade-plan-dataset
@@ -92,5 +92,32 @@ RESEARCH_ARTIFACTS_CHANGED=NO
 COMPUTE_INTERRUPTED=NO
 S7_MUTATION=NO
 PRIMARY_WIP_CHANGED=NO
+NEXT_WIP=NONE
+```
+
+
+## Independent acceptance and closure — 2026-12-24
+
+The user independently accepted the Governance WIP with FINAL_STATUS=PASS.
+This WIP is now CLOSED. The primary research WIP remains ACTIVE; no next WIP
+was activated. Stage 04F computations continue without intervention.
+
+The documented 14G/16G MemoryHigh/MemoryMax values are the previously
+documented Stage 04F configuration. The 10G/12G limits refer to previous
+computational tasks. No service or resource configuration was changed.
+
+The canonical development checkout still has no assigned upstream. This
+remains registered technical debt; no upstream was assigned and no worktree
+was switched.
+
+```text
+WIP=TRADING-PILOT-PROJECT-GOVERNANCE-AND-SOURCE-RECONCILIATION-1
+FINAL_STATUS=PASS
+STATUS=CLOSED
+PRIMARY_RESEARCH_WIP=TRADING-PILOT-COUNTERFACTUAL-ACTION-VALUE-LEARNING-1
+PRIMARY_RESEARCH_STATUS=ACTIVE
+UPSTREAM_TECHNICAL_DEBT=UNRESOLVED; NO UPSTREAM ASSIGNED
+COMPUTE_INTERRUPTED=NO
+RESOURCE_CONFIGURATION_CHANGED=NO
 NEXT_WIP=NONE
 ```

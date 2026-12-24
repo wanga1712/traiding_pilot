@@ -21,7 +21,8 @@ not started; 2021/RUN2 and OOS remain locked. Use
 
 The risk-state and trade-lifecycle repair remains REVIEW; its report and
 historical results are preserved. The governance reconciliation is a separate
-non-research WIP in REVIEW and does not replace the primary research WIP.
+non-research WIP, CLOSED after independent acceptance; it does not replace
+the primary research WIP.
 
 ## Status and activation rules
 PLANNED = not started; ACTIVE = authorized primary work; BLOCKED = dependency
