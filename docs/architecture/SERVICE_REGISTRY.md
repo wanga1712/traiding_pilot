@@ -1,8 +1,7 @@
 # Service and cross-project inventory — project evidence
 
-Recorded 2026-12-23, no live inspection. Configured/observed historically does
-not mean running now. Current status of every service below is UNKNOWN unless
-verified during the current authorized host session.
+Recorded 2026-12-24. Historical entries remain unverified unless noted.
+The Stage 04F row below was checked read-only with systemctl and its monitor.
 
 | Service/workload | Host | Last documented evidence and constraint |
 |---|---|---|
@@ -16,6 +15,7 @@ verified during the current authorized host session.
 | CatBoost GPU tasks | S13 | Verified Nov research runs; not a proven persistent service |
 | crm_s13_scheduled_suspend_timer (evidence label) | S13 | Nightly suspend documented Sep; exact systemd unit name/current schedule unknown |
 | Bybit futures live recorder | S7 | PLANNED, no running collector confirmed |
+| stage04f-management.service | S13 | active/running, enabled; WorkingDirectory `/home/sergey/projects/traiding_pilot_stage04f_clean`; status via `stage04f-management-status`. Read-only check 2026-12-24. Unit reports MemoryHigh=14G, MemoryMax=16G, conflicting with shared-host finalization policy 10G/12G; configuration not changed. |
 
 Evidence: [V1 host map](RUNTIME_HOST_MAP_V1.md), [composite unit](../../phase3_staging/_multitf_composite_search.service),
 [bakeoff unit](../../deploy/systemd/probability-model-bakeoff.service),
@@ -27,6 +27,8 @@ Other projects (CRM, procurement collection, background jobs) may share
 resources. Except for the CRM suspend evidence above, their actual presence,
 host placement, DBs, ports, units and schedules are UNKNOWN in this repository.
 Do not conclude that unlisted workloads are absent or expendable.
+
+For current Stage 04F progress, run only `stage04f-management-status`; it is read-only. Do not stop or restart the unit.
 
 Before starting a load, inspect active services, timers, process ownership and
 resource use, listeners, containers if present, related job/maintenance windows

@@ -1,3 +1,12 @@
+## Current-source navigation
+For server work, first read /home/sergey/AGENTS.md on S13. Use the canonical checkout as a Git client only. Refresh remote refs with read-only `git fetch origin main wip/stage04f-protected-trade-plan-dataset`; never switch worktrees, assign upstreams, or change the working tree for navigation.
+
+The mandatory project authority is `git show origin/main:AGENTS.md`, then `git show origin/main:WIP.md`. Never use local checkout copies of AGENTS.md or WIP.md to identify current instructions or WIP because they can be stale or untracked by an upstream. If origin/main cannot be refreshed/read, stop WIP-dependent work and report the blocker.
+
+Resolve the branch, worktree and report named by origin/main:WIP.md. Read branch-specific files with `git show origin/<branch>:<path>` and verify the referenced path exists there. Inspect local HEAD/status separately without switching. For relevant files absent from the active branch, consult the matching origin/main file. Do not assume paths are shared between branches.
+
+At startup read only the infrastructure registry, this file and authoritative root WIP. Read task-relevant documents as needed; avoid broad inventory and historical bulk reads.
+
 # Project operating rules (all IDE/AI agents)
 
 ## Start here — minimal context
@@ -14,7 +23,7 @@ Read additional documents only when relevant:
 |---|---|
 | New WIP, dependencies, status change | `ROADMAP.md`, target WIP report |
 | Research, data splits, model or simulator | `docs/research/RESEARCH_RULES.md`, target WIP report/frozen spec |
-| SSH, deployment, host operations | `docs/architecture/RUNTIME_HOST_MAP_V2.md`, `OPERATIONS_RUNBOOK_V3.md` (same directory) |
+| SSH, deployment, host operations | Current host map and runbook from the branch where each file exists |
 | Database or market storage | `docs/architecture/DATABASE_REGISTRY.md` |
 | Service, training, heavy compute or parallel job | `docs/architecture/SERVICE_REGISTRY.md`, `RESOURCE_POLICY.md`, `HOST_HARDWARE_INVENTORY.md` (same directory) |
 | Historical result | Exact report under `docs/wip/`; archive only for missing detail |
@@ -45,7 +54,7 @@ Read additional documents only when relevant:
 dependency authority. Stop on conflicting status/scope; do not resolve by
 guessing or silently changing research history. V1/V2 research-state and
 handoff documents and the historical roadmap are provenance, not startup
-instructions. Current network authority remains RUNTIME_HOST_MAP_V2.
+instructions.
 
 
 ## Verified Trading Pilot placement
@@ -54,7 +63,7 @@ The cross-machine registry is the first navigation source for server work.
 For Trading Pilot, the canonical development checkout is
 `/home/sergey/projects/traiding_pilot` on S13. The active Stage 04F research
 worktree is `/home/sergey/projects/traiding_pilot_stage04f_clean`, branch
-`wip/stage04f-protected-trade-plan-dataset`. Read root `WIP.md` for the
+`wip/stage04f-protected-trade-plan-dataset`. Read `origin/main:WIP.md` for the
 primary WIP, then the named report and only task-relevant documents. Confirm
 HEAD and worktree state before changes. Use `git worktree list` to identify
 the active checkout; do not infer role from a directory name.
