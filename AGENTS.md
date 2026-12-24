@@ -38,3 +38,21 @@ Antigravity, Cursor, and future IDE agents.
 - This repository's `origin` must use `git@github-traiding-pilot:wanga1712/traiding_pilot.git`. Do not change global Git or SSH authentication for other repositories.
 - The Deploy Key is repository-scoped and has write access. Keep the private key on S13 with mode `600`; never copy it to Windows, print it, or store it in Git, logs, or bundles. No OAuth token is used for pushes.
 - Before publishing, verify `ssh -T github-traiding-pilot`, confirm the expected WIP branch and clean tree, fetch `origin`, and check that the remote branch is an ancestor of local HEAD. Push only by fast-forward, never with force; then compare the full local and remote commit SHAs.
+
+
+## Verified Trading Pilot placement
+
+The cross-machine registry is the first navigation source for server work.
+For Trading Pilot, the canonical development checkout is
+`/home/sergey/projects/traiding_pilot` on S13. The active Stage 04F research
+worktree is `/home/sergey/projects/traiding_pilot_stage04f_clean`, branch
+`wip/stage04f-protected-trade-plan-dataset`. Read root `WIP.md` for the
+primary WIP, then the named report and only task-relevant documents. Confirm
+HEAD and worktree state before changes. Use `git worktree list` to identify
+the active checkout; do not infer role from a directory name.
+
+Management checkpoints are under
+`/var/tmp/traiding_pilot_ui_workspace/counterfactual_action_value_v2/stage04f_management_autonomous_full_v1/outcomes/checkpoints`.
+Read current progress with `stage04f-management-status`. Do not use a
+historical log or static document as live status. `/opt/traiding_pilot` is
+an older, dirty checkout and is not the active research worktree.

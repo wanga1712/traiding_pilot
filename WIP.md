@@ -1,60 +1,34 @@
-# WIP - TRADING-PILOT-RISK-STATE-AND-TRADE-LIFECYCLE-REPAIR-1
+# WIP — TRADING-PILOT-COUNTERFACTUAL-ACTION-VALUE-LEARNING-1
 
-STATUS=REVIEW
-PHASE=REPAIR_AND_REGRESSION_COMPLETE
-STARTED_AT=2026-11-13
-BASE_COMMIT=071fd1df98298940d4d7d05e93850fc500552bbd
-GIT_COMMIT=21a8cdd40b57ee7bfc31d26489ae6b62e9d1c944
-MODE=DIAGNOSE -> REPAIR -> TEST -> HISTORICAL_REGRESSION -> REVIEW
+STATUS=ACTIVE
+PHASE=STAGE_04F_MANAGEMENT_FULL_POPULATION_GENERATION
 HOST=S13
-ASSET=ETHUSDT
+BRANCH=wip/stage04f-protected-trade-plan-dataset
+WORKTREE=/home/sergey/projects/traiding_pilot_stage04f_clean
+REPORT=docs/wip/TRADING-PILOT-COUNTERFACTUAL-ACTION-VALUE-LEARNING-1.md
 LIVE_TRADING=NO
-MODEL_RETRAINING=NO
-QWEN_FULL_RUN=NO
 OOS_OPENED=NO
+MODEL_TRAINING=NOT_STARTED
 
-## Scope
+## Current scope
 
-Repair proven Risk Engine state and trade-lifecycle defects exposed by
-`TRADING-PILOT-HEDGE-EFFECT-AND-CHURN-ATTRIBUTION-1`:
+The authorized Stage 04F Management full-population generation uses the
+frozen 2020 DEVELOPMENT population. The 2021/RUN2 and OOS windows remain
+locked. Do not start training or a new research phase from this pointer.
+Read the report and relevant operations instructions before work.
 
-- retain risk/drawdown state only for the active trading hypothesis;
-- reset risk state when the account returns to FLAT;
-- represent FLAT, PRIMARY_OPEN, HEDGED, HEDGE_CLOSED, EXITED, RISK_EXIT, and
-  LIQUIDATED explicitly;
-- bind orders, fills, and risk decisions to one lifecycle/cycle ID;
-- prevent stale risk state or pending orders from leaking into the next cycle;
-- verify immediate re-entry and exit tracing without changing CatBoost,
-  thresholds, leverage, costs, frozen research, or prior artifacts.
+Runtime progress is dynamic. Query the documented read-only status command
+`stage04f-management-status`; do not infer progress from this file.
 
-## Hard limits
+## Prior WIP
 
-- No model retraining, Qwen inference, parameter search, or live trading.
-- No locked OOS/confirmation, S7 mutation, deploy, migration, or restart.
-- Only proven accounting/execution/state defects may be changed.
-- Preserve all prior REVIEW results and artifacts.
+`TRADING-PILOT-RISK-STATE-AND-TRADE-LIFECYCLE-REPAIR-1` remains in REVIEW
+with its historical report and results preserved. Its former root pointer was
+stale and has been reconciled to the already ACTIVE Counterfactual WIP. No
+research WIP status was changed by the governance audit.
 
-## RETURN
+## Non-research governance audit
 
-```text
-WIP=TRADING-PILOT-RISK-STATE-AND-TRADE-LIFECYCLE-REPAIR-1
-STATUS=REVIEW
-BASE_COMMIT=071fd1d
-DEFECTS_CONFIRMED=5
-DEFECTS_FIXED=5
-RISK_STATE_ISOLATION=PASS
-LIFECYCLE_STATES=PASS
-STALE_STATE_LEAKS=0
-PENDING_ORDER_LEAKS=0
-RISK_EXIT_COUNT_BEFORE=3594
-RISK_EXIT_COUNT_AFTER=76
-REENTRY_WITHIN_1H_BEFORE=4033
-REENTRY_WITHIN_1H_AFTER=1813
-ACCOUNTING_PARITY=PASS
-TESTS_PASS=48_LOCAL;48_S13
-MODEL_RETRAINING=NO
-QWEN_FULL_RUN=NO
-OOS_OPENED=NO
-LIVE_TRADING=NO
-NEXT_WIP=none
-```
+`TRADING-PILOT-PROJECT-GOVERNANCE-AND-SOURCE-RECONCILIATION-1` is in REVIEW
+and does not replace or change the primary research WIP. See
+[its report](docs/wip/TRADING-PILOT-PROJECT-GOVERNANCE-AND-SOURCE-RECONCILIATION-1.md).
