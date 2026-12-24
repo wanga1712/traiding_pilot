@@ -57,5 +57,4 @@ Unit: stage04f-management.service
 Checkpoint root: /var/tmp/traiding_pilot_ui_workspace/counterfactual_action_value_v2/stage04f_management_autonomous_full_v1/outcomes/checkpoints
 Status command: stage04f-management-status
 
-No Management targets have been mass-generated yet. Training, OOS/RUN2,
-management training, and live trading remain disabled.
+At the time this report was prepared, no Management targets had been mass-generated. This is a historical snapshot, not current progress. Use `stage04f-management-status` for the live generation state. Training, OOS/RUN2, management training, and live trading remain disabled.
