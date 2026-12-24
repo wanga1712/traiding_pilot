@@ -4,7 +4,7 @@ Research / trading-pilot workspace for ETHUSDT wave geometry, reversal timing, a
 
 ## Research roadmap
 
-The canonical project research sequence and the **current active / primary WIP** are maintained in:
+The current primary scope is recorded in [`WIP.md`](WIP.md). The research sequence, dependencies, and WIP index are maintained in:
 
 **[`ROADMAP.md`](ROADMAP.md)**
 
