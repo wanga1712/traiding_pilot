@@ -17,9 +17,9 @@ Template: [`docs/wip/WIP_TEMPLATE.md`](docs/wip/WIP_TEMPLATE.md)
 |---|---|
 | **WIP** | TRADING-PILOT-COUNTERFACTUAL-ACTION-VALUE-LEARNING-1 |
 | **STATUS** | REVIEW |
-| **PHASE** | Stage 04F Full Management and Combined V3 dataset audit COMPLETE/PASS; evidence published; training not started |
-| **MODE** | Final dataset acceptance complete; review requested; STOP=YES; no generation rerun or training |
-| **BASE COMMIT** | d77443f55cd4dbd2ad5fdf4d0f6d75c9cc686615 |
+| **PHASE** | Entry and Management models trained; baseline acceptance gates failed; policy simulation remains locked |
+| **MODE** | Frozen 2020 DEVELOPMENT; training complete; OOS/RUN2 and policy simulation locked after failed baseline gates |
+| **BASE COMMIT** | 138b99395b237597a4bb8e40afb55539eee80297 |
 | **WORKTREE** | /home/sergey/projects/traiding_pilot_stage04f_clean |
 | **REPORT** | [docs/wip/TRADING-PILOT-COUNTERFACTUAL-ACTION-VALUE-LEARNING-1.md](docs/wip/TRADING-PILOT-COUNTERFACTUAL-ACTION-VALUE-LEARNING-1.md) |
 | **DATA WINDOW** | 2020 DEVELOPMENT only; 2021/RUN2 and OOS locked |
@@ -1676,5 +1676,9 @@ missing/duplicate rows, accounting max residual 5.948019854429276e-14 USDT,
 checkpoint integrity PASS, and Combined V3 status PASS. Large parquet artifacts
 remain on S13; compact acceptance evidence is published in
 [final dataset acceptance](docs/research/stage04f_protected_trade_plan_dataset_v3/final_dataset_acceptance_v1.md).
-Training has not started. The next planned work is the first Entry and Management
-model training described in that report, but it has not been activated.
+The accepted dataset review has been closed by explicit user acceptance.
+The existing primary WIP is in REVIEW after sequential Entry and Management model
+training completed. Both baseline gates failed, so policy simulation remains
+locked. The S13 service is inactive and a BLOCKED marker prevents automatic
+resume. Compact model evidence is published in
+[training evidence](docs/research/stage04f_protected_trade_plan_dataset_v3/first_model_training_evidence_v1.json).

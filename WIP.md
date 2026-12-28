@@ -1,24 +1,27 @@
 # WIP — TRADING-PILOT-COUNTERFACTUAL-ACTION-VALUE-LEARNING-1
 
-STATUS=ACTIVE
-PHASE=STAGE_04F_MANAGEMENT_FULL_POPULATION_GENERATION
+STATUS=REVIEW
+PHASE=FIRST_ENTRY_AND_MANAGEMENT_TRAINING_COMPLETE; BASELINE_GATE_FAILED
 HOST=S13
 BRANCH=wip/stage04f-protected-trade-plan-dataset
 WORKTREE=/home/sergey/projects/traiding_pilot_stage04f_clean
 REPORT=docs/wip/TRADING-PILOT-COUNTERFACTUAL-ACTION-VALUE-LEARNING-1.md
 LIVE_TRADING=NO
 OOS_OPENED=NO
-MODEL_TRAINING=NOT_STARTED
+MODEL_TRAINING=COMPLETE; ACCEPTANCE=BLOCKED_GATE; STOP=YES
 
 ## Current scope
 
-The authorized Stage 04F Management full-population generation uses the
-frozen 2020 DEVELOPMENT population. The 2021/RUN2 and OOS windows remain
-locked. Do not start training or a new research phase from this pointer.
-Read the report and relevant operations instructions before work.
+Stage 04F Full Management and Combined V3 acceptance is PASS and CLOSED. The
+authorized first Entry and Management CatBoost training has completed from the
+accepted 2020 DEVELOPMENT artifacts; both baseline gates failed. The 2021/RUN2 and OOS
+windows remain locked. This is the same primary WIP; no parallel WIP is active.
+Training was GPU-only, sequential, and snapshot-resumable. The S13 BLOCKED marker
+prevents the 06:50 resume timer from restarting after the failed gates. Do not
+launch policy simulation or restart training without new authorization.
 
-Runtime progress is dynamic. Query the documented read-only status command
-`stage04f-management-status`; do not infer progress from this file.
+Both models are complete and the service is inactive. Runtime artifacts remain at
+`/var/lib/trading-pilot-model-training/artifacts`. Review evidence: `docs/research/stage04f_protected_trade_plan_dataset_v3/first_model_training_evidence_v1.json`.
 
 ## Prior WIP
 

@@ -248,3 +248,51 @@ STATUS=REVIEW
 STOP=YES
 NEXT_WIP=NONE
 ```
+
+
+## First Entry and Management model training ? 2026-12-28
+
+Both authorized GPU trainings completed on S13 using the accepted dataset hashes and
+CatBoost 1.2.10. Entry was trained once and verified/reused after runner recovery;
+Management trained once. The synthetic GPU snapshot interruption/resume test passed.
+Full compact metrics, feature order registry, hashes, diagnostics, and evidence are
+recorded in [training evidence](../research/stage04f_protected_trade_plan_dataset_v3/first_model_training_evidence_v1.json)
+and [feature registry](../research/stage04f_protected_trade_plan_dataset_v3/first_model_feature_registry_v1.json).
+Large model files and runtime logs remain on S13 under
+`/var/lib/trading-pilot-model-training/artifacts/`.
+
+Entry validation: MAE 61.3632 bps, RMSE 81.8341 bps, same-state ranking 0.5795,
+top-action utility -2.6156 bps/state, oracle regret 111.1859 bps/state; TRAIN
+action-mean utility -8.2879 bps/state. Entry improves on action-mean but remains
+below deterministic SKIP's 0 bps, so its declared baseline gate fails. Validation
+coverage 188/188 states; rejection 0%, partial 2.13%, liquidation 0%.
+
+Management validation: MAE 77.9373 bps, RMSE 102.1229 bps, same-state ranking
+0.3621, top-action utility -2.7965 bps/state, oracle regret 48.1045 bps/state;
+TRAIN action-mean utility +1.2886 bps/state and regret 44.0195 bps/state. The model
+underperforms both the action-mean on primary utility and deterministic HOLD's
+0 bps, so its baseline gate fails. Coverage 81,778/81,778 states; rejection 0%,
+partial 0.017%, liquidation 0%. Existing V1 is not comparable because its action
+and feature schema has no valid same-state incremental-value mapping.
+
+The 72h and 168h selected-action diagnostics are included in evidence and are not
+used to pass the gate. Feature leakage checks passed: 86 Entry and 109 Management
+features, with identifiers, target/outcome fields, split metadata, and future fields
+excluded. The accepted 2020 TRAIN/validation group boundaries and 168h purge/24h
+embargo were preserved.
+
+Both gates failed. The S13 service is inactive, no policy simulation was started,
+and a BLOCKED marker prevents scheduled resume after the failed acceptance gate.
+No data generation, OOS/RUN2, main-branch change, or live trading occurred.
+
+```text
+ENTRY_TRAINING_STATUS=COMPLETE
+MANAGEMENT_TRAINING_STATUS=COMPLETE
+ENTRY_BASELINE_GATE=FAIL
+MANAGEMENT_BASELINE_GATE=FAIL
+FEATURE_LEAKAGE_CHECK=PASS
+POLICY_SIMULATION=NOT_RUN
+STATUS=REVIEW
+STOP=YES
+NEXT_WIP=NONE
+```

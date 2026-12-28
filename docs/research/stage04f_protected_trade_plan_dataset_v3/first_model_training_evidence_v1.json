@@ -1,0 +1,259 @@
+{
+  "acceptance_status": "BLOCKED_GATE",
+  "branch": "wip/stage04f-protected-trade-plan-dataset",
+  "dataset": {
+    "entry_outcomes": 17328,
+    "entry_validation_rows": 3572,
+    "entry_validation_states": 188,
+    "input_sha256": {
+      "combined_manifest": "51fd3be943ef79daa59f2923f9faf9b22bed262c63bc5068262eb900ab567b8b",
+      "dataset_specification": "b76994086b5c44988e98c2ef2f3de7718b0856f1c2b201c414f873df35b8ad9d",
+      "entry_manifest": "9cbd48925e5725eaeefc95e2d5876dd8c042c5c509658e9f2281de188f61a222",
+      "entry_outcomes": "b328f52ffbf566d6818cfe64210c8a9c4f834655ab1ea35674dc0a2e8c4883d3",
+      "management_action_schema": "30c53482486966f67599e86b4849ba69136fa95fc6bdcd6f64f06faada06a1de",
+      "management_outcomes": "ba63ac14f3c1deb31774e57c4f590c3b8f2d0c93b5dc572de28ec62798842c77"
+    },
+    "management_outcomes": 2439324,
+    "management_validation_rows": 447522,
+    "management_validation_states": 81778
+  },
+  "dataset_regenerated": false,
+  "feature_leakage_check": "PASS",
+  "main_changed": false,
+  "models": {
+    "entry": {
+      "artifact_sha256": {
+        "manifest": "e5edb808cadabc730190dec03ccbca1115b137d19897e55e65d13a4a6eb0d9b2",
+        "metrics": "e5edb808cadabc730190dec03ccbca1115b137d19897e55e65d13a4a6eb0d9b2",
+        "model": "6c7d2047134a150d562f5b682ad337784fdbf0d47103abca96955ec9c8b6c445",
+        "snapshot": "4171f1e397603b3a16432d8b967852387bc47916b60d139c067b5be59836b661"
+      },
+      "baseline_gate": "FAIL",
+      "baseline_gate_reason": "top-action realized 24h utility must exceed both deterministic zero-value SKIP/HOLD and TRAIN action-mean",
+      "catboost_version": "1.2.10",
+      "existing_v1": "NOT_COMPARABLE: no valid same-state action-value mapping across schemas",
+      "feature_order_sha256": "a5658a793cfff4af82104addd5183de0a00e1d36cc0605f338c05476b2cf2772",
+      "metrics": {
+        "TRAIN_action_mean": {
+          "feasible_action_coverage": 1.0,
+          "mae_bps": 66.21976548671519,
+          "oracle_regret_bps_state_mean": 116.85811226894828,
+          "rmse_bps": 79.36590791379773,
+          "rows": 3572,
+          "same_state_ranking_accuracy": 0.0,
+          "selected_execution_status_counts": {
+            "EXECUTED": 184,
+            "PARTIALLY_EXECUTED": 4
+          },
+          "selected_liquidation_rate": 0.0,
+          "selected_partial_rate": 0.02127659574468085,
+          "selected_rejection_rate": 0.0,
+          "states": 188,
+          "top_action_realized_utility_bps_state_mean": -8.2878620617796
+        },
+        "deterministic_reference": {
+          "definition": "SKIP for Entry; HOLD for Management (the 24h target is incremental against this same-state reference)",
+          "incremental_utility_bps": 0.0
+        },
+        "diagnostic_horizons": {
+          "168": {
+            "selected_execution_status_counts": {
+              "EXECUTED": 178,
+              "NO_ACTION_REQUIRED": 6,
+              "PARTIALLY_EXECUTED": 4
+            },
+            "selected_liquidation_rate": 0.0,
+            "selected_states": 188,
+            "selected_utility_bps": 1.7510867042036748
+          },
+          "72": {
+            "selected_execution_status_counts": {
+              "EXECUTED": 178,
+              "NO_ACTION_REQUIRED": 6,
+              "PARTIALLY_EXECUTED": 4
+            },
+            "selected_liquidation_rate": 0.0,
+            "selected_states": 188,
+            "selected_utility_bps": -0.37456765971175193
+          }
+        },
+        "model": {
+          "feasible_action_coverage": 1.0,
+          "mae_bps": 61.36315458595888,
+          "oracle_regret_bps_state_mean": 111.18589841116999,
+          "rmse_bps": 81.83411379382292,
+          "rows": 3572,
+          "same_state_ranking_accuracy": 0.5795203111541287,
+          "selected_execution_status_counts": {
+            "EXECUTED": 178,
+            "NO_ACTION_REQUIRED": 6,
+            "PARTIALLY_EXECUTED": 4
+          },
+          "selected_liquidation_rate": 0.0,
+          "selected_partial_rate": 0.02127659574468085,
+          "selected_rejection_rate": 0.0,
+          "states": 188,
+          "top_action_realized_utility_bps_state_mean": -2.6156482040013445
+        }
+      },
+      "model_sha256": "6c7d2047134a150d562f5b682ad337784fdbf0d47103abca96955ec9c8b6c445",
+      "parameters": {
+        "depth": 6,
+        "devices": "0",
+        "iterations": 800,
+        "l2_leaf_reg": 5,
+        "learning_rate": 0.03,
+        "loss_function": "RMSE",
+        "random_seed": 20261208,
+        "save_snapshot": true,
+        "snapshot_interval": 60,
+        "task_type": "GPU",
+        "thread_count": 2,
+        "verbose": 100
+      },
+      "snapshot_sha256": "4171f1e397603b3a16432d8b967852387bc47916b60d139c067b5be59836b661",
+      "status": "COMPLETE",
+      "train_rows": 2204,
+      "train_states": 116,
+      "training_seconds": 11.320251564029604,
+      "validation_rows": 3572,
+      "validation_states": 188
+    },
+    "management": {
+      "artifact_sha256": {
+        "manifest": "4c5b4cc3bcb997a295e53047aaf2d26a722e7cbe2b585c3abf3dc89e3f1ad3d1",
+        "metrics": "4c5b4cc3bcb997a295e53047aaf2d26a722e7cbe2b585c3abf3dc89e3f1ad3d1",
+        "model": "9cdf95ae0a7de4ffb3ee456bf469ccb6cb8cf728b484831cc46bc247e0324eed",
+        "snapshot": "159972cf72f6c272d93ffcdb5d813e43f4b48291a8414be1f93ebb3ddae5e958"
+      },
+      "baseline_gate": "FAIL",
+      "baseline_gate_reason": "top-action realized 24h utility must exceed both deterministic zero-value SKIP/HOLD and TRAIN action-mean",
+      "catboost_version": "1.2.10",
+      "existing_v1": "NOT_COMPARABLE: no valid same-state action-value mapping across schemas",
+      "feature_order_sha256": "85de6533d18915c14a7b377662742e2067231249a7564e385aee565fae7d3e6a",
+      "metrics": {
+        "TRAIN_action_mean": {
+          "feasible_action_coverage": 1.0,
+          "mae_bps": 36.45555632233173,
+          "oracle_regret_bps_state_mean": 44.01945859605066,
+          "rmse_bps": 59.36382317357049,
+          "rows": 447522,
+          "same_state_ranking_accuracy": 0.5382635008964829,
+          "selected_execution_status_counts": {
+            "EXECUTED": 81533,
+            "PARTIALLY_EXECUTED": 245
+          },
+          "selected_liquidation_rate": 0.0,
+          "selected_partial_rate": 0.002995915771968011,
+          "selected_rejection_rate": 0.0,
+          "states": 81778,
+          "top_action_realized_utility_bps_state_mean": 1.2885774123759117
+        },
+        "deterministic_reference": {
+          "definition": "SKIP for Entry; HOLD for Management (the 24h target is incremental against this same-state reference)",
+          "incremental_utility_bps": 0.0
+        },
+        "diagnostic_horizons": {
+          "168": {
+            "selected_execution_status_counts": {
+              "EXECUTED": 77253,
+              "NO_ACTION_REQUIRED": 4511,
+              "PARTIALLY_EXECUTED": 14
+            },
+            "selected_liquidation_rate": 0.0,
+            "selected_states": 81778,
+            "selected_utility_bps": -11.558723842511878
+          },
+          "72": {
+            "selected_execution_status_counts": {
+              "EXECUTED": 77253,
+              "NO_ACTION_REQUIRED": 4511,
+              "PARTIALLY_EXECUTED": 14
+            },
+            "selected_liquidation_rate": 0.0,
+            "selected_states": 81778,
+            "selected_utility_bps": -7.131377553617785
+          }
+        },
+        "model": {
+          "feasible_action_coverage": 1.0,
+          "mae_bps": 77.93731224130818,
+          "oracle_regret_bps_state_mean": 48.10449014814556,
+          "rmse_bps": 102.12291658881759,
+          "rows": 447522,
+          "same_state_ranking_accuracy": 0.362052934660482,
+          "selected_execution_status_counts": {
+            "EXECUTED": 77253,
+            "NO_ACTION_REQUIRED": 4511,
+            "PARTIALLY_EXECUTED": 14
+          },
+          "selected_liquidation_rate": 0.0,
+          "selected_partial_rate": 0.00017119518696960063,
+          "selected_rejection_rate": 0.0,
+          "states": 81778,
+          "top_action_realized_utility_bps_state_mean": -2.7964541397189895
+        }
+      },
+      "model_sha256": "9cdf95ae0a7de4ffb3ee456bf469ccb6cb8cf728b484831cc46bc247e0324eed",
+      "parameters": {
+        "depth": 6,
+        "devices": "0",
+        "iterations": 800,
+        "l2_leaf_reg": 5,
+        "learning_rate": 0.03,
+        "loss_function": "RMSE",
+        "random_seed": 20261208,
+        "save_snapshot": true,
+        "snapshot_interval": 60,
+        "task_type": "GPU",
+        "thread_count": 2,
+        "verbose": 100
+      },
+      "snapshot_sha256": "159972cf72f6c272d93ffcdb5d813e43f4b48291a8414be1f93ebb3ddae5e958",
+      "status": "COMPLETE",
+      "train_rows": 292298,
+      "train_states": 53740,
+      "training_seconds": 14.64006170805078,
+      "validation_rows": 447522,
+      "validation_states": 81778
+    }
+  },
+  "oos_run2": "NOT_OPENED",
+  "policy_simulation": "NOT_RUN (both acceptance gates failed)",
+  "production_resume_behavior": {
+    "entry": "completed model SHA verified and reused; not retrained",
+    "management": "trained once from scratch; production fit completed without interruption"
+  },
+  "reference_commit": "138b99395b237597a4bb8e40afb55539eee80297",
+  "resource_observation": {
+    "cpu_workers": 2,
+    "gpu": "GTX 1660 SUPER, CatBoost GPU device 0; one training process at a time",
+    "memory_high_bytes": 15032385536,
+    "memory_max_bytes": 17179869184,
+    "sampled_vram_used_max_mib": 5474,
+    "systemd_peak_rss_bytes": 13067390976,
+    "vram_peak_capture": "NOT_AVAILABLE; sampled during fit, not a guaranteed device maximum"
+  },
+  "snapshot_resume_test": {
+    "artifact_path": "/var/tmp/traiding_pilot_ui_workspace/model_training_snapshot_test_20261228",
+    "catboost_version": "1.2.10",
+    "entry_training_reused_on_resume": true,
+    "iterations": 800,
+    "model_identity_checks": [
+      "dataset hashes",
+      "parameters",
+      "CatBoost version",
+      "feature order hash",
+      "split counts"
+    ],
+    "observed_interruption_iteration": 200,
+    "production_snapshot_interval_seconds": 60,
+    "resumed_and_completed_iteration": 799,
+    "snapshot_interval_test_seconds": 1,
+    "status": "PASS_SYNTHETIC_GPU_CONTROLLED_INTERRUPTION"
+  },
+  "status": "REVIEW",
+  "stop": "YES",
+  "training_status": "COMPLETE",
+  "wip": "TRADING-PILOT-COUNTERFACTUAL-ACTION-VALUE-LEARNING-1"
+}
