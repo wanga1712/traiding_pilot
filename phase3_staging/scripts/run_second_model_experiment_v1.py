@@ -143,7 +143,7 @@ def baseline_mean(train,val,task):
  state=GROUP[task]
  per_state=active_train.groupby([state]+key,dropna=False,sort=False)[TARGET].mean().reset_index()
  means=per_state.groupby(key,dropna=False,sort=False)[TARGET].mean()
- idx=pd.MultiIndex.from_frame(val[key])
+ idx=pd.MultiIndex.from_frame(val[key]) if len(key)>1 else pd.Index(val[key[0]])
  pred=means.reindex(idx).fillna(0).to_numpy(dtype=float,copy=True)
  is_active=val.action.ne(base).to_numpy()
  pred[~is_active]=0
