@@ -219,7 +219,7 @@ def d_gate_threshold(oof,task):
  prob=oof.gate.to_numpy(float)
  qs=np.unique(np.quantile(prob,np.linspace(0,1,101)))
  for th in qs:
-  p=oof['rank'].to_numpy(float);chosen=select(oof,p,task,gate=prob,threshold=float(th),require_positive=False)
+  p=oof['raw'].to_numpy(float);chosen=select(oof,p,task,gate=prob,threshold=float(th),require_positive=False)
   val=float(oof.iloc[chosen][TARGET].mean())
   if val>best[0]+1e-12 or (abs(val-best[0])<=1e-12 and th>best[1]):best=(val,float(th))
  return {'threshold':best[1],'oof_utility_bps':best[0],'training_only':True}
