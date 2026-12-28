@@ -16,9 +16,9 @@ Template: [`docs/wip/WIP_TEMPLATE.md`](docs/wip/WIP_TEMPLATE.md)
 | Field | Value |
 |---|---|
 | **WIP** | TRADING-PILOT-COUNTERFACTUAL-ACTION-VALUE-LEARNING-1 |
-| **STATUS** | ACTIVE |
-| **PHASE** | 04F.1D, representative benchmark, and Full Entry CLOSED/PASS; Management full-population generation authorized; NumPy parity and regression gates PASS |
-| **MODE** | Autonomous Management full population on S13; workers=2; checkpoint/resume; daily pause 22:55 and guarded resume 06:50; training not started |
+| **STATUS** | REVIEW |
+| **PHASE** | Stage 04F Full Management and Combined V3 dataset audit COMPLETE/PASS; evidence published; training not started |
+| **MODE** | Final dataset acceptance complete; review requested; STOP=YES; no generation rerun or training |
 | **BASE COMMIT** | d77443f55cd4dbd2ad5fdf4d0f6d75c9cc686615 |
 | **WORKTREE** | /home/sergey/projects/traiding_pilot_stage04f_clean |
 | **REPORT** | [docs/wip/TRADING-PILOT-COUNTERFACTUAL-ACTION-VALUE-LEARNING-1.md](docs/wip/TRADING-PILOT-COUNTERFACTUAL-ACTION-VALUE-LEARNING-1.md) |
@@ -1665,20 +1665,16 @@ execution remains limited to 2020 DEVELOPMENT with no model training or live req
 
 ## Accepted 04F.1D and remaining sequence (2026-12-15)
 
-Parent `TRADING-PILOT-COUNTERFACTUAL-ACTION-VALUE-LEARNING-1` remains ACTIVE.
-04C: implemented, historical verification PASS (96 branches); original review history preserved.
-04D: verified PASS in `stage04d_r2_completion_manifest_v3.json` (16/16 gates, 174 tests);
-its older ACTIVE wording is historical and does not mean work is currently running.
-04E: accepted historical research simulator scope; CLOSED for this scope.
-04F: INCOMPLETE. 04F.1D: CLOSED/PASS by explicit user review acceptance,
-verified source/evidence HEAD `c3c0c6ac8b6ed29894622983703bbac821013af7`.
-No separate acceptance for unrelated earlier WIPs is implied.
+Parent `TRADING-PILOT-COUNTERFACTUAL-ACTION-VALUE-LEARNING-1` is in REVIEW;
+`STOP=YES` pending user acceptance. 04C remains implemented with historical
+verification PASS (96 branches). 04D and 04E accepted scopes and prior review
+history remain preserved. 04F.1D remains CLOSED/PASS by explicit user acceptance.
 
-The existing 04F representative benchmark is CLOSED/PASS, and Full Entry
-outcomes have passed their technical dataset audit on S13. Publication and origin
-SHA reconciliation remain pending, so the parent WIP remains ACTIVE. Large parquet
-artifacts stay on S13; compact manifests and verification evidence are tracked in
-the existing WIP branch. Management generation and modeling have not started and
-are not authorized by this update.
-See [accepted scope and next-stage plan](docs/research/stage04f_protected_trade_plan_dataset_v3/accepted_04f_1d_and_next_plan.md).
-No next phase has started. No architecture, grid or selection change is approved.
+Stage 04F Full Management generation is COMPLETE. Final Management and Combined
+V3 dataset audits are PASS: 135,518 states, 2,439,324 Management outcomes, zero
+missing/duplicate rows, accounting max residual 5.948019854429276e-14 USDT,
+checkpoint integrity PASS, and Combined V3 status PASS. Large parquet artifacts
+remain on S13; compact acceptance evidence is published in
+[final dataset acceptance](docs/research/stage04f_protected_trade_plan_dataset_v3/final_dataset_acceptance_v1.md).
+Training has not started. The next planned work is the first Entry and Management
+model training described in that report, but it has not been activated.
