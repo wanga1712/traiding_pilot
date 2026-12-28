@@ -1,6 +1,6 @@
 # TRADING-PILOT-COUNTERFACTUAL-ACTION-VALUE-LEARNING-1
 
-STATUS=ACTIVE
+STATUS=REVIEW
 MODE=CAUSAL-ACTION-DATASET-GPU-LEARNING-V2
 HOST=S13
 BASE_COMMIT=d77443f55cd4dbd2ad5fdf4d0f6d75c9cc686615
@@ -226,3 +226,25 @@ Full generation is authorized; outcomes/audit are pending. Training remains off.
 The first systemd enumeration attempt failed before producing outcomes because the prepared Entry cache recorded the previously accepted feature-registry source SHA while the current registry SHA changed only for the clarified Management serialization metadata. The prepared state/features and accepted Full Entry manifest remain intact. The management enumeration path now permits this exact case only when the Full Entry manifest is PASS, post-fix mismatches are zero, its recorded source hash equals the prepared-cache hash, and the registry contains the exact approved minutes/null/controller-unchanged semantics. The enumeration runner now copies that accepted Full Entry manifest into its isolated cache root so the predicate can be verified; all other source-hash mismatches still fail closed.
 
 A one-parent isolated capture entered FULL_STATES 1 {} without the previous compatibility error and wrote only partial population/snapshot artifacts; it was stopped before outcomes and retained under /var/tmp/stage04f_registry_compat2/ with its log. Updated full regression: 255 passed, 30 warnings, 452.63 s. py_compile and git diff --check passed. The production unit remains guarded by its preserved BLOCKED marker until the verified fix is published and service preflight is rerun.
+
+
+## Stage 04F final dataset acceptance — 2026-12-28
+
+The existing Full Management population and Combined V3 dataset completed the
+final manifest reconciliation. Detailed gates, counts, hashes, limitations, and
+the bounded first-training plan are recorded in
+[final dataset acceptance evidence](../research/stage04f_protected_trade_plan_dataset_v3/final_dataset_acceptance_v1.md).
+
+```text
+STAGE04F_STATUS=COMPLETE
+DATASET_AUDIT=PASS
+COMBINED_V3=PASS
+TRAINING_STARTED=NO
+GENERATION_RERUN=NO
+OOS_RUN2=NO
+MAIN_CHANGED=NO
+COMPUTE_INTERRUPTED=NO
+STATUS=REVIEW
+STOP=YES
+NEXT_WIP=NONE
+```
