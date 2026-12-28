@@ -1,0 +1,120 @@
+{
+  "action_baseline_key": {
+    "entry": [
+      "direction",
+      "stop_distance_atr",
+      "take_profit_r"
+    ],
+    "management": [
+      "action"
+    ]
+  },
+  "baseline_prediction": "WAIT/SKIP and HOLD are fixed to exactly 0 before selection. Active action is eligible only when calibrated predicted incremental utility is strictly positive.",
+  "categorical_features": [
+    "direction",
+    "action",
+    "primary_direction",
+    "hedge_direction",
+    "protection_status",
+    "connectivity_status"
+  ],
+  "causal_feasibility": "Management rows are included only when action_feasible is true in the existing V3 outcome table; feasibility is never a model input. Entry candidates use the pre-existing action set and WAIT baseline.",
+  "entry_action_features": [
+    "direction",
+    "stop_distance_atr",
+    "take_profit_r"
+  ],
+  "frozen_before_development_validation_evaluation": true,
+  "management_features": {
+    "derive": [
+      "log1p(holding_duration)",
+      "maximum_favorable_excursion_so_far / max(abs(initial_planned_loss), epsilon)",
+      "maximum_adverse_excursion_so_far / max(abs(initial_planned_loss), epsilon)",
+      "profit_giveback_so_far / max(abs(initial_planned_loss), epsilon)"
+    ],
+    "exclude": [
+      "absolute entry/current/mark/stop/take-profit prices",
+      "absolute unrealized and realized PnL",
+      "absolute planned-loss amounts",
+      "time_since_last_management_decision pending unit normalization"
+    ],
+    "retain": [
+      "distance_to_stop_loss_atr",
+      "distance_to_take_profit_atr",
+      "current_unrealized_pnl_fraction",
+      "current_reward_to_risk_ratio",
+      "stop_loss_update_count",
+      "take_profit_update_count",
+      "position_reduction_count",
+      "protection_status",
+      "connectivity_status"
+    ]
+  },
+  "market_transformations_per_timeframe": {
+    "derive": {
+      "atr_over_close": "atr_14 / close",
+      "close_to_ema_12_minus_1": "close / ema_12 - 1",
+      "close_to_ema_26_minus_1": "close / ema_26 - 1",
+      "close_to_sma_20_minus_1": "close / sma_20 - 1",
+      "close_to_sma_50_minus_1": "close / sma_50 - 1",
+      "log_relative_volume": "log1p(max(volume / max(volume_sma_20, epsilon), 0))",
+      "macd_histogram_over_atr": "macd_histogram / max(atr_14, epsilon)",
+      "macd_over_atr": "macd / max(atr_14, epsilon)",
+      "macd_signal_over_atr": "macd_signal / max(atr_14, epsilon)"
+    },
+    "exclude": [
+      "absolute OHLC price levels",
+      "absolute volume",
+      "absolute SMA/EMA/MACD price units"
+    ],
+    "retain": [
+      "return_1",
+      "return_6",
+      "return_24",
+      "rsi_14",
+      "realized_vol_24",
+      "realized_vol_72"
+    ],
+    "timeframes": [
+      "1h",
+      "4h",
+      "1d"
+    ]
+  },
+  "missing_semantic_action_fallback": "exact semantic TRAIN mean; if absent, predicted incremental utility 0 (WAIT/SKIP or HOLD), with explicit fallback count",
+  "portfolio": {
+    "derive": [
+      "log1p(primary_holding_hours)",
+      "log1p(hedge_holding_hours)",
+      "funding_paid_fraction / max(gross_exposure_fraction * max(max(primary_holding_hours, hedge_holding_hours) / 24, 1/24), epsilon)"
+    ],
+    "exclude": [
+      "absolute currency amounts",
+      "absolute quantities"
+    ],
+    "retain": [
+      "spot_exposure_fraction",
+      "futures_equity_fraction",
+      "free_collateral_fraction",
+      "used_margin_fraction",
+      "primary_notional_fraction",
+      "primary_unrealized_pnl_fraction",
+      "primary_liquidation_distance",
+      "hedge_present",
+      "hedge_notional_fraction",
+      "hedge_unrealized_pnl_fraction",
+      "hedge_liquidation_distance",
+      "gross_exposure_fraction",
+      "net_exposure_fraction",
+      "risk_cycle_drawdown",
+      "remaining_risk_budget",
+      "fees_paid_fraction",
+      "funding_paid_fraction",
+      "primary_direction",
+      "hedge_direction"
+    ]
+  },
+  "source": "existing causal V3 feature rows only; no outcomes regenerated",
+  "target": "existing 24h action_value_bps only",
+  "version": "second_model_feature_registry_v1"
+}

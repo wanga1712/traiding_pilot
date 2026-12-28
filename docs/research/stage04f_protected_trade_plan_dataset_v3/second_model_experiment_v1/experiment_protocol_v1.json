@@ -1,0 +1,156 @@
+{
+  "calibration_and_decision": {
+    "abstention": "fixed zero incremental utility; A/B/C require calibrated active score > 0; D chooses best-ranked feasible action then intervenes only when its TRAIN-fold-calibrated positive gate clears its frozen threshold",
+    "fit_scope": "temporal out-of-fold TRAIN rows only",
+    "threshold_selection": "D threshold selected from pooled OOF TRAIN utility; threshold and calibration frozen before DEVELOPMENT_VALIDATION read",
+    "value_calibration": "weighted affine calibration on non-baseline actions using OOF predictions; no DEVELOPMENT_VALIDATION fit"
+  },
+  "dataset": "accepted Combined V3, 2020 TRAIN and DEVELOPMENT_VALIDATION only; no outcome regeneration",
+  "diagnostic_target_horizons_hours": [
+    72,
+    168
+  ],
+  "evaluation_boundary": "DEVELOPMENT_VALIDATION is previously viewed development evidence, not independent OOS; do not tune any feature, parameter, calibration, or threshold from it",
+  "fold_geometry": {
+    "adequacy_note": "Two folds are geometrically possible, but Entry has only 16 and 30 independent parent cycles in fold training sets; estimates are low-power exploratory evidence, not a robust generalization claim.",
+    "entry_folds": [
+      {
+        "id": "train_mar_apr_validate_may",
+        "train_parent_cycles": 16,
+        "train_states": 40,
+        "train_timestamps": 20,
+        "validation_parent_cycles": 14,
+        "validation_states": 32,
+        "validation_timestamps": 16
+      },
+      {
+        "id": "train_mar_may_validate_june",
+        "train_parent_cycles": 30,
+        "train_states": 72,
+        "train_timestamps": 36,
+        "validation_parent_cycles": 12,
+        "validation_states": 40,
+        "validation_timestamps": 20
+      }
+    ],
+    "entry_train_population": {
+      "parent_cycles": 44,
+      "states": 116,
+      "unique_timestamps": 58
+    },
+    "management_folds": [
+      {
+        "id": "train_mar_apr_validate_may",
+        "train_parent_trajectories": 30,
+        "train_states": 14784,
+        "train_timestamps": 539,
+        "validation_parent_trajectories": 32,
+        "validation_states": 11788,
+        "validation_timestamps": 574
+      },
+      {
+        "id": "train_mar_may_validate_june",
+        "train_parent_trajectories": 70,
+        "train_states": 36468,
+        "train_timestamps": 1186,
+        "validation_parent_trajectories": 40,
+        "validation_states": 14962,
+        "validation_timestamps": 520
+      }
+    ],
+    "purge_plus_embargo": "192 hours total (168-hour target purge plus 24-hour embargo)",
+    "timestamp_atomicity": "PASS; entire timestamp groups are excluded when any parent trajectory at that timestamp crosses fold boundary"
+  },
+  "fold_grouping": [
+    "unique decision timestamps are indivisible",
+    "full parent trajectories are indivisible",
+    "all action rows for a state stay together",
+    "no train-target window overlaps validation after 168h purge plus 24h embargo"
+  ],
+  "models": {
+    "A": {
+      "evaluation": "first full-TRAIN model reused; matching fold refits are used only for TRAIN out-of-fold calibration",
+      "features": "frozen first V3 registry",
+      "name": "original CatBoost value model with corrected decision logic",
+      "parameters": "existing original CatBoost 1.2.10 configuration"
+    },
+    "B": {
+      "features": "second_model_feature_registry_v1",
+      "model": "Ridge alpha=10 with TRAIN-fold-only standardization/one-hot encoding",
+      "name": "regularized linear value model"
+    },
+    "C": {
+      "features": "second_model_feature_registry_v1",
+      "name": "reduced-complexity regularized CatBoost value model",
+      "parameters": {
+        "depth": 4,
+        "devices": "0",
+        "iterations": 400,
+        "l2_leaf_reg": 10,
+        "learning_rate": 0.03,
+        "loss_function": "RMSE",
+        "random_seed": 20261208,
+        "task_type": "GPU",
+        "thread_count": 2
+      }
+    },
+    "D": {
+      "features": "second_model_feature_registry_v1",
+      "gate": "TRAIN-only L2 logistic classifier of action_value_bps>0, same-state weights",
+      "name": "pairwise linear ranking with a separate positive-utility gate",
+      "ranker": "TRAIN-only SGD logistic pairwise differences, L2 alpha=0.0001, 10 fixed epochs, seed 20261208"
+    }
+  },
+  "primary_target_horizon_hours": 24,
+  "prohibitions": [
+    "no dataset regeneration",
+    "no 2021/RUN2/OOS",
+    "no policy simulation",
+    "no live trading",
+    "no main branch mutation",
+    "no random row split",
+    "no additional hyperparameter search"
+  ],
+  "reference_commit": "3cd9b01519cb80a0d490dc5a0de9013f190926e4",
+  "selection_and_report": {
+    "baselines": [
+      "deterministic WAIT/SKIP or HOLD utility=0",
+      "semantic TRAIN action mean with state-balanced target means and zero fallback for unseen combinations"
+    ],
+    "metrics": [
+      "MAE",
+      "RMSE",
+      "same-state pairwise ranking accuracy",
+      "top-action realized utility",
+      "oracle regret",
+      "calibration",
+      "intervention rate",
+      "abstention rate",
+      "liquidation rate",
+      "partial/rejection rates"
+    ],
+    "state_group": "one selected feasible action per state",
+    "uncertainty": "parent-trajectory cluster bootstrap and 7-day chronological block bootstrap; paired model-baseline differences; 2000 deterministic draws"
+  },
+  "status_at_freeze": "FROZEN_BEFORE_DEVELOPMENT_VALIDATION_EVALUATION",
+  "temporal_folds": [
+    {
+      "embargo_hours": 24,
+      "id": "train_mar_apr_validate_may",
+      "purge_hours": 168,
+      "train_end_exclusive": "2020-04-23T00:00:00Z",
+      "validation_end": "2020-06-01T00:00:00Z",
+      "validation_start": "2020-05-01T00:00:00Z"
+    },
+    {
+      "embargo_hours": 24,
+      "id": "train_mar_may_validate_june",
+      "purge_hours": 168,
+      "train_end_exclusive": "2020-05-24T00:00:00Z",
+      "validation_end": "2020-07-01T00:00:00Z",
+      "validation_start": "2020-06-01T00:00:00Z"
+    }
+  ],
+  "version": 1,
+  "wip": "Second Model Experiment"
+}
