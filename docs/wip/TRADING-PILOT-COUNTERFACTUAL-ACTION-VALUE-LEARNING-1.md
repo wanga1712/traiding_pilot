@@ -296,3 +296,8 @@ STATUS=REVIEW
 STOP=YES
 NEXT_WIP=NONE
 ```
+
+
+## Second Model Experiment - 2026-12-28
+
+The authorized second model experiment completed using the existing V3 dataset. Corrected baselines, temporal TRAIN-only folds, feature shift analysis, model SHA-256 values, paired uncertainty estimates and acceptance findings are documented in [the compact experiment report](../research/stage04f_protected_trade_plan_dataset_v3/second_model_experiment_v1/results_v1.md), with task-level JSON evidence beside it. Neither Entry nor Management beat both corrected action-mean and deterministic WAIT/HOLD gates. The ranker exactly tied the semantic baseline; Management abstention failed because every state received an intervention. Entry temporal-fold population remains low-power. No outcome generation, policy simulation, OOS/RUN2, main change or research-code change occurred. Keep this primary WIP in REVIEW, STOP=YES; NEXT_WIP=NONE.

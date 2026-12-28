@@ -1,0 +1,39 @@
+{
+  "files": {
+    "combined_manifest": {
+      "bytes": 429,
+      "path": "/var/tmp/traiding_pilot_ui_workspace/counterfactual_action_value_v2/stage04f_management_autonomous_full_v1/outcomes/combined_v3_dataset_manifest_v1.json",
+      "sha256": "51fd3be943ef79daa59f2923f9faf9b22bed262c63bc5068262eb900ab567b8b"
+    },
+    "dataset_specification": {
+      "bytes": 4246,
+      "path": "/home/sergey/projects/traiding_pilot_stage04f_clean/docs/research/stage04f_protected_trade_plan_dataset_v3/dataset_specification_v3.json",
+      "sha256": "b76994086b5c44988e98c2ef2f3de7718b0856f1c2b201c414f873df35b8ad9d"
+    },
+    "entry_manifest": {
+      "bytes": 2267,
+      "path": "/var/tmp/traiding_pilot_ui_workspace/counterfactual_action_value_v2/stage04f_full_entry_corrected_v1/full_entry_dataset_manifest_v3.json",
+      "sha256": "9cbd48925e5725eaeefc95e2d5876dd8c042c5c509658e9f2281de188f61a222"
+    },
+    "entry_outcomes": {
+      "bytes": 874154,
+      "path": "/var/tmp/traiding_pilot_ui_workspace/counterfactual_action_value_v2/stage04f_full_entry_corrected_v1/trade_plan_entry_outcomes_v3.parquet",
+      "sha256": "b328f52ffbf566d6818cfe64210c8a9c4f834655ab1ea35674dc0a2e8c4883d3"
+    },
+    "management_action_schema": {
+      "bytes": 500,
+      "path": "/home/sergey/projects/traiding_pilot_stage04f_clean/docs/research/stage04f_protected_trade_plan_dataset_v3/management_action_schema_v3.json",
+      "sha256": "30c53482486966f67599e86b4849ba69136fa95fc6bdcd6f64f06faada06a1de"
+    },
+    "management_outcomes": {
+      "bytes": 767990819,
+      "path": "/var/tmp/traiding_pilot_ui_workspace/counterfactual_action_value_v2/stage04f_management_autonomous_full_v1/outcomes/management_outcomes_v3.parquet",
+      "sha256": "ba63ac14f3c1deb31774e57c4f590c3b8f2d0c93b5dc572de28ec62798842c77"
+    }
+  },
+  "reference_commit": "138b99395b237597a4bb8e40afb55539eee80297",
+  "row_counts": {
+    "entry_outcomes": 17328,
+    "management_outcomes": 2439324
+  }
+}

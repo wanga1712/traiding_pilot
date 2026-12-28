@@ -17,8 +17,8 @@ Template: [`docs/wip/WIP_TEMPLATE.md`](docs/wip/WIP_TEMPLATE.md)
 |---|---|
 | **WIP** | TRADING-PILOT-COUNTERFACTUAL-ACTION-VALUE-LEARNING-1 |
 | **STATUS** | REVIEW |
-| **PHASE** | Entry and Management models trained; baseline acceptance gates failed; policy simulation remains locked |
-| **MODE** | Frozen 2020 DEVELOPMENT; training complete; OOS/RUN2 and policy simulation locked after failed baseline gates |
+| **PHASE** | Second model experiment complete; corrected baseline gates failed; policy simulation remains locked |
+| **MODE** | Frozen 2020 DEVELOPMENT; both model experiments complete; OOS/RUN2 and policy simulation locked after failed acceptance |
 | **BASE COMMIT** | 138b99395b237597a4bb8e40afb55539eee80297 |
 | **WORKTREE** | /home/sergey/projects/traiding_pilot_stage04f_clean |
 | **REPORT** | [docs/wip/TRADING-PILOT-COUNTERFACTUAL-ACTION-VALUE-LEARNING-1.md](docs/wip/TRADING-PILOT-COUNTERFACTUAL-ACTION-VALUE-LEARNING-1.md) |
@@ -1682,3 +1682,8 @@ training completed. Both baseline gates failed, so policy simulation remains
 locked. The S13 service is inactive and a BLOCKED marker prevents automatic
 resume. Compact model evidence is published in
 [training evidence](docs/research/stage04f_protected_trade_plan_dataset_v3/first_model_training_evidence_v1.json).
+
+
+### Latest model experiment - 2026-12-28
+
+The authorized second Entry/Management experiment completed against existing V3 outcomes. Corrected semantic TRAIN action-mean baselines group Entry by (direction, stop_distance_atr, take_profit_r) and Management by action; missing combinations fall back to zero. Temporal TRAIN folds used parent/state/timestamp grouping, 168h purge and 24h embargo. Entry TRAIN has low temporal-fold power (116 states, 58 timestamps, 44 parent cycles). On previously viewed DEVELOPMENT_VALIDATION, no model beat both semantic action-mean and deterministic WAIT/HOLD. The ranker tied the semantic baseline exactly; Management intervention remained 100%. MODEL_ACCEPTANCE=FAIL; policy simulation stays locked. Full metrics, confidence intervals, input and model SHA-256 evidence: [second model experiment report](docs/research/stage04f_protected_trade_plan_dataset_v3/second_model_experiment_v1/results_v1.md).

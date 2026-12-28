@@ -1,0 +1,239 @@
+{
+  "completed_at": "2026-12-28T16:15:48.930547+00:00",
+  "dataset_inputs": {
+    "files": {
+      "combined_manifest": {
+        "bytes": 429,
+        "path": "/var/tmp/traiding_pilot_ui_workspace/counterfactual_action_value_v2/stage04f_management_autonomous_full_v1/outcomes/combined_v3_dataset_manifest_v1.json",
+        "sha256": "51fd3be943ef79daa59f2923f9faf9b22bed262c63bc5068262eb900ab567b8b"
+      },
+      "dataset_specification": {
+        "bytes": 4246,
+        "path": "/home/sergey/projects/traiding_pilot_stage04f_clean/docs/research/stage04f_protected_trade_plan_dataset_v3/dataset_specification_v3.json",
+        "sha256": "b76994086b5c44988e98c2ef2f3de7718b0856f1c2b201c414f873df35b8ad9d"
+      },
+      "entry_manifest": {
+        "bytes": 2267,
+        "path": "/var/tmp/traiding_pilot_ui_workspace/counterfactual_action_value_v2/stage04f_full_entry_corrected_v1/full_entry_dataset_manifest_v3.json",
+        "sha256": "9cbd48925e5725eaeefc95e2d5876dd8c042c5c509658e9f2281de188f61a222"
+      },
+      "entry_outcomes": {
+        "bytes": 874154,
+        "path": "/var/tmp/traiding_pilot_ui_workspace/counterfactual_action_value_v2/stage04f_full_entry_corrected_v1/trade_plan_entry_outcomes_v3.parquet",
+        "sha256": "b328f52ffbf566d6818cfe64210c8a9c4f834655ab1ea35674dc0a2e8c4883d3"
+      },
+      "management_action_schema": {
+        "bytes": 500,
+        "path": "/home/sergey/projects/traiding_pilot_stage04f_clean/docs/research/stage04f_protected_trade_plan_dataset_v3/management_action_schema_v3.json",
+        "sha256": "30c53482486966f67599e86b4849ba69136fa95fc6bdcd6f64f06faada06a1de"
+      },
+      "management_outcomes": {
+        "bytes": 767990819,
+        "path": "/var/tmp/traiding_pilot_ui_workspace/counterfactual_action_value_v2/stage04f_management_autonomous_full_v1/outcomes/management_outcomes_v3.parquet",
+        "sha256": "ba63ac14f3c1deb31774e57c4f590c3b8f2d0c93b5dc572de28ec62798842c77"
+      }
+    },
+    "reference_commit": "138b99395b237597a4bb8e40afb55539eee80297",
+    "row_counts": {
+      "entry_outcomes": 17328,
+      "management_outcomes": 2439324
+    }
+  },
+  "development_validation_uncertainty": {
+    "A": {
+      "Entry": {
+        "paired_vs_semantic_train_action_mean": {
+          "parent_cluster_95ci": [
+            -38.21052741014044,
+            17.240605500556537
+          ],
+          "point": -12.752097739288374,
+          "seven_day_block_95ci": [
+            -40.816376681723035,
+            21.785619506740467
+          ]
+        },
+        "parent_cluster_95ci": [
+          0.0,
+          2.660215058284264
+        ],
+        "point": 0.7262521096804733,
+        "seven_day_block_95ci": [
+          0.0,
+          2.4101652733171246
+        ]
+      },
+      "Management": {
+        "paired_vs_semantic_train_action_mean": {
+          "parent_cluster_95ci": [
+            -6.100717469242412,
+            -2.0372571587885373
+          ],
+          "point": -4.047968276412017,
+          "seven_day_block_95ci": [
+            -10.283143268916797,
+            0.14948175048923992
+          ]
+        },
+        "parent_cluster_95ci": [
+          -6.08523059498758,
+          0.671142816078605
+        ],
+        "point": -2.6358432545345067,
+        "seven_day_block_95ci": [
+          -7.85625870654109,
+          2.3443448318337046
+        ]
+      }
+    },
+    "B": {
+      "Entry": {
+        "paired_vs_semantic_train_action_mean": {
+          "parent_cluster_95ci": [
+            -39.027385403091074,
+            16.576035886926807
+          ],
+          "point": -13.405675993883854,
+          "seven_day_block_95ci": [
+            -42.2984515140137,
+            20.914018351010125
+          ]
+        },
+        "parent_cluster_95ci": [
+          0.0,
+          0.2470684068433839
+        ],
+        "point": 0.07267385508499156,
+        "seven_day_block_95ci": [
+          0.0,
+          0.26615619654503403
+        ]
+      },
+      "Management": {
+        "paired_vs_semantic_train_action_mean": {
+          "parent_cluster_95ci": [
+            -6.758449836253888,
+            -2.700446135191311
+          ],
+          "point": -4.7075725150667145,
+          "seven_day_block_95ci": [
+            -10.819306569289584,
+            -0.02899215949432256
+          ]
+        },
+        "parent_cluster_95ci": [
+          -7.16709877579217,
+          0.37248326416998795
+        ],
+        "point": -3.2954474931892057,
+        "seven_day_block_95ci": [
+          -9.331705245267472,
+          1.5975019910461037
+        ]
+      }
+    },
+    "C": {
+      "Entry": {
+        "paired_vs_semantic_train_action_mean": {
+          "parent_cluster_95ci": [
+            -34.91898993279045,
+            17.73361534350362
+          ],
+          "point": -11.053486435725972,
+          "seven_day_block_95ci": [
+            -37.47873318052541,
+            22.26837705110638
+          ]
+        },
+        "parent_cluster_95ci": [
+          -2.785667860044512,
+          7.699472319721436
+        ],
+        "point": 2.4248634132428735,
+        "seven_day_block_95ci": [
+          -3.5868168246600005,
+          7.422423659758312
+        ]
+      },
+      "Management": {
+        "paired_vs_semantic_train_action_mean": {
+          "parent_cluster_95ci": [
+            -2.610925216245365,
+            0.8843042003759829
+          ],
+          "point": -0.7418223933167405,
+          "seven_day_block_95ci": [
+            -3.7602765988174043,
+            2.0367523230493467
+          ]
+        },
+        "parent_cluster_95ci": [
+          -2.485894786140947,
+          3.9259251293469686
+        ],
+        "point": 0.6703026285607683,
+        "seven_day_block_95ci": [
+          -7.284222091020253,
+          9.00350559142761
+        ]
+      }
+    },
+    "D": {
+      "Entry": {
+        "paired_vs_semantic_train_action_mean": {
+          "parent_cluster_95ci": [
+            0.0,
+            0.0
+          ],
+          "point": 0.0,
+          "seven_day_block_95ci": [
+            0.0,
+            0.0
+          ]
+        },
+        "parent_cluster_95ci": [
+          -18.74549358047102,
+          38.34760751043463
+        ],
+        "point": 13.478349848968847,
+        "seven_day_block_95ci": [
+          -24.159687506695107,
+          41.46500951874268
+        ]
+      },
+      "Management": {
+        "paired_vs_semantic_train_action_mean": {
+          "parent_cluster_95ci": [
+            0.0,
+            0.0
+          ],
+          "point": 0.0,
+          "seven_day_block_95ci": [
+            0.0,
+            0.0
+          ]
+        },
+        "parent_cluster_95ci": [
+          -2.4648754197007907,
+          5.490079703531873
+        ],
+        "point": 1.4121250218775088,
+        "seven_day_block_95ci": [
+          -6.1039184146770955,
+          10.25768917882326
+        ]
+      }
+    }
+  },
+  "feature_registry_sha256": "0346214ba4874fd6e309ebb8c5baf7bbfde0e953717def2bd4409048b2e1c653",
+  "gpu_memory_at_completion_mib": "200",
+  "notes": [
+    "DEVELOPMENT_VALIDATION is previously viewed development evidence, not OOS",
+    "No dataset outcomes were regenerated",
+    "No policy simulation was run"
+  ],
+  "peak_rss_kib": 11289068,
+  "protocol_sha256": "b4d2d15380d8613d1a7a49c0bb8722532bac1c74d3bdc28c5c3d21a41ddc5290",
+  "reference_commit": "242abcd9334031712d188f865cd355a572d7001d",
+  "status": "COMPLETE"
+}
