@@ -153,8 +153,10 @@ def anchored(d,pred,task):
  p=np.asarray(pred,float).copy();p[d.action.eq(BASE[task]).to_numpy()]=0
  return p
 def calibrate(oof,task):
- z=oof[oof.action.ne(BASE[task])]
- w=weights(z,GROUP[task]);x=z.raw.to_numpy(float);y=z[TARGET].to_numpy(float)
+ z=oof[oof.action.ne(BASE[task])].copy()
+ group=GROUP[task]
+ if group not in z and 'state' in z:z[group]=z.state
+ w=weights(z,group);x=z.raw.to_numpy(float);y=z[TARGET].to_numpy(float)
  a=np.column_stack([x,np.ones(len(x))]); aw=a*np.sqrt(w[:,None]);yw=y*np.sqrt(w)
  slope,inter=np.linalg.lstsq(aw,yw,rcond=None)[0]
  if slope<0:slope=0.0
