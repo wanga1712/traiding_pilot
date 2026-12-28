@@ -125,10 +125,15 @@ def old_pool(x,y,features,cats):
  z=x[features].copy()
  for c in cats:z[c]=z[c].astype('string').fillna('__MISSING__').astype(str)
  return Pool(z,label=y,cat_features=cats,feature_names=features)
-def fit_cat(d,features,cats,params,group):
+def fit_cat(d,features,cats,params,group,X=None):
  model=CatBoostRegressor(**params)
- pool=old_pool(d,d[TARGET].to_numpy(np.float32),features,cats)
- pool.set_weight(weights(d,group))
+ if X is None:
+  pool=old_pool(d,d[TARGET].to_numpy(np.float32),features,cats)
+ else:
+  z=X[features].copy()
+  for c in cats:z[c]=z[c].astype('string').fillna('__MISSING__').astype(str)
+  pool=Pool(z,label=d[TARGET].to_numpy(np.float32),weight=weights(d,group),cat_features=cats,feature_names=features)
+ if X is None:pool.set_weight(weights(d,group))
  model.fit(pool)
  return model
 def baseline_mean(train,val,task):
@@ -251,7 +256,7 @@ def train_task(task,d,oldfeatures,oldcats):
   # Timestamp selection is atomic and both sets contain all actions for included states.
   tx=trainx.iloc[trpos].reset_index(drop=True);vx=trainx.iloc[vapos].reset_index(drop=True)
   for label,features,cats,params in [('A',oldfeatures,oldcats,CB_A),('C',list(newx.columns),newcats,CB_C)]:
-   m=fit_cat(tr,features,cats,params,group)
+   m=fit_cat(tr,features,cats,params,group,X=tx if label=='C' else None)
    if label=='A': raw=m.predict(Pool(va[features].assign(**{c:va[c].astype('string').fillna('__MISSING__').astype(str) for c in cats}),cat_features=cats,feature_names=features))
    else: raw=m.predict(Pool(vx,cat_features=cats,feature_names=list(newx.columns)))
    fold_results[label].append(pd.DataFrame({'state':va[group].to_numpy(),'action':va.action.to_numpy(),TARGET:va[TARGET].to_numpy(float),'raw':raw}))
@@ -271,7 +276,7 @@ def train_task(task,d,oldfeatures,oldcats):
  Xtrain=newx.iloc[train_indices].reset_index(drop=True);Xdev=newx.iloc[dev_indices].reset_index(drop=True)
  xa,xv,scaler,cols=dense_pair(Xtrain,Xdev,newcats)
  b=Ridge(alpha=10.0);b.fit(xa,train[TARGET].to_numpy(float),sample_weight=weights(train,group));braw=b.predict(xv)
- c=fit_cat(train,list(newx.columns),newcats,CB_C,group);craw=c.predict(Pool(Xdev,cat_features=newcats,feature_names=list(newx.columns)))
+ c=fit_cat(train,list(newx.columns),newcats,CB_C,group,X=Xtrain);craw=c.predict(Pool(Xdev,cat_features=newcats,feature_names=list(newx.columns)))
  rank=pair_rank_fit(xa,train,group);gate=positive_gate_fit(xa,train[TARGET].to_numpy(float),weights(train,group));draw=np.asarray(xv@rank.coef_.ravel());dprob=gate.predict_proba(xv)[:,1]
  # A is the immutable first model, reused without retraining for development evaluation.
  orig=CatBoostRegressor();orig.load_model(str(ART_OLD/(task.lower()+'_catboost_v1.cbm')))
