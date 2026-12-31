@@ -10,10 +10,13 @@ GEN = Path('/var/lib/stage04f-expanded-entry')
 
 def main():
     progress_path = PREF / 'progress.json'
+    saw_running = False
     while True:
         progress = json.loads(progress_path.read_text()) if progress_path.exists() else {}
         status = progress.get('status')
-        if status == 'ERROR':
+        if status == 'RUNNING':
+            saw_running = True
+        if status == 'ERROR' and saw_running:
             raise SystemExit('preflight failed: ' + str(progress.get('last_error')))
         if status == 'PASS':
             break
