@@ -13,6 +13,7 @@ Group=sergey
 WorkingDirectory=/home/sergey/projects/traiding_pilot_stage04f_clean
 ExecStart=/opt/CRM_Streamlit/.venv313/bin/python /home/sergey/projects/traiding_pilot_stage04f_clean/phase3_staging/scripts/prepare_expanded_entry_checkpointed_v2.py
 ExecStartPost=+/opt/CRM_Streamlit/.venv313/bin/python /home/sergey/projects/traiding_pilot_stage04f_clean/phase3_staging/scripts/launch_expanded_entry_after_preflight_v1.py
+TimeoutStartSec=infinity
 Restart=on-failure
 RestartSec=30
 KillMode=mixed
