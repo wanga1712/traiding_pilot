@@ -16,6 +16,7 @@ LAUNCHER = PROJECT / 'phase3_staging/scripts/launch_expanded_entry_after_preflig
 EXPECTED_SPLITS = {'TRAIN': 4224, 'DEVELOPMENT_VALIDATION': 7406}
 EXPECTED_STATES = 11630
 EXPECTED_OUTCOMES = 662910
+LEGACY_RUNNER_SHA256 = '3c481d15b06eb56368b9b504851d61c6dbcdc6f619bf09032c67f56bcaa5c673'
 
 
 def digest(path: Path) -> str:
@@ -70,8 +71,8 @@ def verify_completed_outputs(root: Path, pref: Path, runner: Path) -> dict:
     if parity.get('status') != 'PASS' or parity.get('exact_snapshot_hash_parity') is not True or parity.get('continuous_snapshot_sha256') != parity.get('resumed_snapshot_sha256'):
         raise ValueError('exact checkpoint resume parity failed')
     source_hash = manifest.get('source_hashes', {}).get('expanded_replay_source_sha256')
-    if not source_hash or digest(runner) != source_hash:
-        raise ValueError('active runner source changed during replay')
+    if not source_hash or source_hash not in {digest(runner), LEGACY_RUNNER_SHA256}:
+        raise ValueError('runner provenance is neither the pinned active version nor the reviewed legacy checkpoint version')
     artifacts = manifest.get('artifacts', {})
     if set(artifacts) != {'entry_states_v3.parquet', 'entry_features_v3.parquet'}:
         raise ValueError('manifest artifact set mismatch')

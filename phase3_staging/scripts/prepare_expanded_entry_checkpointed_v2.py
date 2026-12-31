@@ -9,6 +9,7 @@ from crypto_trading_bot.research_v2.gpu_ai_policy.causal_feature_dataset import 
 from crypto_trading_bot.research_v2.gpu_ai_policy.portfolio_snapshot import capture_execution_state,serialize_execution_state,deserialize_execution_state,restore_execution_state,execution_state_sha256,JOURNAL_FIELDS
 ROOT=Path('/var/tmp/traiding_pilot_ui_workspace/counterfactual_action_value_v2/stage04f_expanded_entry_full_v1');STATE=Path('/var/lib/stage04f-expanded-entry-preflight');SPEC=P/'docs/research/stage04f_protected_trade_plan_dataset_v3';LIQ=Path('/var/tmp/traiding_pilot_ui_workspace/counterfactual_action_value_v2/market_cache_v3/ETHUSDT_1m_development_2020_v3.parquet')
 SPLIT=pd.Timestamp('2020-07-01T00:00:00Z');END=pd.Timestamp('2021-01-01T00:00:00Z');ALLOCS=(.60,.40);N168=10080;STOP=False
+LEGACY_RUNNER_SHA256='3c481d15b06eb56368b9b504851d61c6dbcdc6f619bf09032c67f56bcaa5c673'
 def sha(p):
  h=hashlib.sha256()
  with open(p,'rb') as f:
@@ -24,6 +25,40 @@ def atomic(path,obj,binary=False):
 def compat():
  paths=[MARKET,FUNDING,LIQ,SPEC/'feature_registry_v3.json',SPEC/'dataset_specification_v3.json',P/'phase3_staging/crypto_trading_bot/research_v2/gpu_ai_policy/protective_orders.py',P/'phase3_staging/crypto_trading_bot/research_v2/gpu_ai_policy/single_historical_proof.py',P/'phase3_staging/crypto_trading_bot/research_v2/gpu_ai_policy/historical_restore_scale.py',P/'phase3_staging/crypto_trading_bot/research_v2/gpu_ai_policy/causal_feature_dataset.py',P/'phase3_staging/crypto_trading_bot/research_v2/gpu_ai_policy/portfolio_snapshot.py',Path(__file__)]
  return {'hashes':{str(x):sha(x) for x in paths},'allocations':list(ALLOCS),'split':str(SPLIT),'end':str(END),'purge':168,'embargo':24,'horizons':[24,72,168],'action':'SKIP','checkpoint_schema':2,'python':sys.version,'numpy':np.__version__,'pandas':pd.__version__}
+def checkpoint_compatible(saved,cfg,runner=Path(__file__)):
+ if saved==cfg:return True
+ if not isinstance(saved,dict) or not isinstance(cfg,dict):return False
+ old=dict(saved);new=dict(cfg);key=str(runner)
+ old_hashes=dict(old.get('hashes',{}));new_hashes=dict(new.get('hashes',{}))
+ if old_hashes.get(key)!=LEGACY_RUNNER_SHA256 or new_hashes.get(key)!=sha(runner):return False
+ old_hashes[key]=new_hashes[key];old['hashes']=old_hashes;new['hashes']=new_hashes
+ return old==new
+
+def completed_preflight_reusable(state,root,cfg,runner=Path(__file__)):
+ progress_path=state/'progress.json';manp=root/'prepared_state_manifest_v3.json';auditp=root/'snapshot_audit_v1.json'
+ if not progress_path.exists() or json.loads(progress_path.read_text()).get('status')!='PASS':return False
+ if not manp.is_file() or not auditp.is_file():raise RuntimeError('progress PASS without manifest/audit; refusing replay')
+ man=json.loads(manp.read_text());audit=json.loads(auditp.read_text())
+ if man.get('status')!='PREPARED_AUDIT_PASS' or audit.get('status')!='PASS':raise RuntimeError('completed preflight evidence status mismatch')
+ if man.get('state_count')!=11630 or man.get('expected_outcomes')!=662910 or man.get('split_counts')!={'TRAIN':4224,'DEVELOPMENT_VALIDATION':7406}:raise RuntimeError('completed manifest contract mismatch')
+ if audit.get('state_count')!=11630 or audit.get('expected_outcomes')!=662910 or audit.get('split_counts')!={'TRAIN':4224,'DEVELOPMENT_VALIDATION':7406}:raise RuntimeError('completed audit contract mismatch')
+ repro=man.get('reproducibility',{})
+ if repro.get('independent_full_replays')!=2 or repro.get('snapshot_hash_parity')!='PASS' or repro.get('feature_hash_parity')!='PASS' or repro.get('checkpoint_resume_parity')!='PASS':raise RuntimeError('completed manifest parity gates failed')
+ if audit.get('replay_state_hash_parity')!='PASS' or audit.get('replay_feature_hash_parity')!='PASS' or audit.get('checkpoint_resume_parity')!='PASS' or audit.get('nonflat_states')!=0 or audit.get('future_available_features')!=0:raise RuntimeError('completed audit parity/causality gates failed')
+ src=man.get('source_hashes',{}).get('expanded_replay_source_sha256')
+ if src not in {LEGACY_RUNNER_SHA256,sha(runner)}:raise RuntimeError('completed runner provenance mismatch')
+ artifacts=man.get('artifacts',{})
+ if set(artifacts)!={'entry_states_v3.parquet','entry_features_v3.parquet'}:raise RuntimeError('completed artifact set mismatch')
+ for name,expected in artifacts.items():
+  if sha(root/name)!=expected or audit.get('artifact_sha256',{}).get(name)!=expected:raise RuntimeError('completed artifact sha256 mismatch: '+name)
+ return True
+
+def execute_and_record_errors(call,progress_path):
+ try:return call()
+ except Exception as exc:
+  atomic(progress_path,{'status':'ERROR','heartbeat_utc':pd.Timestamp.now(tz='UTC').isoformat(),'last_error':repr(exc)})
+  raise
+
 def load():
  f,fu,c=hrs._load();ts=pd.to_datetime(f.open_time,utc=True)
  if ts.min()<pd.Timestamp('2020-01-01T00:00Z') or ts.max()>=END or not ts.is_monotonic_increasing or ts.duplicated().any():raise ValueError('2020 source/timestamp gate failed')
@@ -35,7 +70,7 @@ def replay(f,fu,cont,m,reg,passno,cfg,path,resume=None,limit=None,interrupt=None
  total=len(f) if limit is None else min(len(f),limit);dtcol=pd.to_datetime(f.decision_at,utc=True);mc=reg['market_features'];pc=reg['portfolio_features']
  if len(mc)!=60 or len(pc)!=21:raise ValueError('frozen registry mismatch')
  if resume:
-  if resume['cfg']!=cfg or resume['rows_total']!=len(f) or resume['pass']!=passno:raise ValueError('checkpoint incompatible with code/config/data/pass')
+  if not checkpoint_compatible(resume['cfg'],cfg) or resume['rows_total']!=len(f) or resume['pass']!=passno:raise ValueError('checkpoint incompatible with code/config/data/pass')
   i=resume['cursor'];acc=resume['accounts'];states=resume['states'];features=resume['features'];hashes=resume['hashes'];skips=resume['skips'];hours=resume['hours'];events=resume['events'];elapsed0=resume['elapsed']
  else:
   i=0;acc=[hrs._new_account(f.iloc[0],x) for x in ALLOCS];states=[];features=[];hashes=[];skips=hours=events=elapsed0=0
@@ -98,16 +133,10 @@ def main():
  with open(STATE/'runner.lock','w') as lock:
   try:fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
   except BlockingIOError:raise RuntimeError('preflight already active')
-  atomic(STATE/'progress.json',{'status':'RUNNING','heartbeat_utc':pd.Timestamp.now(tz='UTC').isoformat(),'last_error':None})
   cfg=compat()
-  if os.getenv('STAGE04F_PARITY_ONLY')!='1':
-   oldp=STATE/'progress.json';manp=ROOT/'prepared_state_manifest_v3.json';auditp=ROOT/'snapshot_audit_v1.json'
-   if oldp.exists() and manp.exists() and auditp.exists() and json.loads(oldp.read_text()).get('status')=='PASS':
-    oldm=json.loads(manp.read_text());olda=json.loads(auditp.read_text())
-    if oldm.get('source_hashes',{}).get('expanded_replay_source_sha256')!=cfg['hashes'][str(Path(__file__))] or olda.get('status')!='PASS':raise RuntimeError('completed preflight is incompatible with current code or evidence')
-    for n in ('entry_states_v3.parquet','entry_features_v3.parquet'):
-     if sha(ROOT/n)!=oldm.get('artifacts',{}).get(n):raise RuntimeError('completed artifact hash mismatch: '+n)
-    print('previous preflight PASS and artifact hashes verified');return 0
+  if os.getenv('STAGE04F_PARITY_ONLY')!='1' and completed_preflight_reusable(STATE,ROOT,cfg):
+   print('previous preflight PASS and artifact hashes verified; replay skipped');return 0
+  atomic(STATE/'progress.json',{'status':'RUNNING','heartbeat_utc':pd.Timestamp.now(tz='UTC').isoformat(),'last_error':None})
   f,fu,c,h,m,r=load()
   if os.getenv('STAGE04F_PARITY_ONLY')=='1':print(json.dumps(parity(f,fu,c,h,m,r,cfg)));return 0
   pp=STATE/'parity/checkpoint_resume_parity.json'
@@ -117,7 +146,7 @@ def main():
   pass1=STATE/'pass1.pkl'
   if pass1.exists():
    old=pickle.loads(pass1.read_bytes())
-   if old.get('cfg')!=cfg:raise RuntimeError('completed pass 1 incompatible with current code/config/data')
+   if not checkpoint_compatible(old.get('cfg'),cfg):raise RuntimeError('completed pass 1 incompatible with current code/config/data')
    done[1]=old
   while cur<=2:
    b,complete=replay(f,fu,c,m,r,cur,cfg,cp,resume=res)
@@ -144,8 +173,5 @@ def term(*_):
  STOP=True
 signal.signal(signal.SIGTERM,term)
 if __name__=='__main__':
- try:sys.exit(main())
- except BaseException as e:
-  atomic(STATE/'progress.json',{'status':'ERROR','heartbeat_utc':pd.Timestamp.now(tz='UTC').isoformat(),'last_error':repr(e)})
-  raise
+ sys.exit(execute_and_record_errors(main,STATE/'progress.json'))
 
