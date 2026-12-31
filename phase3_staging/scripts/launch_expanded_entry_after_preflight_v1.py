@@ -1,6 +1,7 @@
 import hashlib
 import json
 import subprocess
+import time
 from pathlib import Path
 
 ROOT = Path('/var/tmp/traiding_pilot_ui_workspace/counterfactual_action_value_v2/stage04f_expanded_entry_full_v1')
@@ -8,6 +9,15 @@ PREF = Path('/var/lib/stage04f-expanded-entry-preflight')
 GEN = Path('/var/lib/stage04f-expanded-entry')
 
 def main():
+    progress_path = PREF / 'progress.json'
+    while True:
+        progress = json.loads(progress_path.read_text()) if progress_path.exists() else {}
+        status = progress.get('status')
+        if status == 'ERROR':
+            raise SystemExit('preflight failed: ' + str(progress.get('last_error')))
+        if status == 'PASS':
+            break
+        time.sleep(30)
     manifest = json.loads((ROOT / 'prepared_state_manifest_v3.json').read_text())
     audit = json.loads((ROOT / 'snapshot_audit_v1.json').read_text())
     parity = json.loads((PREF / 'parity/checkpoint_resume_parity.json').read_text())

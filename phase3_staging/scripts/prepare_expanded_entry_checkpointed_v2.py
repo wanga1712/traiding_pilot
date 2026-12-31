@@ -98,6 +98,7 @@ def main():
  with open(STATE/'runner.lock','w') as lock:
   try:fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
   except BlockingIOError:raise RuntimeError('preflight already active')
+  atomic(STATE/'progress.json',{'status':'RUNNING','heartbeat_utc':pd.Timestamp.now(tz='UTC').isoformat(),'last_error':None})
   cfg=compat()
   if os.getenv('STAGE04F_PARITY_ONLY')!='1':
    oldp=STATE/'progress.json';manp=ROOT/'prepared_state_manifest_v3.json';auditp=ROOT/'snapshot_audit_v1.json'
