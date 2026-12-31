@@ -1,0 +1,6 @@
+#!/usr/bin/env python3
+import json,subprocess
+from pathlib import Path
+p=Path('/var/lib/stage04f-expanded-entry-preflight/progress.json')
+print(p.read_text() if p.exists() else 'No progress.json yet')
+subprocess.run(['/usr/bin/systemctl','show','stage04f-expanded-entry-preflight.service','-p','ActiveState','-p','SubState','-p','Result','-p','ExecMainCode','-p','ExecMainStatus'])
