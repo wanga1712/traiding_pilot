@@ -1,0 +1,7 @@
+[Unit]
+Description=Verify and recover successful Expanded Entry preflight false ERROR
+
+[Service]
+Type=oneshot
+ExecStart=/opt/CRM_Streamlit/.venv313/bin/python /home/sergey/projects/traiding_pilot_stage04f_clean/phase3_staging/scripts/recover_expanded_entry_false_error_v1.py
+TimeoutStartSec=5min

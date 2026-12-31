@@ -1,0 +1,9 @@
+[Unit]
+Description=Watch Expanded Entry preflight result for SystemExit false error
+
+[Path]
+PathChanged=/var/lib/stage04f-expanded-entry-preflight/progress.json
+Unit=stage04f-expanded-entry-recover.service
+
+[Install]
+WantedBy=multi-user.target
